@@ -9,7 +9,7 @@
 // It never installs Node, Rust or wasm-pack. It prints the exact command instead,
 // so nothing outside this repository is changed without you seeing it first.
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -95,9 +95,46 @@ if (wasmPack && wasmPack.includes(wasmPackVersion)) {
   );
 }
 
+// npm installs only the optional native binding for the platform it runs on.
+// A node_modules built elsewhere (a Windows host mounted into a Linux
+// container, say) looks installed but Vite cannot load its binding.
+function nativeBindingPlatforms(directory) {
+  const platforms = new Set();
+  let scopes;
+  try {
+    scopes = readdirSync(directory);
+  } catch {
+    return platforms;
+  }
+  for (const scope of scopes) {
+    if (!scope.startsWith("@")) continue;
+    let packages;
+    try {
+      packages = readdirSync(join(directory, scope));
+    } catch {
+      continue;
+    }
+    for (const name of packages) {
+      const match = name.match(/-(linux|darwin|win32)-(x64|arm64|arm|ia32)(?:-(gnu|musl|msvc))?$/);
+      if (match) platforms.add(`${match[1]}-${match[2]}`);
+    }
+  }
+  return platforms;
+}
+
 // Web dependencies.
-if (existsSync(join(root, "web", "node_modules"))) {
+const nodeModules = join(root, "web", "node_modules");
+const expectedPlatform = `${process.platform}-${process.arch}`;
+const installedPlatforms = existsSync(nodeModules) ? nativeBindingPlatforms(nodeModules) : new Set();
+const wrongPlatform = installedPlatforms.size > 0 && !installedPlatforms.has(expectedPlatform);
+
+if (existsSync(nodeModules) && !wrongPlatform) {
   ok("web dependencies (run npm ci to refresh)");
+} else if (existsSync(nodeModules)) {
+  missingTool(
+    `web dependencies built for ${[...installedPlatforms].join(", ")}, not ${expectedPlatform}`,
+    "run: cd web && npm ci (in a container, keep node_modules in a volume rather than the bind mount)",
+  );
 } else if (checkOnly) {
   missingTool("web/node_modules", "run this script without --check, or: cd web && npm ci");
 } else {
