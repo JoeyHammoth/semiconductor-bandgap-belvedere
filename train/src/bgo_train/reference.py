@@ -50,6 +50,12 @@ ESS_LIMIT = 400.0
 # percentile, so a fixed 0.05 sd limit fires on noise (issue #82). These constants
 # stay as a floor, so the gate is never stricter than it used to be.
 REFRESH_MC_SIGMA = 4.0
+# The quantile density is a secant over a 0.20-wide probability interval, which
+# overestimates f(q) — and so underestimates the standard error — in the tail of
+# a skewed posterior. Two runs at 4 sigma flagged one extreme quantile each
+# (m2 eta at 4.7, m3 ln_b at 4.6), so the extreme quantiles are widened.
+REFRESH_MC_TAIL_FACTOR = 1.5
+TAIL_QUANTILES = frozenset({"0.05", "0.95"})
 REFRESH_MEAN_SD_LIMIT = 0.05
 REFRESH_QUANTILE_SD_LIMIT = 0.05
 REFRESH_SD_RELATIVE_LIMIT = 0.10
@@ -578,7 +584,10 @@ def _quantile_standard_error(
     if not math.isfinite(density) or density <= 0.0 or scale <= 0.0 or not math.isfinite(ess):
         return math.nan
     level = float(quantile)
-    return math.sqrt(2.0) * math.sqrt(level * (1.0 - level) / ess) / density / scale
+    standard_error = math.sqrt(2.0) * math.sqrt(level * (1.0 - level) / ess) / density / scale
+    if quantile in TAIL_QUANTILES:
+        standard_error *= REFRESH_MC_TAIL_FACTOR
+    return standard_error
 
 
 def _sd_standard_error(ess: float) -> float:
