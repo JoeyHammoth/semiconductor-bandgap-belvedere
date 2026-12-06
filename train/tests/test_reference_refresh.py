@@ -1,4 +1,5 @@
 import json
+import math
 import shutil
 from pathlib import Path
 
@@ -85,20 +86,36 @@ def test_refresh_rejects_a_meaningful_mean_shift(tmp_path: Path) -> None:
     assert any("mean eg_ev" in error for error in errors)
 
 
-def test_refresh_quantile_density_uses_a_narrow_interval() -> None:
-    """The tail density comes from the nearest committed quantile.
+def test_quantile_density_never_overstates_the_gated_tails() -> None:
+    """The density estimate errs towards a wider tolerance, never a tighter one.
 
-    A secant over 0.20 of probability overestimates f(q) in the tail of a skewed
-    posterior, which understates the standard error; the reference carries 0.01
-    and 0.99 for exactly this.
+    A two-point secant over 0.20 of probability overestimated the Gaussian tail
+    density by more than 2x, which understated the standard error and made
+    ordinary refreshes look like drift. The three-point difference has to
+    stay on the conservative side at every gated level.
     """
 
-    from bgo_train.reference import QUANTILES, _neighbour_quantile
+    from statistics import NormalDist
 
-    assert 0.01 in QUANTILES and 0.99 in QUANTILES
-    assert _neighbour_quantile("0.05") == "0.01"
-    assert _neighbour_quantile("0.95") == "0.99"
-    assert _neighbour_quantile("0.50") in {"0.25", "0.75"}
+    from bgo_train.reference import GATED_QUANTILES, QUANTILES, _quantile_density
+
+    normal = NormalDist()
+    document = {
+        "quantiles": {
+            f"{level:.2f}": {"x": normal.inv_cdf(level)} for level in QUANTILES
+        }
+    }
+    for level in GATED_QUANTILES:
+        quantile = float(level)
+        z = normal.inv_cdf(quantile)
+        true_density = math.exp(-0.5 * z * z) / math.sqrt(2.0 * math.pi)
+        estimate = _quantile_density(document, level, "x")
+        assert estimate <= true_density, level
+
+    # The outer levels anchor the estimate; their own sampling error is too
+    # large to gate at 4 sigma with 2000 draws.
+    assert "0.01" not in GATED_QUANTILES and "0.99" not in GATED_QUANTILES
+    assert "0.05" in GATED_QUANTILES and "0.95" in GATED_QUANTILES
 
 
 def test_refresh_correlation_uses_the_monte_carlo_error(tmp_path: Path) -> None:

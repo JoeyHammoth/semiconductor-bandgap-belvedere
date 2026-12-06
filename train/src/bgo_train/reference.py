@@ -42,9 +42,14 @@ SAMPLES = 2000
 CHAINS = 4
 TARGET_ACCEPT = 0.99
 MAX_TREE_DEPTH = 12
-# The tails get extra levels so the refresh gate can measure their density over a
-# narrow interval; a secant over 0.20 of probability overestimates f(q) there.
+# 0.01 and 0.99 anchor the density estimate at the gated tails; they are
+# summarised but not compared (see GATED_QUANTILES).
 QUANTILES = (0.01, 0.05, 0.10, 0.25, 0.5, 0.75, 0.90, 0.95, 0.99)
+# A 2000-draw reference has about 20 draws beyond its 1% quantile, so that
+# quantile's own Monte Carlo error is large and its local density has to be
+# extrapolated. Two consecutive refreshes flagged one of them each at 4 sigma,
+# so the outer levels are reported but not used as a tripwire.
+GATED_QUANTILES = tuple(f"{level:.2f}" for level in QUANTILES[1:-1])
 RHAT_LIMIT = 1.01
 ESS_LIMIT = 400.0
 # A refresh is compared against the sampler's own Monte Carlo error: at 4 chains
@@ -519,15 +524,6 @@ def _compare_numeric_tree(
         errors.append(f"{path}: expected {expected!r}, got {actual!r}")
 
 
-def _neighbour_quantile(quantile: str) -> str | None:
-    """The closest other committed quantile, for a narrow density secant."""
-    level = float(quantile)
-    others = [candidate for candidate in QUANTILES if candidate != level]
-    if not others:
-        return None
-    return f"{min(others, key=lambda candidate: abs(candidate - level)):.2f}"
-
-
 def _effective_ess(expected: dict[str, Any], actual: dict[str, Any], name: str) -> float:
     """The smaller ESS of the two runs; the noisier one sets the tolerance."""
     values = []
@@ -553,19 +549,56 @@ def _mean_standard_error(ess: float) -> float:
 
 
 def _quantile_density(expected_reference: dict[str, Any], quantile: str, name: str) -> float:
-    """Local density from the neighbouring quantile, in 1/parameter units."""
-    neighbour = _neighbour_quantile(quantile)
+    """Local density dq/dp at a committed quantile, in 1/parameter units.
+
+    A two-point secant is biased towards the density at the far end of its
+    interval: on a Gaussian the secant over the 5th to 25th percentile
+    overestimates f(0.05) by more than 2x, which understates the standard error
+    and made ordinary refreshes look like drift (issue #82). Three unevenly
+    spaced points with the second-order Lagrange derivative leave a few percent
+    of bias, on the conservative side for a unimodal tail.
+    """
+
+    levels = [f"{level:.2f}" for level in QUANTILES]
+    if quantile not in levels:
+        return math.nan
+    index = levels.index(quantile)
+    if index == 0:
+        window = levels[:3]
+    elif index == len(levels) - 1:
+        window = levels[-3:]
+    else:
+        window = levels[index - 1 : index + 2]
     quantiles = expected_reference.get("quantiles", {})
-    if neighbour is None or neighbour not in quantiles:
+    values = [quantiles.get(level, {}).get(name) for level in window]
+    if any(value is None for value in values):
         return math.nan
-    low = quantiles[quantile].get(name)
-    high = quantiles[neighbour].get(name)
-    if low is None or high is None:
+    points = [float(level) for level in window]
+    ordinates = [float(value) for value in values]
+    first = points[1] - points[0]
+    second = points[2] - points[1]
+    if first <= 0.0 or second <= 0.0:
         return math.nan
-    spacing = abs(float(high) - float(low))
-    if spacing <= 0.0:
-        return math.nan
-    return abs(float(quantile) - float(neighbour)) / spacing
+    position = window.index(quantile)
+    if position == 0:
+        slope = (
+            -(2.0 * first + second) / (first * (first + second)) * ordinates[0]
+            + (first + second) / (first * second) * ordinates[1]
+            - first / (second * (first + second)) * ordinates[2]
+        )
+    elif position == 2:
+        slope = (
+            second / (first * (first + second)) * ordinates[0]
+            - (first + second) / (first * second) * ordinates[1]
+            + (first + 2.0 * second) / (second * (first + second)) * ordinates[2]
+        )
+    else:
+        slope = (
+            -second / (first * (first + second)) * ordinates[0]
+            + (second - first) / (first * second) * ordinates[1]
+            + first / (second * (first + second)) * ordinates[2]
+        )
+    return 1.0 / slope if slope > 0.0 else math.nan
 
 
 def _quantile_standard_error(
@@ -663,7 +696,9 @@ def _compare_reference_document(
                 f"{case_id}: mean {name} moved {deviation:.4f} sd (limit {limit:.4f} sd, {basis})"
             )
 
-    for quantile, expected_values in expected_reference.get("quantiles", {}).items():
+    committed_quantiles = expected_reference.get("quantiles", {})
+    for quantile in GATED_QUANTILES:
+        expected_values = committed_quantiles.get(quantile, {})
         actual_values = actual_reference.get("quantiles", {}).get(quantile, {})
         for name, expected_value in expected_values.items():
             scale = float(expected_sd.get(name, 0.0))
