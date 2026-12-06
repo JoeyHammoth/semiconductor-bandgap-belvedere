@@ -20,6 +20,11 @@ Run from ``train/``::
 
     uv run python -m bgo_train.thermal --write
     uv run python -m bgo_train.thermal --check
+    uv run python -m bgo_train.thermal --fresh-check
+
+``--fresh-check`` re-runs the HMC side and compares it with the committed
+artifact without writing anything; the scheduled workflow uses it to catch
+drift in the sampler or its dependencies.
 """
 
 from __future__ import annotations
@@ -47,6 +52,9 @@ TRAIN_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ARTIFACT = TRAIN_ROOT / "tests" / "references" / "thermal_kalman_hmc.json"
 PROCESS_VARIANCE = 1.0e-4
 INITIAL_VARIANCE = 1.0e-4
+FRESH_EVIDENCE_NATS = 0.15
+FRESH_POSTERIOR_K = 0.05
+
 TOLERANCE_NATS = 0.5
 
 
@@ -379,10 +387,83 @@ def check_artifact(path: Path) -> int:
     return 0 if abs(difference) <= artifact["tolerance_nats"] else 1
 
 
+def compare_fresh(committed: dict[str, Any], fresh: dict[str, Any]) -> list[str]:
+    """Problems with a fresh HMC run against the committed artifact."""
+    problems: list[str] = []
+    for key in ("config", "pulses_s", "trace_sha256"):
+        if committed.get(key) != fresh.get(key):
+            problems.append(f"{key} differs from the committed artifact")
+    kalman_drift = abs(committed["kalman_log_likelihood"] - fresh["kalman_log_likelihood"])
+    if kalman_drift > 1.0e-9:
+        problems.append(f"Kalman likelihood moved by {kalman_drift:.3e}")
+    evidence_drift = abs(committed["hmc"]["log_evidence"] - fresh["hmc"]["log_evidence"])
+    if evidence_drift > FRESH_EVIDENCE_NATS:
+        problems.append(
+            f"HMC log evidence moved by {evidence_drift:.4f} nats "
+            f"(allowed {FRESH_EVIDENCE_NATS})"
+        )
+    mean_drift = abs(
+        committed["hmc"]["max_abs_posterior_mean_difference_k"]
+        - fresh["hmc"]["max_abs_posterior_mean_difference_k"]
+    )
+    if mean_drift > FRESH_POSTERIOR_K:
+        problems.append(f"posterior mean difference moved by {mean_drift:.4f} K")
+    sd_drift = abs(
+        committed["hmc"]["max_abs_posterior_sd_difference_k"]
+        - fresh["hmc"]["max_abs_posterior_sd_difference_k"]
+    )
+    if sd_drift > FRESH_POSTERIOR_K:
+        problems.append(f"posterior sd difference moved by {sd_drift:.4f} K")
+    if abs(fresh["difference_nats"]) > fresh["tolerance_nats"]:
+        problems.append(
+            f"fresh Kalman/HMC difference {fresh['difference_nats']:+.4f} nats "
+            f"is outside {fresh['tolerance_nats']}"
+        )
+    return problems
+
+
+def fresh_check(
+    path: Path,
+    *,
+    nodes: int,
+    chains: int,
+    warmup: int,
+    draws: int,
+) -> int:
+    committed = json.loads(path.read_text())
+    fresh = build_artifact(
+        ThermalConfig(),
+        nodes=nodes,
+        chains=chains,
+        warmup=warmup,
+        draws=draws,
+    )
+    print(
+        "thermal: fresh HMC {:.4f} vs committed {:.4f} nats, "
+        "fresh difference {:+.4f} nats".format(
+            fresh["hmc"]["log_evidence"],
+            committed["hmc"]["log_evidence"],
+            fresh["difference_nats"],
+        )
+    )
+    problems = compare_fresh(committed, fresh)
+    for problem in problems:
+        print(f"thermal: {problem}")
+    if problems:
+        return 1
+    print("thermal: fresh regeneration agrees with the committed artifact")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="regenerate the committed artifact")
     parser.add_argument("--check", action="store_true", help="verify the committed artifact")
+    parser.add_argument(
+        "--fresh-check",
+        action="store_true",
+        help="re-run HMC and compare it with the committed artifact",
+    )
     parser.add_argument("--artifact", type=Path, default=DEFAULT_ARTIFACT)
     parser.add_argument("--nodes", type=int, default=7)
     parser.add_argument("--chains", type=int, default=2)
@@ -392,8 +473,16 @@ def main() -> int:
 
     if args.check:
         return check_artifact(args.artifact)
+    if args.fresh_check:
+        return fresh_check(
+            args.artifact,
+            nodes=args.nodes,
+            chains=args.chains,
+            warmup=args.warmup,
+            draws=args.draws,
+        )
     if not args.write:
-        parser.error("pass --write or --check")
+        parser.error("pass --write, --check or --fresh-check")
 
     artifact = build_artifact(
         ThermalConfig(),
