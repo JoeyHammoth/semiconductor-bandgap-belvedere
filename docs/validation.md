@@ -83,9 +83,9 @@ The earlier fixed limits were below the noise they were measuring: at 4 chains b
 
 | Claim | Test | Tolerance | Status |
 |---|---|---|---|
-| UKF matches analytic Kalman filter | linear Gaussian model | ≤ 1e-8 | pending |
-| RTS smoothing improves RMSE | simulated latent state | strictly lower RMSE | pending |
-| DMDc recovers simulated eigenvalues on a known plant with noiseless output | synthetic ARX fixture | ≤ 1% on |λ| | pending |
+| UKF matches analytic Kalman filter | `cargo test -p bgo-ssm ukf::tests::ukf_matches_the_linear_gaussian_kalman_filter`; a plain KF/RTS over the same affine chain | ≤ 1e-8 K | verified (unit; max 6.8e-13 K filtered, 4.5e-13 K smoothed, log-likelihood gap 3.4e-11) |
+| RTS smoothing improves RMSE | `cargo test -p bgo-ssm ukf::tests::rts_smoothing_beats_the_filter_on_the_synthetic_run`; five seeds | strictly lower RMSE | verified (unit; e.g. 0.0130 → 0.0115 K on the default seed, lower on every seed) |
+| DMDc recovers simulated eigenvalues on a known plant with noiseless output | `cargo test -p bgo-ssm dmd::tests::recovers_the_chain_exactly_without_measurement_noise`; synthetic ARX fixture | ≤ 1% on |λ| | verified (unit; max 1.5e-10 on |λ|, 3.7e-10 on τ) |
 | Si/Ge band edges match literature EPM | committed reference table | ≤ 0.1 eV, ordering exact | pending |
 | DOS is normalised and converged | k-point refinement | integral drift ≤ 1% | pending |
 
