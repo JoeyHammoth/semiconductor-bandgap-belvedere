@@ -9,9 +9,11 @@
 // It never installs Node, Rust or wasm-pack. It prints the exact command instead,
 // so nothing outside this repository is changed without you seeing it first.
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { nativeBindingPlatforms } from "./web-deps.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const checkOnly = process.argv.includes("--check");
@@ -93,33 +95,6 @@ if (wasmPack && wasmPack.includes(wasmPackVersion)) {
     "wasm-pack",
     `install ${wasmPackVersion} from https://rustwasm.github.io/wasm-pack/installer/ or: cargo install wasm-pack --version ${wasmPackVersion}`,
   );
-}
-
-// npm installs only the optional native binding for the platform it runs on.
-// A node_modules built elsewhere (a Windows host mounted into a Linux
-// container, say) looks installed but Vite cannot load its binding.
-function nativeBindingPlatforms(directory) {
-  const platforms = new Set();
-  let scopes;
-  try {
-    scopes = readdirSync(directory);
-  } catch {
-    return platforms;
-  }
-  for (const scope of scopes) {
-    if (!scope.startsWith("@")) continue;
-    let packages;
-    try {
-      packages = readdirSync(join(directory, scope));
-    } catch {
-      continue;
-    }
-    for (const name of packages) {
-      const match = name.match(/-(linux|darwin|win32)-(x64|arm64|arm|ia32)(?:-(gnu|musl|msvc))?$/);
-      if (match) platforms.add(`${match[1]}-${match[2]}`);
-    }
-  }
-  return platforms;
 }
 
 // Web dependencies.
