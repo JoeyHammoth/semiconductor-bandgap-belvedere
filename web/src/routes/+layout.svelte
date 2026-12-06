@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import '../lib/ui/fonts.css';
   import '../lib/ui/tokens.css';
+  import Tour from '../lib/ui/Tour.svelte';
 
   let { children } = $props();
 
@@ -12,3 +13,4 @@
 </script>
 
 {@render children()}
+<Tour />

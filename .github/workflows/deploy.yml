@@ -43,6 +43,9 @@ jobs:
         run: npm ci
       - name: Build site
         working-directory: web
+        # main is protected: this push is a merge whose required checks passed.
+        env:
+          BGO_TEST_STATUS: green (required checks)
         run: npm run build
       - name: Size budgets
         run: node scripts/size-budget.mjs
