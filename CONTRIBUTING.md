@@ -63,6 +63,7 @@ Requirements: Node 24 ([`.nvmrc`](.nvmrc)), the Rust toolchain pinned in [`rust-
 | Web unit tests | `cd web && npm run test` |
 | Browser and axe tests | `cd web && npm run e2e` |
 | Size budgets | `cd web && npm run build && cd .. && node scripts/size-budget.mjs` |
+| Markdown links | CI: `.github/workflows/docs-check.yml` (or `lychee --no-progress './**/*.md'` locally, if installed) |
 | Contrast | `node scripts/contrast.mjs` |
 | Contrast self-test | `node --test scripts/contrast.test.mjs` |
 

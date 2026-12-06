@@ -69,7 +69,7 @@ flowchart LR
 
 ## Quickstart
 
-Requires Node 24 and a Rust toolchain; the scenes also need `wasm-pack` 0.15.1.
+Requires Node 24 and a Rust toolchain; the scenes also need `wasm-pack` 0.15.1. Without Rust on the machine, open the repository in a Codespace or a dev container — [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) pins all three and runs the setup step for you.
 
 ```bash
 # Check the toolchains and install the web dependencies
