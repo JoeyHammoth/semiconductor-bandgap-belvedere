@@ -618,11 +618,39 @@ mod tests {
         let run = simulate_thermal(&config).expect("thermal trace");
         let modes =
             estimate_thermal_modes(&config, &run.time_s, &run.observed_k).expect("thermal modes");
+
+        // The validation table states its tolerance on the discrete pole |λ|,
+        // so it is measured here directly as well as through the damping time.
+        let dt = config.sample_s;
+        let max_eigenvalue_error = modes
+            .true_time_constants_s
+            .iter()
+            .map(|truth| {
+                let true_lambda = (-dt / truth).exp();
+                modes
+                    .time_constants_s
+                    .iter()
+                    .map(|fit| {
+                        let fit_lambda = (-dt / fit).exp();
+                        ((fit_lambda - true_lambda) / true_lambda).abs()
+                    })
+                    .fold(f64::INFINITY, f64::min)
+            })
+            .fold(0.0_f64, f64::max);
+        println!(
+            "noiseless DMDc: taus {:?} vs true {:?}, max tau error {:.3e}, max |lambda| error {:.3e}",
+            modes.time_constants_s, modes.true_time_constants_s, modes.max_relative_error, max_eigenvalue_error
+        );
+
         assert!(
             modes.max_relative_error < 1.0e-6,
             "modes {:?} vs true {:?}",
             modes.time_constants_s,
             modes.true_time_constants_s
+        );
+        assert!(
+            max_eigenvalue_error < 1.0e-2,
+            "max |lambda| error {max_eigenvalue_error:.3e}"
         );
     }
 

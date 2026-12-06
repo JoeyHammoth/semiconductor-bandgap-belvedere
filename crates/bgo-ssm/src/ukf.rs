@@ -566,6 +566,187 @@ fn solve_dense(lower: &[Vec<f64>], right: &[f64]) -> Vec<f64> {
 mod tests {
     use super::*;
 
+    /// A plain Kalman filter and RTS smoother for the same chain. Both the
+    /// transition and the measurement are affine, so the unscented transform
+    /// must reproduce this recursion exactly; any difference is the filter's
+    /// own error rather than the model's nonlinearity.
+    fn linear_gaussian_reference(
+        config: &ThermalConfig,
+        observed: &[f64],
+    ) -> (Vec<f64>, Vec<f64>, Vec<f64>, f64) {
+        let dt = config.sample_s;
+        let plate_alpha = 1.0 - (-dt / config.tau_plate_s).exp();
+        let junction_alpha = 1.0 - (-dt / config.tau_junction_s).exp();
+        let sensor_alpha = 1.0 - (-dt / config.tau_sensor_s).exp();
+        // The junction sees the plate after that step's update, and the sensor
+        // sees the updated junction, so the transition is lower triangular and
+        // the heater enters all three states.
+        let transition = [
+            [1.0 - plate_alpha, 0.0, 0.0],
+            [
+                junction_alpha * (1.0 - plate_alpha),
+                1.0 - junction_alpha,
+                0.0,
+            ],
+            [
+                sensor_alpha * junction_alpha * (1.0 - plate_alpha),
+                sensor_alpha * (1.0 - junction_alpha),
+                1.0 - sensor_alpha,
+            ],
+        ];
+        let process_variance = 1.0e-4;
+        let measurement_variance = config.sensor_noise_k.max(1.0e-3).powi(2);
+        let count = observed.len();
+        let mut mean = [config.initial_k; 3];
+        let mut covariance = mat_diag([1.0e-4, 1.0e-4, 1.0e-4]);
+        let mut filtered = Vec::with_capacity(count);
+        let mut filtered_covariance = Vec::with_capacity(count);
+        let mut predicted = Vec::with_capacity(count);
+        let mut predicted_covariance = Vec::with_capacity(count);
+        let mut log_likelihood = 0.0;
+
+        for (index, observation) in observed.iter().enumerate() {
+            if index > 0 {
+                let time = index as f64 * dt;
+                let target = config.ambient_k + heater_target_k(config, time);
+                let plate_input = plate_alpha * target;
+                mean = add(
+                    mat_vec(transition, mean),
+                    [
+                        plate_input,
+                        junction_alpha * plate_input,
+                        sensor_alpha * junction_alpha * plate_input,
+                    ],
+                );
+                covariance = mat_add(
+                    mat_mul(mat_mul(transition, covariance), transpose(transition)),
+                    mat_scale(mat_identity(), process_variance),
+                );
+            }
+            predicted.push(mean);
+            predicted_covariance.push(covariance);
+
+            // The measurement picks out the sensor state: H = [0, 0, 1].
+            let innovation_variance = covariance[2][2] + measurement_variance;
+            let gain = [covariance[0][2], covariance[1][2], covariance[2][2]]
+                .map(|value| value / innovation_variance);
+            let innovation = *observation - mean[2];
+            log_likelihood += -0.5
+                * ((std::f64::consts::TAU * innovation_variance).ln()
+                    + innovation * innovation / innovation_variance);
+            mean = [
+                mean[0] + gain[0] * innovation,
+                mean[1] + gain[1] * innovation,
+                mean[2] + gain[2] * innovation,
+            ];
+            for row in 0..3 {
+                for column in 0..3 {
+                    covariance[row][column] -= gain[row] * covariance[2][column];
+                }
+            }
+            symmetrise(&mut covariance);
+            filtered.push(mean);
+            filtered_covariance.push(covariance);
+        }
+
+        let mut smoothed = filtered.clone();
+        let mut smoothed_covariance = filtered_covariance.clone();
+        for index in (0..count - 1).rev() {
+            let gain = mat_mul(
+                mat_mul(filtered_covariance[index], transpose(transition)),
+                mat_inverse(predicted_covariance[index + 1]).expect("reference covariance"),
+            );
+            let difference = sub(smoothed[index + 1], predicted[index + 1]);
+            smoothed[index] = add(filtered[index], mat_vec(gain, difference));
+            let covariance_difference = mat_sub(
+                smoothed_covariance[index + 1],
+                predicted_covariance[index + 1],
+            );
+            smoothed_covariance[index] = mat_add(
+                filtered_covariance[index],
+                mat_mul(mat_mul(gain, covariance_difference), transpose(gain)),
+            );
+            symmetrise(&mut smoothed_covariance[index]);
+        }
+
+        (
+            filtered.iter().map(|state| state[1]).collect(),
+            smoothed.iter().map(|state| state[1]).collect(),
+            smoothed_covariance
+                .iter()
+                .map(|value| value[1][1].max(0.0).sqrt())
+                .collect(),
+            log_likelihood,
+        )
+    }
+
+    #[test]
+    fn ukf_matches_the_linear_gaussian_kalman_filter() {
+        let config = ThermalConfig::default();
+        let run = simulate_thermal(&config).expect("thermal trace");
+        let estimate = smooth_thermal(&config, &run).expect("thermal estimate");
+        let (filtered, smoothed, smoothed_sd, log_likelihood) =
+            linear_gaussian_reference(&config, &run.observed_k);
+
+        let max_filtered = estimate
+            .filtered_junction_k
+            .iter()
+            .zip(&filtered)
+            .map(|(unscented, reference)| (unscented - reference).abs())
+            .fold(0.0_f64, f64::max);
+        let max_smoothed = estimate
+            .smoothed_junction_k
+            .iter()
+            .zip(&smoothed)
+            .map(|(unscented, reference)| (unscented - reference).abs())
+            .fold(0.0_f64, f64::max);
+        let max_sd = estimate
+            .smoothed_junction_sd_k
+            .iter()
+            .zip(&smoothed_sd)
+            .map(|(unscented, reference)| (unscented - reference).abs())
+            .fold(0.0_f64, f64::max);
+        let likelihood_gap = (estimate.log_likelihood - log_likelihood).abs();
+        println!(
+            "UKF vs linear Kalman: max filtered {max_filtered:.3e} K, max smoothed {max_smoothed:.3e} K, max sd {max_sd:.3e} K, log-likelihood gap {likelihood_gap:.3e}"
+        );
+
+        assert!(
+            max_filtered <= 1.0e-8,
+            "filtered means differ by {max_filtered:.3e} K"
+        );
+        assert!(
+            max_smoothed <= 1.0e-8,
+            "smoothed means differ by {max_smoothed:.3e} K"
+        );
+        assert!(max_sd <= 1.0e-8, "smoothed sds differ by {max_sd:.3e} K");
+        assert!(
+            likelihood_gap <= 1.0e-6,
+            "log-likelihood differs by {likelihood_gap:.3e}"
+        );
+    }
+
+    #[test]
+    fn rts_smoothing_beats_the_filter_on_the_synthetic_run() {
+        for seed in [1_u64, 7, 42, 0x5eed_7e11, 12_345] {
+            let config = ThermalConfig {
+                seed,
+                ..ThermalConfig::default()
+            };
+            let run = simulate_thermal(&config).expect("thermal trace");
+            let estimate = smooth_thermal(&config, &run).expect("thermal estimate");
+            let filtered_rmse = rmse(&estimate.filtered_junction_k, &run.junction_k);
+            let smoothed_rmse = rmse(&estimate.smoothed_junction_k, &run.junction_k);
+            println!(
+                "seed {seed}: filtered junction RMSE {filtered_rmse:.6} K, smoothed {smoothed_rmse:.6} K"
+            );
+            assert!(
+                smoothed_rmse < filtered_rmse,
+                "seed {seed}: smoothed {smoothed_rmse:.6} K is not below filtered {filtered_rmse:.6} K"
+            );
+        }
+    }
+
     #[test]
     fn smoother_recovers_the_latent_junction() {
         let config = ThermalConfig::default();
