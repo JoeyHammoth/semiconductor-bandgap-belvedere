@@ -41,13 +41,16 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
           exit 0
+      - name: Summarise the run
+        if: always()
+        run: cat "$RUNNER_TEMP/references-report.txt" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload reference report
-        if: steps.drift.outputs.changed == 'true'
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: reference-drift
+          name: reference-report
           path: ${{ runner.temp }}/references-report.txt
-          retention-days: 14
+          retention-days: 90
       - name: Open or update drift issue
         if: steps.drift.outputs.changed == 'true'
         env:
@@ -70,6 +73,27 @@ jobs:
             gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body-file "$body"
           else
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$body"
+          fi
+      - name: Close the drift issue when the refresh passes
+        if: steps.drift.outputs.changed == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Reference refresh drift: synthetic M0-M4"
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+            --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            {
+              echo "This scheduled refresh is within the Monte Carlo tolerance, so the drift it reported is closed."
+              echo
+              echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+              echo
+              echo '```text'
+              cat "$RUNNER_TEMP/references-report.txt"
+              echo '```'
+            } > "$RUNNER_TEMP/close-comment.md"
+            gh issue close "$existing" --repo "$GITHUB_REPOSITORY" \
+              --comment "$(cat "$RUNNER_TEMP/close-comment.md")"
           fi
       - name: Fail on drift
         if: steps.drift.outputs.changed == 'true'
