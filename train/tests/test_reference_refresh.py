@@ -52,13 +52,58 @@ def test_refresh_accepts_monte_carlo_scatter(tmp_path: Path) -> None:
     assert stats["sd"] > 0.0
 
 
-def test_refresh_rejects_a_meaningful_mean_shift(tmp_path: Path) -> None:
+def test_refresh_accepts_a_shift_within_the_monte_carlo_error(tmp_path: Path) -> None:
+    """A two-sigma mean shift must pass; the fixed 0.05 sd limit used to reject it.
+
+    m0-report-si has ESS ~795, so two runs differ by ~0.05 sd at 1 sigma and the
+    gate allows 4 sigma. Issue #82 was this limit firing on ordinary scatter.
+    """
+
     candidate = _copy_references(tmp_path)
     path = candidate / "m0-report-si.json"
     document = _load(path)
     reference = document["reference"]
-    reference["mean"]["eg_ev"] += 0.2 * reference["sd"]["eg_ev"]
+    reference["mean"]["eg_ev"] += 0.10 * reference["sd"]["eg_ev"]
+    _write(path, document)
+
+    errors, stats = compare_references(ROOT / "references", candidate)
+    assert errors == []
+    assert stats["mean"] > 0.09
+
+
+def test_refresh_rejects_a_meaningful_mean_shift(tmp_path: Path) -> None:
+    """Twelve sigma is drift, not scatter, and must still fail."""
+
+    candidate = _copy_references(tmp_path)
+    path = candidate / "m0-report-si.json"
+    document = _load(path)
+    reference = document["reference"]
+    reference["mean"]["eg_ev"] += 0.6 * reference["sd"]["eg_ev"]
     _write(path, document)
 
     errors, _ = compare_references(ROOT / "references", candidate)
     assert any("mean eg_ev" in error for error in errors)
+
+
+def test_refresh_correlation_uses_the_monte_carlo_error(tmp_path: Path) -> None:
+    """The m3 pair that failed #82 shifts 0.03 with 4 se ~0.13, so it must pass."""
+
+    candidate = _copy_references(tmp_path)
+    path = candidate / "m3.json"
+    document = _load(path)
+    reference = document["reference"]
+    # m3 [0][3] is rho ~ -0.28 at ESS ~1560, so the difference of two runs has a
+    # standard error of ~0.033: 0.03 is one sigma, 0.25 is not.
+    reference["correlation"]["matrix"][0][3] += 0.03
+    reference["correlation"]["matrix"][3][0] += 0.03
+    _write(path, document)
+    errors, _ = compare_references(ROOT / "references", candidate)
+    assert errors == []
+
+    document = _load(path)
+    reference = document["reference"]
+    reference["correlation"]["matrix"][0][3] += 0.25
+    reference["correlation"]["matrix"][3][0] += 0.25
+    _write(path, document)
+    errors, _ = compare_references(ROOT / "references", candidate)
+    assert any("correlation [0][3]" in error for error in errors)
