@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { EnginePool, defaultPoolSize } from '../lib/engine/pool';
   import HeroGap from '../lib/scenes/HeroGap.svelte';
+  import ShareCard from '../lib/ui/ShareCard.svelte';
   import StatusBar from '../lib/ui/StatusBar.svelte';
   import { DEFAULT_STATE, decodeState, encodeState } from '../lib/state/permalink';
 
@@ -164,6 +165,7 @@
           <div class="range-labels tabular" aria-hidden="true">
             <span>150 K</span><span>400 K</span>
           </div>
+          <ShareCard {temperature} {gap} {commit} />
           {#if error}
             <p class="error" role="status">{error}</p>
           {:else if !available}
