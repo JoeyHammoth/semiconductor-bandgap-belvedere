@@ -42,7 +42,9 @@ SAMPLES = 2000
 CHAINS = 4
 TARGET_ACCEPT = 0.99
 MAX_TREE_DEPTH = 12
-QUANTILES = (0.05, 0.25, 0.5, 0.75, 0.95)
+# The tails get extra levels so the refresh gate can measure their density over a
+# narrow interval; a secant over 0.20 of probability overestimates f(q) there.
+QUANTILES = (0.01, 0.05, 0.10, 0.25, 0.5, 0.75, 0.90, 0.95, 0.99)
 RHAT_LIMIT = 1.01
 ESS_LIMIT = 400.0
 # A refresh is compared against the sampler's own Monte Carlo error: at 4 chains
@@ -50,12 +52,6 @@ ESS_LIMIT = 400.0
 # percentile, so a fixed 0.05 sd limit fires on noise (issue #82). These constants
 # stay as a floor, so the gate is never stricter than it used to be.
 REFRESH_MC_SIGMA = 4.0
-# The quantile density is a secant over a 0.20-wide probability interval, which
-# overestimates f(q) — and so underestimates the standard error — in the tail of
-# a skewed posterior. Two runs at 4 sigma flagged one extreme quantile each
-# (m2 eta at 4.7, m3 ln_b at 4.6), so the extreme quantiles are widened.
-REFRESH_MC_TAIL_FACTOR = 1.5
-TAIL_QUANTILES = frozenset({"0.05", "0.95"})
 REFRESH_MEAN_SD_LIMIT = 0.05
 REFRESH_QUANTILE_SD_LIMIT = 0.05
 REFRESH_SD_RELATIVE_LIMIT = 0.10
@@ -523,13 +519,13 @@ def _compare_numeric_tree(
         errors.append(f"{path}: expected {expected!r}, got {actual!r}")
 
 
-QUANTILE_NEIGHBOURS = {
-    "0.05": "0.25",
-    "0.25": "0.50",
-    "0.50": "0.75",
-    "0.75": "0.95",
-    "0.95": "0.75",
-}
+def _neighbour_quantile(quantile: str) -> str | None:
+    """The closest other committed quantile, for a narrow density secant."""
+    level = float(quantile)
+    others = [candidate for candidate in QUANTILES if candidate != level]
+    if not others:
+        return None
+    return f"{min(others, key=lambda candidate: abs(candidate - level)):.2f}"
 
 
 def _effective_ess(expected: dict[str, Any], actual: dict[str, Any], name: str) -> float:
@@ -558,7 +554,7 @@ def _mean_standard_error(ess: float) -> float:
 
 def _quantile_density(expected_reference: dict[str, Any], quantile: str, name: str) -> float:
     """Local density from the neighbouring quantile, in 1/parameter units."""
-    neighbour = QUANTILE_NEIGHBOURS.get(quantile)
+    neighbour = _neighbour_quantile(quantile)
     quantiles = expected_reference.get("quantiles", {})
     if neighbour is None or neighbour not in quantiles:
         return math.nan
@@ -584,10 +580,7 @@ def _quantile_standard_error(
     if not math.isfinite(density) or density <= 0.0 or scale <= 0.0 or not math.isfinite(ess):
         return math.nan
     level = float(quantile)
-    standard_error = math.sqrt(2.0) * math.sqrt(level * (1.0 - level) / ess) / density / scale
-    if quantile in TAIL_QUANTILES:
-        standard_error *= REFRESH_MC_TAIL_FACTOR
-    return standard_error
+    return math.sqrt(2.0) * math.sqrt(level * (1.0 - level) / ess) / density / scale
 
 
 def _sd_standard_error(ess: float) -> float:

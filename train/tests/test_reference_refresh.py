@@ -85,29 +85,20 @@ def test_refresh_rejects_a_meaningful_mean_shift(tmp_path: Path) -> None:
     assert any("mean eg_ev" in error for error in errors)
 
 
-def test_refresh_widens_the_extreme_quantiles(tmp_path: Path) -> None:
-    """The 5th and 95th percentiles use 1.5x the secant-density error.
+def test_refresh_quantile_density_uses_a_narrow_interval() -> None:
+    """The tail density comes from the nearest committed quantile.
 
-    m0-report-si has se_diff ~0.053 sd at q05, so the gate allows 0.32 sd rather
-    than 0.21: the secant density is biased in the tail (two runs flagged one
-    extreme quantile each at 4 sigma before this correction).
+    A secant over 0.20 of probability overestimates f(q) in the tail of a skewed
+    posterior, which understates the standard error; the reference carries 0.01
+    and 0.99 for exactly this.
     """
 
-    candidate = _copy_references(tmp_path)
-    path = candidate / "m0-report-si.json"
-    document = _load(path)
-    reference = document["reference"]
-    reference["quantiles"]["0.05"]["eg_ev"] += 0.25 * reference["sd"]["eg_ev"]
-    _write(path, document)
-    errors, _ = compare_references(ROOT / "references", candidate)
-    assert errors == []
+    from bgo_train.reference import QUANTILES, _neighbour_quantile
 
-    document = _load(path)
-    reference = document["reference"]
-    reference["quantiles"]["0.05"]["eg_ev"] += 0.20 * reference["sd"]["eg_ev"]
-    _write(path, document)
-    errors, _ = compare_references(ROOT / "references", candidate)
-    assert any("quantile 0.05 eg_ev" in error for error in errors)
+    assert 0.01 in QUANTILES and 0.99 in QUANTILES
+    assert _neighbour_quantile("0.05") == "0.01"
+    assert _neighbour_quantile("0.95") == "0.99"
+    assert _neighbour_quantile("0.50") in {"0.25", "0.75"}
 
 
 def test_refresh_correlation_uses_the_monte_carlo_error(tmp_path: Path) -> None:
