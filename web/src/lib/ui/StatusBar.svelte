@@ -165,5 +165,17 @@
     .hash {
       margin-left: 0;
     }
+
+    /* A wrapped inline separator reads as a stray dot at the end of a line,
+       so the phone layout uses a two-column grid instead. */
+    .sep {
+      display: none;
+    }
+
+    .receipts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.15rem 0.8rem;
+    }
   }
 </style>
