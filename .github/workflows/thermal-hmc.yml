@@ -1,0 +1,95 @@
+name: thermal HMC check
+
+# The HMC side of the Kalman-vs-HMC artifact takes minutes and involves JAX, so
+# it does not run on every pull request. A monthly fresh regeneration catches
+# drift in the sampler, the trace or the pinned environment.
+on:
+  schedule:
+    - cron: "41 5 2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: thermal-hmc
+  cancel-in-progress: true
+
+jobs:
+  thermal:
+    name: fresh HMC regeneration
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: train
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.18"
+      - run: uv sync --locked --extra dev
+      - name: Re-run HMC and compare
+        id: check
+        run: |
+          set +e
+          uv run python -m bgo_train.thermal --fresh-check \
+            > "$RUNNER_TEMP/thermal-report.txt" 2>&1
+          status=$?
+          cat "$RUNNER_TEMP/thermal-report.txt"
+          if [ "$status" -eq 0 ]; then
+            echo "drift=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "drift=true" >> "$GITHUB_OUTPUT"
+          fi
+          exit 0
+      - name: Summarise the run
+        if: always()
+        run: cat "$RUNNER_TEMP/thermal-report.txt" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thermal-hmc-report
+          path: ${{ runner.temp }}/thermal-report.txt
+          retention-days: 90
+      - name: Open or update the drift issue
+        if: steps.check.outputs.drift == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Thermal HMC drift: Kalman-vs-HMC artifact"
+          body="$RUNNER_TEMP/thermal-issue.md"
+          {
+            echo "The monthly fresh HMC regeneration disagrees with the committed"
+            echo "\`train/tests/references/thermal_kalman_hmc.json\`."
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo '```text'
+            head -200 "$RUNNER_TEMP/thermal-report.txt"
+            echo '```'
+          } > "$body"
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+            --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body-file "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$body"
+          fi
+      - name: Close the drift issue when the run passes
+        if: steps.check.outputs.drift == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Thermal HMC drift: Kalman-vs-HMC artifact"
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+            --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue close "$existing" --repo "$GITHUB_REPOSITORY" \
+              --comment "A fresh HMC regeneration now agrees with the committed artifact."
+          fi
