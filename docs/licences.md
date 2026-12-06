@@ -25,6 +25,7 @@ Self-hosted through Fontsource, Latin subset, `woff2`, `font-display: swap`. Kee
 | D3 (scales, axes, shapes) | ISC | yes | only the modules used |
 | KaTeX | MIT | yes, lazy | fonts subset |
 | fflate | MIT | yes | permalink compression |
+| uqr | MIT | yes | client-side QR for the share-card export (about 1.5 kB gzip) |
 | wasm-bindgen / serde-wasm-bindgen | MIT / Apache-2.0 | yes (glue) | |
 | serde / serde_json | MIT / Apache-2.0 | yes (linked into WASM) | flow manifest parsing |
 | libm | MIT OR Apache-2.0 | yes (linked into WASM) | portable `erf` used by the prior-whitening transform |
