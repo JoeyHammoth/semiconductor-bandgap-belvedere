@@ -45,6 +45,11 @@ MAX_TREE_DEPTH = 12
 QUANTILES = (0.05, 0.25, 0.5, 0.75, 0.95)
 RHAT_LIMIT = 1.01
 ESS_LIMIT = 400.0
+# A refresh is compared against the sampler's own Monte Carlo error: at 4 chains
+# by 2000 draws with the ESS floor above, two runs differ by ~0.05 sd at the 5th
+# percentile, so a fixed 0.05 sd limit fires on noise (issue #82). These constants
+# stay as a floor, so the gate is never stricter than it used to be.
+REFRESH_MC_SIGMA = 4.0
 REFRESH_MEAN_SD_LIMIT = 0.05
 REFRESH_QUANTILE_SD_LIMIT = 0.05
 REFRESH_SD_RELATIVE_LIMIT = 0.10
@@ -137,9 +142,7 @@ def _summary(mcmc: MCMC, config: CaseConfig) -> dict[str, Any]:
     summary: dict[str, Any] = {
         "parameters": parameters,
         "mean": {name: _round(np.mean(draws[name])) for name in parameters},
-        "sd": {
-            name: _round(np.std(draws[name], ddof=1)) for name in parameters
-        },
+        "sd": {name: _round(np.std(draws[name], ddof=1)) for name in parameters},
         "quantiles": {
             f"{quantile:.2f}": {
                 name: _round(np.quantile(draws[name], quantile)) for name in parameters
@@ -268,9 +271,7 @@ def _initial_values(config: CaseConfig, dataset: Any) -> dict[str, float]:
         if config.model != "M0":
             eta = fitted.get("eta", 3.0)
             parameters["eta"] = eta
-            parameters["ln_b"] = fitted["ln_b_ref"] - eta * math.log(
-                REFERENCE_TEMPERATURE_K
-            )
+            parameters["ln_b"] = fitted["ln_b_ref"] - eta * math.log(REFERENCE_TEMPERATURE_K)
         return parameters
 
     def residual(values: np.ndarray) -> np.ndarray:
@@ -348,8 +349,7 @@ def generate_reference(config: CaseConfig) -> dict[str, Any]:
     }
     if not summary["diagnostics"]["passes"]:
         raise RuntimeError(
-            f"{config.case_id}: reference diagnostics failed: "
-            f"{summary['diagnostics']}"
+            f"{config.case_id}: reference diagnostics failed: {summary['diagnostics']}"
         )
     return document
 
@@ -517,6 +517,97 @@ def _compare_numeric_tree(
         errors.append(f"{path}: expected {expected!r}, got {actual!r}")
 
 
+QUANTILE_NEIGHBOURS = {
+    "0.05": "0.25",
+    "0.25": "0.50",
+    "0.50": "0.75",
+    "0.75": "0.95",
+    "0.95": "0.75",
+}
+
+
+def _effective_ess(expected: dict[str, Any], actual: dict[str, Any], name: str) -> float:
+    """The smaller ESS of the two runs; the noisier one sets the tolerance."""
+    values = []
+    for document in (expected, actual):
+        value = document.get("diagnostics", {}).get("ess_bulk", {}).get(name)
+        if isinstance(value, (int, float)) and math.isfinite(float(value)) and value > 0:
+            values.append(float(value))
+    return min(values) if values else math.nan
+
+
+def _mc_limit(fallback: float, standard_error: float) -> tuple[float, str]:
+    """K Monte Carlo standard errors, never stricter than the fixed floor."""
+    if math.isfinite(standard_error) and standard_error > 0.0:
+        scaled = REFRESH_MC_SIGMA * standard_error
+        if scaled > fallback:
+            return scaled, f"{REFRESH_MC_SIGMA:g} Monte Carlo se"
+    return fallback, "fixed limit"
+
+
+def _mean_standard_error(ess: float) -> float:
+    """Standard error of the difference between two run means, in sd units."""
+    return math.sqrt(2.0) / math.sqrt(ess) if math.isfinite(ess) else math.nan
+
+
+def _quantile_density(expected_reference: dict[str, Any], quantile: str, name: str) -> float:
+    """Local density from the neighbouring quantile, in 1/parameter units."""
+    neighbour = QUANTILE_NEIGHBOURS.get(quantile)
+    quantiles = expected_reference.get("quantiles", {})
+    if neighbour is None or neighbour not in quantiles:
+        return math.nan
+    low = quantiles[quantile].get(name)
+    high = quantiles[neighbour].get(name)
+    if low is None or high is None:
+        return math.nan
+    spacing = abs(float(high) - float(low))
+    if spacing <= 0.0:
+        return math.nan
+    return abs(float(quantile) - float(neighbour)) / spacing
+
+
+def _quantile_standard_error(
+    expected_reference: dict[str, Any],
+    quantile: str,
+    name: str,
+    ess: float,
+    scale: float,
+) -> float:
+    """Standard error of the difference between two run quantiles, in sd units."""
+    density = _quantile_density(expected_reference, quantile, name)
+    if not math.isfinite(density) or density <= 0.0 or scale <= 0.0 or not math.isfinite(ess):
+        return math.nan
+    level = float(quantile)
+    return math.sqrt(2.0) * math.sqrt(level * (1.0 - level) / ess) / density / scale
+
+
+def _sd_standard_error(ess: float) -> float:
+    """Relative standard error of the difference between two run standard deviations."""
+    return 1.0 / math.sqrt(ess) if math.isfinite(ess) else math.nan
+
+
+def _correlation_standard_error(ess: float, rho: float) -> float:
+    """Standard error of the difference between two run correlations."""
+    if not math.isfinite(ess):
+        return math.nan
+    return math.sqrt(2.0) * (1.0 - rho * rho) / math.sqrt(ess)
+
+
+def _correlation_ess(
+    expected: dict[str, Any], actual: dict[str, Any], row: int, column: int
+) -> float:
+    """The noisier of the two parameters behind a correlation."""
+    parameters = expected.get("parameters", [])
+    if row >= len(parameters) or column >= len(parameters):
+        return math.nan
+    values = [
+        _effective_ess(expected, actual, parameters[row]),
+        _effective_ess(expected, actual, parameters[column]),
+    ]
+    finite = [value for value in values if math.isfinite(value)]
+    return min(finite) if finite else math.nan
+
+
 def _compare_reference_document(
     case_id: str,
     expected: dict[str, Any],
@@ -563,10 +654,11 @@ def _compare_reference_document(
         actual_value = float(actual_mean.get(name, math.nan))
         deviation = abs(actual_value - float(expected_value)) / scale
         stats["mean"] = max(stats["mean"], deviation)
-        if not math.isfinite(deviation) or deviation > REFRESH_MEAN_SD_LIMIT:
+        ess = _effective_ess(expected_reference, actual_reference, name)
+        limit, basis = _mc_limit(REFRESH_MEAN_SD_LIMIT, _mean_standard_error(ess))
+        if not math.isfinite(deviation) or deviation > limit:
             errors.append(
-                f"{case_id}: mean {name} moved {deviation:.4f} sd "
-                f"(limit {REFRESH_MEAN_SD_LIMIT})"
+                f"{case_id}: mean {name} moved {deviation:.4f} sd (limit {limit:.4f} sd, {basis})"
             )
 
     for quantile, expected_values in expected_reference.get("quantiles", {}).items():
@@ -578,10 +670,15 @@ def _compare_reference_document(
             actual_value = float(actual_values.get(name, math.nan))
             deviation = abs(actual_value - float(expected_value)) / scale
             stats["quantile"] = max(stats["quantile"], deviation)
-            if not math.isfinite(deviation) or deviation > REFRESH_QUANTILE_SD_LIMIT:
+            ess = _effective_ess(expected_reference, actual_reference, name)
+            limit, basis = _mc_limit(
+                REFRESH_QUANTILE_SD_LIMIT,
+                _quantile_standard_error(expected_reference, quantile, name, ess, scale),
+            )
+            if not math.isfinite(deviation) or deviation > limit:
                 errors.append(
                     f"{case_id}: quantile {quantile} {name} moved {deviation:.4f} sd "
-                    f"(limit {REFRESH_QUANTILE_SD_LIMIT})"
+                    f"(limit {limit:.4f} sd, {basis})"
                 )
 
     for name, expected_value in expected_sd.items():
@@ -592,10 +689,11 @@ def _compare_reference_document(
             continue
         deviation = abs(actual_value / expected_value - 1.0)
         stats["sd"] = max(stats["sd"], deviation)
-        if not math.isfinite(deviation) or deviation > REFRESH_SD_RELATIVE_LIMIT:
+        ess = _effective_ess(expected_reference, actual_reference, name)
+        limit, basis = _mc_limit(REFRESH_SD_RELATIVE_LIMIT, _sd_standard_error(ess))
+        if not math.isfinite(deviation) or deviation > limit:
             errors.append(
-                f"{case_id}: sd {name} changed {deviation:.2%} "
-                f"(limit {REFRESH_SD_RELATIVE_LIMIT:.0%})"
+                f"{case_id}: sd {name} changed {deviation:.2%} (limit {limit:.2%}, {basis})"
             )
 
     expected_matrix = expected_reference.get("correlation", {}).get("matrix", [])
@@ -614,14 +712,21 @@ def _compare_reference_document(
             ):
                 deviation = abs(float(actual_value) - float(expected_value))
                 stats["correlation"] = max(stats["correlation"], deviation)
-                if not math.isfinite(deviation) or deviation > REFRESH_CORRELATION_LIMIT:
+                ess = _correlation_ess(expected_reference, actual_reference, row, column)
+                limit, basis = _mc_limit(
+                    REFRESH_CORRELATION_LIMIT,
+                    _correlation_standard_error(ess, float(expected_value)),
+                )
+                if not math.isfinite(deviation) or deviation > limit:
                     errors.append(
                         f"{case_id}: correlation [{row}][{column}] changed {deviation:.4f} "
-                        f"(limit {REFRESH_CORRELATION_LIMIT})"
+                        f"(limit {limit:.4f}, {basis})"
                     )
 
 
-def compare_references(expected_dir: Path, candidate_dir: Path) -> tuple[list[str], dict[str, float]]:
+def compare_references(
+    expected_dir: Path, candidate_dir: Path
+) -> tuple[list[str], dict[str, float]]:
     """Compare committed references with a regenerated run within MC tolerances."""
 
     errors: list[str] = []
@@ -639,9 +744,7 @@ def compare_references(expected_dir: Path, candidate_dir: Path) -> tuple[list[st
         if expected_manifest.get(key) != candidate_manifest.get(key):
             errors.append(f"manifest {key} changed")
 
-    expected_entries = {
-        entry.get("case_id"): entry for entry in expected_manifest.get("cases", [])
-    }
+    expected_entries = {entry.get("case_id"): entry for entry in expected_manifest.get("cases", [])}
     candidate_entries = {
         entry.get("case_id"): entry for entry in candidate_manifest.get("cases", [])
     }
