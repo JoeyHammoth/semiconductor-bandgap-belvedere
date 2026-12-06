@@ -19,6 +19,9 @@ const root = join(webDir, '..');
 const buildDir = join(webDir, 'build');
 const sourcePath = join(webDir, 'static', 'data', 'receipts.json');
 const builtPath = join(buildDir, 'data', 'receipts.json');
+// `vite preview` serves the Vite client output, not build/, so the finished
+// facts must land in both copies.
+const previewPath = join(webDir, '.svelte-kit', 'output', 'client', 'data', 'receipts.json');
 const mode = process.argv[2];
 
 if (mode !== '--collect' && mode !== '--finish') {
@@ -97,7 +100,9 @@ if (mode === '--collect') {
 
   const receipts = JSON.parse(readFileSync(builtPath, 'utf8'));
   receipts.bundle = { jsCssGzipBytes: gzipBytes(buildDir) };
-  writeFileSync(builtPath, `${JSON.stringify(receipts, null, 2)}\n`);
+  const document = `${JSON.stringify(receipts, null, 2)}\n`;
+  writeFileSync(builtPath, document);
+  if (existsSync(previewPath)) writeFileSync(previewPath, document);
   if (existsSync(sourcePath)) unlinkSync(sourcePath);
   console.log(
     `receipts: bundle ${(receipts.bundle.jsCssGzipBytes / 1024).toFixed(1)} KB gzip, tests ${receipts.tests}`,

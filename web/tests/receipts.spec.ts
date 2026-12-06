@@ -9,7 +9,7 @@ for (const route of ['', 'infer/', 'evidence/', 'thermal/', 'story/']) {
       timeout: 15_000,
     });
     await expect(page.getByTestId('receipt-tests')).not.toHaveText('—');
-    await expect(page.getByTestId('receipt-bundle')).toHaveText(/\d+\.\d KB gzip/);
+    await expect(page.getByTestId('receipt-bundle')).toHaveText(/[1-9]\d*\.\d KB gzip/);
     await expect(page.getByTestId('receipt-sbc')).toHaveText(/\d\.\d{3}, \d\.\d{3}/);
   });
 }

@@ -10,6 +10,7 @@
   let paused = $state(false);
   let elapsed = $state(0);
   let panel = $state<HTMLElement | null>(null);
+  let statusHeight = $state(0);
   let timer: ReturnType<typeof setInterval> | null = null;
 
   const stop = $derived(TOUR_STOPS[index]);
@@ -107,6 +108,13 @@
   }
 
   onMount(() => {
+    const status = document.querySelector('footer[aria-label="Compute status"]');
+    const observer = new ResizeObserver(() => {
+      statusHeight = status instanceof HTMLElement ? status.offsetHeight : 0;
+    });
+    if (status) observer.observe(status);
+    statusHeight = status instanceof HTMLElement ? status.offsetHeight : 0;
+
     let handled = 0;
     const unsubscribe = tourRequests.subscribe((request) => {
       if (request > 0 && request !== handled) {
@@ -133,6 +141,7 @@
 
     return () => {
       unsubscribe();
+      observer.disconnect();
       window.removeEventListener('keydown', onKey, true);
       if (timer !== null) clearInterval(timer);
     };
@@ -152,6 +161,7 @@
     data-testid="tour"
     tabindex="-1"
     bind:this={panel}
+    style:bottom={statusHeight > 0 ? `${statusHeight + 12}px` : null}
   >
     <div class="head">
       <p class="eyebrow">
@@ -195,7 +205,7 @@
 <style>
   .tour {
     position: fixed;
-    left: clamp(0.75rem, 3vw, 2rem);
+    right: clamp(0.75rem, 3vw, 2rem);
     bottom: 3.4rem;
     z-index: 30;
     width: min(34rem, calc(100% - 1.5rem));
