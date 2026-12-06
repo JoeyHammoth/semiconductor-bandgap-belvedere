@@ -91,6 +91,8 @@ jobs:
         run: node scripts/contrast.mjs
       - name: Contrast self-test
         run: node --test scripts/contrast.test.mjs
+      - name: Web dependencies self-test
+        run: node --test scripts/web-deps.test.mjs
       - name: Size budget self-test
         run: node --test scripts/size-budget.test.mjs
 
@@ -135,6 +137,8 @@ jobs:
       - name: Install
         working-directory: web
         run: npm ci
+      - name: Setup doctor
+        run: node scripts/setup.mjs --check
       - name: Build core
         run: RUSTFLAGS="-C target-feature=+simd128" wasm-pack build crates/bgo-wasm --release --target web --out-dir ../../web/static/wasm
       - name: Install browsers
