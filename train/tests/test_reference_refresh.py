@@ -85,6 +85,31 @@ def test_refresh_rejects_a_meaningful_mean_shift(tmp_path: Path) -> None:
     assert any("mean eg_ev" in error for error in errors)
 
 
+def test_refresh_widens_the_extreme_quantiles(tmp_path: Path) -> None:
+    """The 5th and 95th percentiles use 1.5x the secant-density error.
+
+    m0-report-si has se_diff ~0.053 sd at q05, so the gate allows 0.32 sd rather
+    than 0.21: the secant density is biased in the tail (two runs flagged one
+    extreme quantile each at 4 sigma before this correction).
+    """
+
+    candidate = _copy_references(tmp_path)
+    path = candidate / "m0-report-si.json"
+    document = _load(path)
+    reference = document["reference"]
+    reference["quantiles"]["0.05"]["eg_ev"] += 0.25 * reference["sd"]["eg_ev"]
+    _write(path, document)
+    errors, _ = compare_references(ROOT / "references", candidate)
+    assert errors == []
+
+    document = _load(path)
+    reference = document["reference"]
+    reference["quantiles"]["0.05"]["eg_ev"] += 0.20 * reference["sd"]["eg_ev"]
+    _write(path, document)
+    errors, _ = compare_references(ROOT / "references", candidate)
+    assert any("quantile 0.05 eg_ev" in error for error in errors)
+
+
 def test_refresh_correlation_uses_the_monte_carlo_error(tmp_path: Path) -> None:
     """The m3 pair that failed #82 shifts 0.03 with 4 se ~0.13, so it must pass."""
 
