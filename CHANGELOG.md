@@ -19,14 +19,14 @@
 - S6 accessible trace table now carries the RTS and Matérn 1σ columns drawn on the canvas.
 - Share card: the current reading exports as a 1200 × 630 PNG with a permalink QR drawn client-side and no network request during export.
 - The Kalman-vs-HMC agreement artifact is re-checked monthly by a scheduled workflow that opens an issue when it drifts.
-- `npm run measure:deployed` in `web/` reports the deployed landing page's TTFB, FCP and LCP over a fresh context per run, with an optional Slow-4G and 4x-CPU profile.
+- `npm run measure:deployed` in `web/` reports the deployed landing page's TTFB, FCP and LCP over a fresh context per run, with an optional Slow-4G and 4x-CPU profile; `--out` writes the per-run JSON that a release commits under `docs/measurements/`.
 
 ### Changed
 
 - DMDc keeps ordinary least squares: two-stage and total least squares were measured against it and both made the modal estimate worse; a new unit test pins the noise-free recovery.
 - Offline-navigation Playwright coverage for the PWA service worker.
 - The DMDc bootstrap band is documented as a single-trace sensitivity band: it is 2.2–6.7× wider than the seed-to-seed spread and is not a cross-trace confidence interval.
-- The landing page preloads its three Latin woff2 faces, and the Lighthouse gate runs five times and asserts the median, so a single contended CI runner cannot fail it. CLS fell from 0.31 to 0.001–0.002 and FCP from 2.26 s to about 1.67 s.
+- The landing page ships one webfont instead of three: the display serif is preloaded and body plus monospace use system stacks. On the local Slow-4G profile the median pre-paint layout fell from 1.19–1.27 s to 0.54 s and FCP from 1.84 s to 1.48 s, with CLS staying at 0.001–0.002. The Lighthouse gate still runs five times and asserts the median, so a single contended CI runner cannot fail it.
 - GitHub Actions and the web dev dependencies moved to their current majors (checkout 7, setup-node 7, setup-python 7, setup-uv 7, upload-artifact 7, upload-pages-artifact 5, configure-pages 6, deploy-pages 5, svelte 5.60.1).
 
 ### Fixed

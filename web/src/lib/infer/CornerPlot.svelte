@@ -92,7 +92,7 @@
     const yScale = (value: number) =>
       panel(1, 1).y + panelHeight - ((value - y0) / (y1 - y0)) * panelHeight;
 
-    context.font = '10px "JetBrains Mono Variable", ui-monospace, monospace';
+    context.font = '10px ui-monospace, monospace';
     context.textBaseline = 'middle';
 
     const diagonal = panel(0, 0);
@@ -189,9 +189,9 @@
 
     const notes = panel(0, 1);
     context.fillStyle = dim;
-    context.font = '11px "Hanken Grotesk Variable", sans-serif';
+    context.font = '11px system-ui, sans-serif';
     context.fillText('M0 posterior', notes.x, notes.y + 18);
-    context.font = '10px "JetBrains Mono Variable", ui-monospace, monospace';
+    context.font = '10px ui-monospace, monospace';
     context.fillText(`${compact(drawsPerParameter)} draws`, notes.x, notes.y + 40);
     context.fillText(`R-hat max ${fixed(rhat[0] ?? Number.NaN, 5)}`, notes.x, notes.y + 58);
     context.fillText(`ESS min ${fixed(essBulk[0] ?? Number.NaN, 1)}`, notes.x, notes.y + 76);

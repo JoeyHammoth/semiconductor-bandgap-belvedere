@@ -132,7 +132,7 @@
     }
     context.globalAlpha = 1;
     context.fillStyle = dim;
-    context.font = '11px JetBrains Mono, monospace';
+    context.font = '11px ui-monospace, monospace';
     context.fillText('E_g (eV)', margin.left + plotWidth / 2 - 24, height - 10);
     context.save();
     context.translate(14, margin.top + plotHeight / 2 + 20);

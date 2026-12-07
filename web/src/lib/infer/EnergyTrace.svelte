@@ -65,7 +65,7 @@
       plot.height -
       ((Math.log10(Math.max(value, 1e-9)) - low) / (high - low)) * plot.height;
 
-    context.font = '10px "JetBrains Mono Variable", ui-monospace, monospace';
+    context.font = '10px ui-monospace, monospace';
     context.textBaseline = 'middle';
     context.strokeStyle = hair;
     context.strokeRect(plot.x, plot.y, plot.width, plot.height);

@@ -10,11 +10,9 @@ Source code and original written material: MIT (see [`LICENSE`](../LICENSE)). Th
 
 | Asset | Licence | Attribution | Notes |
 |---|---|---|---|
-| Instrument Serif | SIL OFL 1.1 | not required in UI, retain licence file | display face |
-| Hanken Grotesk | SIL OFL 1.1 | not required in UI, retain licence file | UI/body |
-| JetBrains Mono | SIL OFL 1.1 | not required in UI, retain licence file | data and equations |
+| Instrument Serif | SIL OFL 1.1 | not required in UI, retain licence file | display face; the only webfont |
 
-Self-hosted through Fontsource, Latin subset, `woff2`, `font-display: swap`. Keep the upstream licence files in `web/static/fonts/licenses/`.
+Self-hosted through Fontsource, Latin subset, `woff2`, `font-display: swap`. Keep the upstream licence file in `web/src/lib/ui/fonts/`. Body text and monospace use the operating system's own stacks and ship no font file.
 
 ## 3. Libraries
 

@@ -14,8 +14,9 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
-  --font-ui: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
   --step-0: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem);
   --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);

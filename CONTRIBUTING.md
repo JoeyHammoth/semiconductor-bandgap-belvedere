@@ -89,11 +89,14 @@ CI runs all of the above plus the accessibility, Lighthouse and reference checks
 
 1. `main` is green: CI (budgets, the Lighthouse median, e2e + a11y), the evidence ledger and the deploy workflow.
 2. `CHANGELOG.md` describes the release under `Unreleased`.
-3. Once the deploy finishes, measure the deployed page and put the medians in the release entry:
+3. Once the deploy finishes, measure the deployed page and commit the run with the release:
 
    ```bash
-   cd web && npm run measure:deployed -- --runs 9 --throttle slow-4g
+   cd web && npm run measure:deployed -- --runs 9 --throttle slow-4g \
+     --out ../docs/measurements/deployed-$(date +%F).json
    ```
+
+   The JSON holds every run, not only the medians, and is the artifact the release entry quotes.
 
 4. Compare TTFB, LCP and the core-fetch start with the previous release. A regression well outside the run-to-run spread opens an issue; the numbers are never quietly rewritten.
 
