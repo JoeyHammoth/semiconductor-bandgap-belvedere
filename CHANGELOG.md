@@ -19,13 +19,13 @@
 - S6 accessible trace table now carries the RTS and Matérn 1σ columns drawn on the canvas.
 - Share card: the current reading exports as a 1200 × 630 PNG with a permalink QR drawn client-side and no network request during export.
 - The Kalman-vs-HMC agreement artifact is re-checked monthly by a scheduled workflow that opens an issue when it drifts.
+- `npm run trend:routes` in `web/` prints every committed route measurement as one table with the change since the previous set.
 - `npm run measure:deployed` in `web/` reports the deployed landing page's TTFB, FCP and LCP over a fresh context per run, with an optional Slow-4G and 4x-CPU profile; `--out` writes the per-run JSON that a release commits under `docs/measurements/`.
 
 ### Changed
 
-- `/thermal/`'s first-paint gap is diagnosed rather than fixed: it is the only route that loads the core during load, but aborting the core, disabling JavaScript and deferring the run all landed inside the run-to-run spread, and a second measurement set returned 1.93 s against the first set's 2.72 s.
+- `/thermal/`'s first-paint gap is diagnosed rather than fixed: it is the only route that loads the core during load, but aborting the core, disabling JavaScript and deferring the run all landed inside the run-to-run spread, and a second measurement set returned 1.93 s against the first set's 2.72 s. A ten-run trace shows first paint following the last JS response rather than the core, which started after paint in 9 of 10 runs.
 - CSS inlining was retested with an absolute, base-aware font preload and still did not beat the three external sheets (FCP 2.17 s against 1.98 s); nothing shipped.
-
 - First paint on the six non-landing routes is measured under the same Slow-4G profile, with per-run artifacts under `docs/measurements/routes-2026-12-07/`; `/thermal/` is the only route above the 2.5 s target (2.72 s), with the highest TTFB of the set.
 - CI fails when a committed `docs/measurements` artifact is not Prettier-formatted (`npm run format:check:measurements`).
 

@@ -108,7 +108,7 @@ CI runs all of the above plus the accessibility, Lighthouse and reference checks
    done
    ```
 
-5. Compare TTFB, LCP and the core-fetch start with the previous release. A regression well outside the run-to-run spread opens an issue; the numbers are never quietly rewritten.
+5. Compare TTFB, LCP and the core-fetch start with the previous release. `cd web && npm run trend:routes` prints every committed route set as one table with the change since the previous one, so the comparison does not depend on reading old PRs. A regression well outside the run-to-run spread opens an issue; the numbers are never quietly rewritten.
 
 ## Engineering rules
 
