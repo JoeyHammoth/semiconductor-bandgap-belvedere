@@ -108,7 +108,9 @@ CI runs all of the above plus the accessibility, Lighthouse and reference checks
    done
    ```
 
-5. Compare TTFB, LCP and the core-fetch start with the previous release. `cd web && npm run trend:routes` prints every committed route set as one table with the change since the previous one, so the comparison does not depend on reading old PRs. A regression well outside the run-to-run spread opens an issue; the numbers are never quietly rewritten.
+5. Compare TTFB, LCP and the core-fetch start with the previous release. `cd web && npm run trend:routes` prints every committed route set as one table with the change since the previous one, so the comparison does not depend on reading old PRs. `npm run trend:routes -- --write` regenerates that table in the release entry, between the markers in `CHANGELOG.md`. A regression well outside the run-to-run spread opens an issue; the numbers are never quietly rewritten.
+
+   Every successful deploy to `main` also triggers the `routes` workflow, which measures the six routes on the deployed site (five Slow-4G runs each) and keeps the per-run JSON as the `route-medians-<sha>` artifact for 90 days, with the medians in the job summary. That series is recorded automatically and reports only; a release that quotes route numbers still commits its own set under `docs/measurements/`.
 
 ## Engineering rules
 
