@@ -26,7 +26,7 @@
 - Offline-navigation Playwright coverage for the PWA service worker.
 - The DMDc bootstrap band is documented as a single-trace sensitivity band: it is 2.2–6.7× wider than the seed-to-seed spread and is not a cross-trace confidence interval.
 - The landing page preloads its three Latin woff2 faces, and the Lighthouse gate runs five times and asserts the median, so a single contended CI runner cannot fail it. CLS fell from 0.31 to 0.001–0.002 and FCP from 2.26 s to about 1.67 s.
-- GitHub Actions and the web dev dependencies moved to their current majors (setup-node 7, setup-python 7, setup-uv 7, configure-pages 6, deploy-pages 5).
+- GitHub Actions and the web dev dependencies moved to their current majors (checkout 7, setup-node 7, setup-python 7, setup-uv 7, upload-artifact 7, upload-pages-artifact 5, configure-pages 6, deploy-pages 5, svelte 5.60.1).
 
 ### Fixed
 

@@ -129,6 +129,8 @@ The layout preloads all three Latin woff2 faces. Left to `fonts.css` discovery t
 
 The remaining LCP is not a late paint. The element is the hero lede paragraph (`p.lede`), and in the run trace it paints in the same frame as FCP: both observed timestamps are 164 ms, and the three fonts finish at 77 ms. Lighthouse's mobile simulation turns the same page into FCP 1.66 s and LCP 2.29 s; of that, 454 ms is the simulated time to first byte — one round trip against the gate's own `vite preview` under the Slow-4G profile, not a GitHub Pages measurement — and about 100 ms is the three render-blocking stylesheets. Both figures sit inside the 2.5 s target, and that round trip is the largest lever left. The one audit that reads worse than production is `uses-text-compression` at 0.5: the preview server sends the 386 KB WASM body uncompressed, so the gate measures the preview, not the host.
 
+Measured against the deployed Pages URL, the figures are much smaller. Nine runs with a fresh browser context each — Chrome, mobile viewport, no network throttling — put TTFB at 27 ms median (20–36 ms after the first run's 810 ms cold connect) and the hero lede, still the LCP element, at 556 ms median, in the same frame as FCP in every run; the worst run was 2.2 s, on that cold connect. The host also gzips the WASM body to 157 KB, which is the other half of the `uses-text-compression` gap. These are hand spot checks against production, not a gate: the gate stays the simulated five-run median.
+
 ## 9. Invariants
 
 1. No server, database, account system or paid API at any stage.
