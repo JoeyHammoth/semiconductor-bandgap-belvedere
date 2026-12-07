@@ -153,6 +153,8 @@ Route medians are now also recorded automatically: `.github/workflows/routes.yml
 
 The workflow also fetches the newest earlier `route-medians-*` artifact and passes it to `trend:routes --baseline`, so the summary carries each route's change against the previous run. A route that rises by at least 150 ms and 20% is marked in the table and raised as a workflow warning; the job still passes, because five runs on one CI host cannot separate a small regression from runner noise. The same step writes `route-series.csv` into the measurement directory, so the artifact carries a machine-readable series beside the per-run JSON.
 
+Two consecutive runs on the same commit exercised that path: the second fetched the first as its baseline and read +8 to +48 ms per route (+1% to +7%, `npe` the largest), with no route near either limit. That is the run-to-run spread of one CI host and the reason the comparison reports rather than gates.
+
 The committed sets also draw themselves: `cd web && npm run chart:routes` renders [`route-series.svg`](measurements/route-series.svg) from the same reader `trend:routes` uses, one line per route over the chronological set order, with each point carrying its exact value and run time. The output is deterministic, so a regeneration that changes the file is a change in the measurements rather than in the drawing.
 
 ![Route first-paint series: one line per route across the recorded sets](measurements/route-series.svg)
