@@ -72,7 +72,7 @@ jobs:
             echo "Commit: \`$MEASURED_SHA\`"
             echo
             npm run --silent trend:routes -- "../$ROUTE_DIR" || echo 'No measurement completed.'
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

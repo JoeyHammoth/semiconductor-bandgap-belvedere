@@ -6,12 +6,14 @@
 // Usage (from web/):
 //   npm run trend:routes
 //   npm run trend:routes -- ../docs/measurements
+//   npm run trend:routes -- ../docs/measurements/routes-2026-12-07
 //   npm run trend:routes -- --write
 //
-// Reads `docs/measurements/routes-*/` and ignores any file that is not a
-// route measurement (the per-run timing traces live there too).
+// Reads every `routes-*/` set under a measurements directory, or one set when
+// given the set directory itself, and ignores any file that is not a route
+// measurement (the per-run timing traces live there too).
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { format as formatMarkdown } from 'prettier';
 
 const START = '<!-- route-trend:start -->';
@@ -29,10 +31,21 @@ const routeOf = (url) => {
   return last === 'semiconductor-bandgap-belvedere' || !last ? '/' : last;
 };
 
+// A set directory can be given directly, which is how CI summarises the run it
+// just measured without also listing every committed set.
+const directories = basename(root).startsWith('routes-')
+  ? [root]
+  : readdirSync(root, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && entry.name.startsWith('routes-'))
+      .map((entry) => join(root, entry.name));
+
+if (directories.length === 0) {
+  console.error(`trend:routes: no route measurement sets under ${root}`);
+  process.exit(1);
+}
+
 const sets = [];
-for (const entry of readdirSync(root, { withFileTypes: true })) {
-  if (!entry.isDirectory() || !entry.name.startsWith('routes-')) continue;
-  const directory = join(root, entry.name);
+for (const directory of directories) {
   for (const file of readdirSync(directory)) {
     if (!file.endsWith('.json')) continue;
     const artifact = JSON.parse(readFileSync(join(directory, file), 'utf8'));
