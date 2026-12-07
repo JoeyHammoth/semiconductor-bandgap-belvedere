@@ -127,6 +127,8 @@ BASE_PATH=/semiconductor-bandgap-belvedere npm run build   # in web/
 
 The layout preloads all three Latin woff2 faces. Left to `fonts.css` discovery they arrived after first paint and the swap moved the whole page, which Lighthouse scored as CLS 0.31; preloaded, the same page measures 0.001–0.002. Lighthouse runs five times and asserts the median, so a single contended CI runner cannot fail the gate.
 
+The remaining LCP is not a late paint. The element is the hero lede paragraph (`p.lede`), and in the run trace it paints in the same frame as FCP: both observed timestamps are 164 ms, with the three fonts finishing at 77 ms, well before that paint. Lighthouse's mobile simulation turns the same page into FCP 1.66 s and LCP 2.29 s, of which 454 ms is TTFB — GitHub Pages answers the document before any of our bytes move — and about 100 ms is the three render-blocking stylesheets. Both numbers sit inside the 2.5 s target, and the largest remaining lever (document TTFB) is the host's, not the bundle's. The `uses-text-compression` audit flags the 386 KB WASM fetch because `vite preview` serves the gate's local build uncompressed; Pages compresses it, so that audit does not describe production.
+
 ## 9. Invariants
 
 1. No server, database, account system or paid API at any stage.

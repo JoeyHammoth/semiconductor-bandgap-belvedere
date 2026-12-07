@@ -17,17 +17,23 @@
 - 5–95% grey-box modal bands from 64 residual-bootstrap refits; the configured constant falls inside 13 of 15 seed × mode bands.
 - S6 mode ladder under the plot draws both estimators' time constants and bands on a log axis.
 - S6 accessible trace table now carries the RTS and Matérn 1σ columns drawn on the canvas.
+- Share card: the current reading exports as a 1200 × 630 PNG with a permalink QR drawn client-side and no network request during export.
+- The Kalman-vs-HMC agreement artifact is re-checked monthly by a scheduled workflow that opens an issue when it drifts.
 
 ### Changed
 
 - DMDc keeps ordinary least squares: two-stage and total least squares were measured against it and both made the modal estimate worse; a new unit test pins the noise-free recovery.
 - Offline-navigation Playwright coverage for the PWA service worker.
 - The DMDc bootstrap band is documented as a single-trace sensitivity band: it is 2.2–6.7× wider than the seed-to-seed spread and is not a cross-trace confidence interval.
+- The landing page preloads its three Latin woff2 faces, and the Lighthouse gate runs five times and asserts the median, so a single contended CI runner cannot fail it. CLS fell from 0.31 to 0.001–0.002 and FCP from 2.26 s to about 1.67 s.
+- GitHub Actions and the web dev dependencies moved to their current majors (setup-node 7, setup-python 7, setup-uv 7, configure-pages 6, deploy-pages 5).
 
 ### Fixed
 
 - Pin `@playwright/test` to 1.64.1 so the e2e suite stops hitting the Firefox 1572 content-process crash that follows an axe scan.
 - Guided-story keyboard test no longer races hydration before pressing an arrow key.
+- The guided tour no longer collides with the footer on phones.
+- A failing Lighthouse run now uploads its `.lighthouseci` report: the hidden directory was silently skipped before.
 
 ## v0.1.0 — 2026-11-26
 
