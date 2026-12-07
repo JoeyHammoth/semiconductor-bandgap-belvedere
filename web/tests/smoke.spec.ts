@@ -43,7 +43,9 @@ test('web fonts are preloaded, not discovered after first paint', async ({ page 
   await page.goto('./');
   const preloads = page.locator('link[rel="preload"][as="font"]');
   await expect(preloads).toHaveCount(3);
-  const hrefs = await preloads.evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+  const hrefs = await preloads.evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href')),
+  );
   expect(hrefs.every((href) => href?.endsWith('.woff2'))).toBe(true);
 });
 
