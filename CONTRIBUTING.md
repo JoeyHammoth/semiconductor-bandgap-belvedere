@@ -98,7 +98,17 @@ CI runs all of the above plus the accessibility, Lighthouse and reference checks
 
    The JSON holds every run, not only the medians, and is the artifact the release entry quotes.
 
-4. Compare TTFB, LCP and the core-fetch start with the previous release. A regression well outside the run-to-run spread opens an issue; the numbers are never quietly rewritten.
+4. Measure the six non-landing routes the same way, one file each:
+
+   ```bash
+   for r in infer evidence ledger npe thermal story; do
+     cd web && npm run measure:deployed -- --url "https://joeyhammoth.github.io/semiconductor-bandgap-belvedere/$r/" \
+       --runs 5 --throttle slow-4g --out "../docs/measurements/routes-$(date +%F)/$r-slow-4g.json"
+     cd ..
+   done
+   ```
+
+5. Compare TTFB, LCP and the core-fetch start with the previous release. A regression well outside the run-to-run spread opens an issue; the numbers are never quietly rewritten.
 
 ## Engineering rules
 

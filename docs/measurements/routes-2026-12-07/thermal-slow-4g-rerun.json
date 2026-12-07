@@ -1,0 +1,40 @@
+{
+  "measuredAt": "2026-12-07T09:18:44.307Z",
+  "url": "https://joeyhammoth.github.io/semiconductor-bandgap-belvedere/thermal/",
+  "runs": 5,
+  "throttle": "slow-4g",
+  "completed": 5,
+  "ttfb": 174,
+  "fcp": 1932,
+  "lcp": 1932,
+  "load": 1300,
+  "lcpElements": ["P.lede.svelte-66wi00"],
+  "ttfbPerRun": [303, 170, 263, 166, 174],
+  "fcpPerRun": [3104, 1016, 1932, 1960, 1304],
+  "lcpPerRun": [3104, 1016, 1932, 1960, 1304],
+  "wasmStart": 2059,
+  "wasm": null,
+  "stylesheets": [
+    {
+      "name": "0.BN31YSqi.css",
+      "encoded": 2104,
+      "decoded": 5184,
+      "start": 492.5,
+      "end": 911.5
+    },
+    {
+      "name": "StatusBar.BHpQEgnS.css",
+      "encoded": 604,
+      "decoded": 1375,
+      "start": 493.89999997615814,
+      "end": 833.3999999761581
+    },
+    {
+      "name": "8.CR7BNgEi.css",
+      "encoded": 1099,
+      "decoded": 3706,
+      "start": 499.1999999284744,
+      "end": 833.8999999761581
+    }
+  ]
+}
