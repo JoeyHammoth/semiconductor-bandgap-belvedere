@@ -25,6 +25,13 @@ updates:
       # widens the range, and bump both together.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # Playwright 1.65.0-1.65.2 ship Firefox build 1572, which segfaults after
+      # an axe scan; see docs/validation.md. Keep the pin until 1.66 brings
+      # build 1575 or later.
+      - dependency-name: "@playwright/test"
+        versions: ["1.65.x"]
+      - dependency-name: "playwright"
+        versions: ["1.65.x"]
 
   - package-ecosystem: pip
     directory: /train
