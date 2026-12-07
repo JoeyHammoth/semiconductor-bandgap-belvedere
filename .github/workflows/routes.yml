@@ -4,7 +4,8 @@ name: routes
 # a release series exists without anyone remembering to run it by hand. This
 # reports; it does not gate. The numbers come from a CI runner, so they are a
 # continuation series, not a replacement for the hand spot checks a release
-# commits under docs/measurements/.
+# commits under docs/measurements/. Each run is compared with the previous
+# artifact, and the CSV series rides along in the artifact.
 on:
   workflow_run:
     workflows: [deploy]
@@ -14,6 +15,8 @@ on:
 
 permissions:
   contents: read
+  # Read the previous run's artifact, which is the comparison baseline.
+  actions: read
 
 concurrency:
   group: routes-${{ github.ref }}
@@ -60,10 +63,36 @@ jobs:
               --runs 5 --throttle slow-4g \
               --out "../$ROUTE_DIR/$route-slow-4g.json"
           done
+      - name: Fetch the previous medians
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # This step runs before the upload below, so the newest
+          # `route-medians-*` artifact is the previous run's.
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+            --jq '[.artifacts[] | select(.name | startswith("route-medians-")) | select(.expired | not)] | sort_by(.created_at) | last | .id // empty')
+          if [ -z "$id" ]; then
+            echo 'No earlier route-medians artifact; this run starts the series.'
+            exit 0
+          fi
+          mkdir -p previous
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > previous.zip
+          unzip -q previous.zip -d previous
+          # upload-artifact may keep or strip the set directory, so point the
+          # comparison at whichever directory actually holds a run file.
+          baseline=$(find previous -name '*-slow-4g.json' -printf '%h\n' | head -n 1)
+          if [ -z "$baseline" ]; then
+            echo 'The previous artifact held no route measurements.'
+            exit 0
+          fi
+          echo "BASELINE_DIR=$(realpath "$baseline")" >> "$GITHUB_ENV"
       - name: Summarise
         if: always()
         working-directory: web
         run: |
+          baseline=""
+          if [ -n "$BASELINE_DIR" ]; then baseline="--baseline $BASELINE_DIR"; fi
           {
             echo '### Deployed route medians'
             echo
@@ -71,7 +100,9 @@ jobs:
             echo
             echo "Commit: \`$MEASURED_SHA\`"
             echo
-            npm run --silent trend:routes -- "../$ROUTE_DIR" || echo 'No measurement completed.'
+            # shellcheck disable=SC2086
+            npm run --silent trend:routes -- "../$ROUTE_DIR" $baseline \
+              --csv "../$ROUTE_DIR/route-series.csv" || echo 'No measurement completed.'
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()

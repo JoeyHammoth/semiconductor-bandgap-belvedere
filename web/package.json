@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
+    "test:trend": "node --test scripts/route-trend.test.mjs",
     "e2e": "playwright test",
     "contrast": "node ../scripts/contrast.mjs",
     "test:budget": "node --test ../scripts/size-budget.test.mjs",

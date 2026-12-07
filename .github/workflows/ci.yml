@@ -79,6 +79,9 @@ jobs:
       - name: Unit tests
         working-directory: web
         run: npm run test
+      - name: Route trend self-test
+        working-directory: web
+        run: npm run test:trend
       - name: Build site
         working-directory: web
         run: npm run build
