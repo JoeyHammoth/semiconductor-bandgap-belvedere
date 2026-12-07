@@ -19,6 +19,7 @@
 - S6 accessible trace table now carries the RTS and Matérn 1σ columns drawn on the canvas.
 - Share card: the current reading exports as a 1200 × 630 PNG with a permalink QR drawn client-side and no network request during export.
 - The Kalman-vs-HMC agreement artifact is re-checked monthly by a scheduled workflow that opens an issue when it drifts.
+- `npm run measure:deployed` in `web/` reports the deployed landing page's TTFB, FCP and LCP over a fresh context per run, with an optional Slow-4G and 4x-CPU profile.
 
 ### Changed
 
