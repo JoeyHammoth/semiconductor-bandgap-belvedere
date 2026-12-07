@@ -147,7 +147,7 @@ jobs:
       - name: Run end-to-end and accessibility tests
         working-directory: web
         run: npm run e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
@@ -183,7 +183,7 @@ jobs:
       - name: Lighthouse (median of 5)
         working-directory: web
         run: npx --yes @lhci/cli@0.15.x autorun
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: lighthouse-report
