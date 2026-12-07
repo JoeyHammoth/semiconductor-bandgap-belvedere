@@ -12,6 +12,7 @@
 // own network and stays the only pass/fail budget.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { format as formatJson } from 'prettier';
 import { chromium } from 'playwright';
 
 // Lighthouse's mobile profile: 1.6 Mbit/s down, 750 kbit/s up, 150 ms RTT, 4x CPU.
@@ -74,7 +75,9 @@ for (let i = 0; i < runs; i += 1) {
     }).observe({ type: 'largest-contentful-paint', buffered: true });
   });
   try {
-    await page.goto(url, { waitUntil: 'load', timeout: 90_000 });
+    // A run that never reaches `load` should not hold the whole measurement
+    // for a minute and a half; the default is 30 s.
+    await page.goto(url, { waitUntil: 'load', timeout: 30_000 });
   } catch (error) {
     // One hung run should not throw away the others; record and continue.
     console.error(`run ${i + 1}: navigation failed: ${error.message}`);
@@ -109,6 +112,13 @@ for (let i = 0; i < runs; i += 1) {
 
 await browser.close();
 
+if (results.length === 0) {
+  console.error('measure-deployed: no run completed');
+  process.exit(1);
+}
+
+const first = results[0];
+
 const summary = {
   measuredAt: new Date().toISOString(),
   url,
@@ -126,14 +136,16 @@ const summary = {
   wasmStart: round(
     median(results.map((r) => r.resources.find((res) => res.name?.endsWith('.wasm'))?.start)),
   ),
-  wasm: results[0].resources.find((r) => r.name?.endsWith('.wasm')) ?? null,
-  stylesheets: results[0].resources.filter((r) => r.name?.endsWith('.css')),
+  wasm: first.resources.find((r) => r.name?.endsWith('.wasm')) ?? null,
+  stylesheets: first.resources.filter((r) => r.name?.endsWith('.css')),
 };
 
-const text = JSON.stringify(summary, null, 2);
-console.log(text);
+console.log(JSON.stringify(summary, null, 2));
 if (out) {
+  // Prettier's JSON style is what the repo checks, so a committed artifact
+  // needs no follow-up `prettier --write`.
+  const text = await formatJson(JSON.stringify(summary), { parser: 'json' });
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, `${text}\n`);
+  writeFileSync(out, text);
   console.log(`wrote ${out}`);
 }

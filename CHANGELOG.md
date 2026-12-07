@@ -23,7 +23,7 @@
 
 ### Changed
 
-- Deployed landing-page measurements are committed per run under `docs/measurements/` (`--runs 9` unthrottled and under Slow-4G), so a release quotes a reproducible artifact rather than prose alone.
+- Deployed landing-page measurements are committed per run under `docs/measurements/` (`--runs 9` unthrottled and under Slow-4G), so a release quotes a reproducible artifact rather than prose alone. `--out` writes the file in the repo's Prettier style, and a navigation that never reaches `load` is abandoned after 30 s instead of 90 s so one hung run cannot stall a release.
 
 - DMDc keeps ordinary least squares: two-stage and total least squares were measured against it and both made the modal estimate worse; a new unit test pins the noise-free recovery.
 - Offline-navigation Playwright coverage for the PWA service worker.
