@@ -23,6 +23,9 @@
 
 ### Changed
 
+- First paint on the six non-landing routes is measured under the same Slow-4G profile, with per-run artifacts under `docs/measurements/routes-2026-12-07/`; `/thermal/` is the only route above the 2.5 s target (2.72 s), with the highest TTFB of the set.
+- CI fails when a committed `docs/measurements` artifact is not Prettier-formatted (`npm run format:check:measurements`).
+
 - Deployed landing-page measurements are committed per run under `docs/measurements/` (`--runs 9` unthrottled and under Slow-4G), so a release quotes a reproducible artifact rather than prose alone. `--out` writes the file in the repo's Prettier style, and a navigation that never reaches `load` is abandoned after 30 s instead of 90 s so one hung run cannot stall a release.
 
 - DMDc keeps ordinary least squares: two-stage and total least squares were measured against it and both made the modal estimate worse; a new unit test pins the noise-free recovery.

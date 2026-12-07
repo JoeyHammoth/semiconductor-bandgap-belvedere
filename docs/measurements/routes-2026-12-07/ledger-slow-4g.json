@@ -1,0 +1,40 @@
+{
+  "measuredAt": "2026-12-07T08:21:07.250Z",
+  "url": "https://joeyhammoth.github.io/semiconductor-bandgap-belvedere/ledger/",
+  "runs": 5,
+  "throttle": "slow-4g",
+  "completed": 5,
+  "ttfb": 172,
+  "fcp": 1412,
+  "lcp": 1412,
+  "load": 1367,
+  "lcpElements": ["P.lede.svelte-s3zbju"],
+  "ttfbPerRun": [184, 248, 163, 165, 172],
+  "fcpPerRun": [2084, 1412, 1312, 2804, 1276],
+  "lcpPerRun": [2084, 1412, 1312, 2804, 1276],
+  "wasmStart": null,
+  "wasm": null,
+  "stylesheets": [
+    {
+      "name": "0.BN31YSqi.css",
+      "encoded": 2104,
+      "decoded": 5184,
+      "start": 561.7000000476837,
+      "end": 907.2000000476837
+    },
+    {
+      "name": "StatusBar.BHpQEgnS.css",
+      "encoded": 604,
+      "decoded": 1375,
+      "start": 562.2000000476837,
+      "end": 860.3999999761581
+    },
+    {
+      "name": "5.CPLx4jxi.css",
+      "encoded": 1370,
+      "decoded": 5549,
+      "start": 562.7000000476837,
+      "end": 902.6000000238419
+    }
+  ]
+}
