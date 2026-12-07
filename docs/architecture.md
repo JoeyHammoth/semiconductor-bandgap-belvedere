@@ -125,6 +125,8 @@ BASE_PATH=/semiconductor-bandgap-belvedere npm run build   # in web/
 
 `scripts/size-budget.mjs` enforces these in CI. Runtime targets: LCP under 2.5 s on a fast connection and a mid-range phone, instant inference under 100 ms, MCLMC on M0–M2 under 10 s, hero at 30+ fps with adaptive scaling.
 
+The layout preloads all three Latin woff2 faces. Left to `fonts.css` discovery they arrived after first paint and the swap moved the whole page, which Lighthouse scored as CLS 0.31; preloaded, the same page measures 0.001–0.002. Lighthouse runs five times and asserts the median, so a single contended CI runner cannot fail the gate.
+
 ## 9. Invariants
 
 1. No server, database, account system or paid API at any stage.
