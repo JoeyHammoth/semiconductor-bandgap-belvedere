@@ -23,6 +23,8 @@
 - `npm run measure:deployed` in `web/` reports the deployed landing page's TTFB, FCP and LCP over a fresh context per run, with an optional Slow-4G and 4x-CPU profile; `--out` writes the per-run JSON that a release commits under `docs/measurements/`.
 - `npm run trend:routes -- --write` regenerates that table into the release entry, between the `route-trend` markers in `CHANGELOG.md`.
 - The `routes` workflow records the six deployed route medians after every successful deploy to `main`: five Slow-4G runs each, kept for 90 days as the `route-medians-<sha>` artifact and printed in the job summary. It reports and does not gate.
+- That workflow compares each run with the previous `route-medians-*` artifact: the job summary carries the per-route change, a rise of at least 150 ms and 20% is raised as a workflow warning without failing, and `route-series.csv` is written into the measurement directory so the artifact holds a machine-readable series.
+- `npm run trend:routes -- --baseline <dir>` compares the latest set per route with another directory, and `--csv <path>` writes the series as CSV; `--csv -` prints only the CSV.
 
 ### Changed
 
@@ -30,7 +32,7 @@
 - CSS inlining was retested with an absolute, base-aware font preload and still did not beat the three external sheets (FCP 2.17 s against 1.98 s); nothing shipped.
 - First paint on the six non-landing routes is measured under the same Slow-4G profile, with per-run artifacts under `docs/measurements/routes-2026-12-07/`; `/thermal/` is the only route above the 2.5 s target (2.72 s), with the highest TTFB of the set.
 - CI fails when a committed `docs/measurements` artifact is not Prettier-formatted (`npm run format:check:measurements`).
-- `/thermal/`'s module preloads were measured rather than trimmed: its fifteen preloads are 50.7 KB gzip against ledger's thirteen at 45.9 KB, and the whole difference is the route itself — a 1.9 KB engine-pool chunk, a 137 B base helper and a page chunk 2.7 KB larger. Deferring the pool would remove one request and 3.7% of the set while starting its fetch after hydration, so nothing was changed.
+- `/thermal/`'s module preloads were measured rather than trimmed: its fifteen preloads are 50.7 KB gzip against ledger's thirteen at 45.9 KB, and the whole difference is the route itself — a 1.9 KB engine-pool chunk, a 137 B base helper and a page chunk 2.7 KB larger. Deferring the pool would remove one request and 3.7% of the set while starting its fetch after hydration, so it stays; the draw path, which the page cannot use before a run finishes, was split out instead (50,677 B → 49,168 B gzip with the same fifteen requests).
 
 - Deployed landing-page measurements are committed per run under `docs/measurements/` (`--runs 9` unthrottled and under Slow-4G), so a release quotes a reproducible artifact rather than prose alone. `--out` writes the file in the repo's Prettier style, and a navigation that never reaches `load` is abandoned after 30 s instead of 90 s so one hung run cannot stall a release.
 
