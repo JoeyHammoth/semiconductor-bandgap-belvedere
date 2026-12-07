@@ -96,7 +96,7 @@ The earlier fixed limits were below the noise they were measuring: at 4 chains b
 |---|---|---|---|
 | Landing page has no serious axe violations | Playwright + axe-core | zero serious/critical | verified (CI) |
 | Lighthouse budgets hold | Lighthouse CI, median of five runs | thresholds in `lighthouserc.json` | verified (CI) |
-| Web fonts load before first paint | Playwright smoke: three `link[rel=preload][as=font]` on the landing page; Lighthouse CLS | CLS ≤ 0.1 | verified (CI; 0.001–0.002 across five runs, 0.31 before the preloads) |
+| Web fonts load before first paint | Playwright smoke: the display `link[rel=preload][as=font]` on the landing page; Lighthouse CLS | CLS ≤ 0.1 | verified (CI; 0.001–0.002 across five runs, 0.31 before the preloads) |
 | Landing-page LCP is the hero copy, painted with FCP | Lighthouse CI, five runs; `largest-contentful-paint-element` and the run trace | LCP ≤ 2.5 s simulated; the LCP element paints with FCP | verified (CI; LCP 2.29 s simulated, FCP 1.66 s, both observed at 164 ms with the fonts in at 77 ms) |
 | Size budgets hold | `scripts/size-budget.mjs` + its negative self-test | design §8.6 table; oversized asset fails | verified (CI) |
 | Accent contrast holds | `scripts/contrast.mjs` in both themes + its negative self-test | ≥ 4.5:1 for body text and links; a low-contrast palette and a raw hex colour both fail | verified (CI) |

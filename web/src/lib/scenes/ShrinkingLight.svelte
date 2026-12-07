@@ -108,7 +108,7 @@
     const yScale = (value: number) =>
       plot.y + plot.height - ((value - lowY) / (highY - lowY)) * plot.height;
 
-    context.font = '10px "JetBrains Mono Variable", ui-monospace, monospace';
+    context.font = '10px ui-monospace, monospace';
     context.textBaseline = 'middle';
     context.strokeStyle = hair;
     context.lineWidth = 1;

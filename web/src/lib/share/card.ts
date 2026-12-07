@@ -11,8 +11,9 @@ export const CARD_WIDTH = 1200;
 export const CARD_HEIGHT = 630;
 
 const DISPLAY = "'Instrument Serif', ui-serif, Georgia, serif";
-const UI = "'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, sans-serif";
-const MONO = "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace";
+const UI = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+const MONO =
+  "ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
 
 export function shareFilename(temperature: number, gap: number, commit: string): string {
   const short = (commit.trim() || 'dev').slice(0, 7);

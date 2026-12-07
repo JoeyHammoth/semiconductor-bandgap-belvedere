@@ -5,10 +5,13 @@
 //   node scripts/measure-deployed.mjs                       # 9 runs, no throttling
 //   node scripts/measure-deployed.mjs --throttle slow-4g     # 9 runs, Slow-4G + 4x CPU
 //   node scripts/measure-deployed.mjs --runs 5 --url http://localhost:4173/
+//   node scripts/measure-deployed.mjs --out ../docs/measurements/deployed.json
 //
 // Every run gets a fresh browser context, so each one starts with a cold HTTP
 // cache. This reports; it does not gate. The Lighthouse CI gate simulates its
 // own network and stays the only pass/fail budget.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { chromium } from 'playwright';
 
 // Lighthouse's mobile profile: 1.6 Mbit/s down, 750 kbit/s up, 150 ms RTT, 4x CPU.
@@ -27,6 +30,7 @@ const flag = (name, fallback) => {
 const url = flag('url', 'https://joeyhammoth.github.io/semiconductor-bandgap-belvedere/');
 const runs = Number(flag('runs', 9));
 const throttle = flag('throttle', 'none');
+const out = flag('out', null);
 
 const median = (values) => {
   const sorted = values.filter((v) => typeof v === 'number').sort((a, b) => a - b);
@@ -69,7 +73,14 @@ for (let i = 0; i < runs; i += 1) {
       }
     }).observe({ type: 'largest-contentful-paint', buffered: true });
   });
-  await page.goto(url, { waitUntil: 'load', timeout: 90_000 });
+  try {
+    await page.goto(url, { waitUntil: 'load', timeout: 90_000 });
+  } catch (error) {
+    // One hung run should not throw away the others; record and continue.
+    console.error(`run ${i + 1}: navigation failed: ${error.message}`);
+    await context.close();
+    continue;
+  }
   await page.waitForTimeout(throttle === 'slow-4g' ? 3000 : 1500);
   const data = await page.evaluate(() => {
     const navigation = performance.getEntriesByType('navigation')[0];
@@ -99,9 +110,11 @@ for (let i = 0; i < runs; i += 1) {
 await browser.close();
 
 const summary = {
+  measuredAt: new Date().toISOString(),
   url,
   runs,
   throttle,
+  completed: results.length,
   ttfb: round(median(results.map((r) => r.ttfb))),
   fcp: round(median(results.map((r) => r.fcp))),
   lcp: round(median(results.map((r) => r.lcp?.startTime))),
@@ -117,4 +130,10 @@ const summary = {
   stylesheets: results[0].resources.filter((r) => r.name?.endsWith('.css')),
 };
 
-console.log(JSON.stringify(summary, null, 2));
+const text = JSON.stringify(summary, null, 2);
+console.log(text);
+if (out) {
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, `${text}\n`);
+  console.log(`wrote ${out}`);
+}

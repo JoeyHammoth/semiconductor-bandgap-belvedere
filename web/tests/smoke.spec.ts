@@ -42,7 +42,7 @@ test('reduced motion renders the static hero', async ({ page }) => {
 test('web fonts are preloaded, not discovered after first paint', async ({ page }) => {
   await page.goto('./');
   const preloads = page.locator('link[rel="preload"][as="font"]');
-  await expect(preloads).toHaveCount(3);
+  await expect(preloads).toHaveCount(1);
   const hrefs = await preloads.evaluateAll((links) =>
     links.map((link) => link.getAttribute('href')),
   );

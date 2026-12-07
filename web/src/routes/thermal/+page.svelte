@@ -141,7 +141,7 @@
     context.strokeStyle = hair;
     context.lineWidth = 1;
     context.strokeRect(margin.left, margin.top, plotWidth, plotHeight);
-    context.font = '11px JetBrains Mono, monospace';
+    context.font = '11px ui-monospace, monospace';
     context.fillStyle = dim;
     for (let tick = 0; tick <= 3; tick += 1) {
       const temperature = low + ((high - low) * tick) / 3;
