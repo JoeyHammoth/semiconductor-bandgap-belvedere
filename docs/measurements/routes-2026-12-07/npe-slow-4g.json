@@ -1,0 +1,40 @@
+{
+  "measuredAt": "2026-12-07T08:22:27.711Z",
+  "url": "https://joeyhammoth.github.io/semiconductor-bandgap-belvedere/npe/",
+  "runs": 5,
+  "throttle": "slow-4g",
+  "completed": 5,
+  "ttfb": 169,
+  "fcp": 1436,
+  "lcp": 1436,
+  "load": 1395,
+  "lcpElements": ["P.lede.svelte-e8hoym"],
+  "ttfbPerRun": [270, 169, 184, 168, 169],
+  "fcpPerRun": [4508, 2716, 1436, 1192, 1204],
+  "lcpPerRun": [4508, 2716, 1436, 1192, 1204],
+  "wasmStart": 1856,
+  "wasm": null,
+  "stylesheets": [
+    {
+      "name": "0.BN31YSqi.css",
+      "encoded": 2104,
+      "decoded": 5184,
+      "start": 503.09999990463257,
+      "end": 894.3999999761581
+    },
+    {
+      "name": "StatusBar.BHpQEgnS.css",
+      "encoded": 604,
+      "decoded": 1375,
+      "start": 503.39999997615814,
+      "end": 863.2999999523163
+    },
+    {
+      "name": "6.jFB2ehU_.css",
+      "encoded": 1014,
+      "decoded": 3267,
+      "start": 503.5,
+      "end": 1874.8999999761581
+    }
+  ]
+}

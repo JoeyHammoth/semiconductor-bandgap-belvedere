@@ -70,6 +70,9 @@ jobs:
       - name: Format
         working-directory: web
         run: npm run format:check
+      - name: Measurement artifacts
+        working-directory: web
+        run: npm run format:check:measurements
       - name: Type check
         working-directory: web
         run: npm run check

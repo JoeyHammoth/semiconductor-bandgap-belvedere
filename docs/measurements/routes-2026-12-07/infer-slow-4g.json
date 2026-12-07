@@ -1,0 +1,40 @@
+{
+  "measuredAt": "2026-12-07T08:17:53.235Z",
+  "url": "https://joeyhammoth.github.io/semiconductor-bandgap-belvedere/infer/",
+  "runs": 5,
+  "throttle": "slow-4g",
+  "completed": 5,
+  "ttfb": 203,
+  "fcp": 1692,
+  "lcp": 1692,
+  "load": 1512,
+  "lcpElements": ["P.lede.svelte-1jvfs9b"],
+  "ttfbPerRun": [262, 177, 263, 170, 203],
+  "fcpPerRun": [2280, 1640, 1528, 1692, 1764],
+  "lcpPerRun": [2280, 1640, 1528, 1692, 1764],
+  "wasmStart": null,
+  "wasm": null,
+  "stylesheets": [
+    {
+      "name": "0.BN31YSqi.css",
+      "encoded": 2104,
+      "decoded": 5184,
+      "start": 450.2999999523163,
+      "end": 925.0999999046326
+    },
+    {
+      "name": "StatusBar.BHpQEgnS.css",
+      "encoded": 604,
+      "decoded": 1375,
+      "start": 450.6999999284744,
+      "end": 837.3999999761581
+    },
+    {
+      "name": "4.B9P10an6.css",
+      "encoded": 1911,
+      "decoded": 8761,
+      "start": 451.6999999284744,
+      "end": 913.8999999761581
+    }
+  ]
+}
