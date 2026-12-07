@@ -184,7 +184,7 @@ jobs:
         working-directory: web
         run: npx --yes @lhci/cli@0.15.x autorun
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
           name: lighthouse-report
           path: web/.lighthouseci
