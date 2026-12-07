@@ -17,6 +17,7 @@
     "contrast": "node ../scripts/contrast.mjs",
     "test:budget": "node --test ../scripts/size-budget.test.mjs",
     "measure:deployed": "node scripts/measure-deployed.mjs",
+    "trend:routes": "node scripts/route-trend.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "format:check:measurements": "prettier --check --no-config ../docs/measurements"
