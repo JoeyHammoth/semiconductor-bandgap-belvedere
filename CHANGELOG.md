@@ -23,6 +23,8 @@
 
 ### Changed
 
+- Deployed landing-page measurements are committed per run under `docs/measurements/` (`--runs 9` unthrottled and under Slow-4G), so a release quotes a reproducible artifact rather than prose alone.
+
 - DMDc keeps ordinary least squares: two-stage and total least squares were measured against it and both made the modal estimate worse; a new unit test pins the noise-free recovery.
 - Offline-navigation Playwright coverage for the PWA service worker.
 - The DMDc bootstrap band is documented as a single-trace sensitivity band: it is 2.2–6.7× wider than the seed-to-seed spread and is not a cross-trace confidence interval.

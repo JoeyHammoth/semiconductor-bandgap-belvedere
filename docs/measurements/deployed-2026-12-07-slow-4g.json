@@ -1,0 +1,46 @@
+{
+  "measuredAt": "2026-12-07T07:30:50.722Z",
+  "url": "https://joeyhammoth.github.io/semiconductor-bandgap-belvedere/",
+  "runs": 9,
+  "throttle": "slow-4g",
+  "completed": 9,
+  "ttfb": 186,
+  "fcp": 2016,
+  "lcp": 2016,
+  "load": 1866,
+  "lcpElements": ["P.lede.svelte-1uha8ag"],
+  "ttfbPerRun": [285, 186, 217, 193, 171, 175, 258, 172, 170],
+  "fcpPerRun": [2432, 1816, 2488, 1716, 2152, 2980, 2016, 1912, 1628],
+  "lcpPerRun": [2432, 1816, 2488, 1716, 2152, 2980, 2016, 1912, 1628],
+  "wasmStart": 2337,
+  "wasm": {
+    "name": "bgo_wasm_bg.wasm",
+    "encoded": 157721,
+    "decoded": 385861,
+    "start": 2337,
+    "end": 3401.100000023842
+  },
+  "stylesheets": [
+    {
+      "name": "0.BN31YSqi.css",
+      "encoded": 2104,
+      "decoded": 5184,
+      "start": 375.2999999523163,
+      "end": 818.2999999523163
+    },
+    {
+      "name": "StatusBar.BHpQEgnS.css",
+      "encoded": 604,
+      "decoded": 1375,
+      "start": 376,
+      "end": 758
+    },
+    {
+      "name": "2.CEDxXzi_.css",
+      "encoded": 1461,
+      "decoded": 4946,
+      "start": 377.39999997615814,
+      "end": 804.1000000238419
+    }
+  ]
+}
