@@ -1,0 +1,192 @@
+{
+  "base_current_a": 0.0003,
+  "belief_sd": {
+    "eg_ev": 0.0006759235328280854,
+    "ln_b": 0.0229904879134391
+  },
+  "candidate_grid": {
+    "currents_a": [
+      0.0001,
+      0.0003,
+      0.001
+    ],
+    "temperatures_k": [
+      280.0,
+      300.0,
+      340.0,
+      400.0
+    ]
+  },
+  "candidates": 12,
+  "claim": "nested-Monte-Carlo expected information gain matches the analytic mutual information of the same linear-Gaussian model",
+  "cost": {
+    "build": "cargo test (debug)",
+    "elapsed_ms": 1959.0030000000002,
+    "grid_size": 12,
+    "inner_evaluations_per_candidate": 1048576,
+    "ms_per_candidate": 163.25025000000002,
+    "note": "the shipped WASM is a release build, so S8 budgets from a release measurement of the same grid"
+  },
+  "duplicates": 2,
+  "entries": [
+    {
+      "analytic_bits": 0.5351946650315051,
+      "bits": 0.5004070821023238,
+      "current_a": 0.0001,
+      "difference_bits": -0.03478758292918138,
+      "duplicate": false,
+      "standard_error_bits": 0.042592541882436476,
+      "temperature_k": 280.0,
+      "within_two_standard_errors": true
+    },
+    {
+      "analytic_bits": 0.3390359529144088,
+      "bits": 0.3194694358119651,
+      "current_a": 0.0001,
+      "difference_bits": -0.019566517102443726,
+      "duplicate": false,
+      "standard_error_bits": 0.033867360105188545,
+      "temperature_k": 300.0,
+      "within_two_standard_errors": true
+    },
+    {
+      "analytic_bits": 0.1315172033120808,
+      "bits": 0.14237424648278768,
+      "current_a": 0.0001,
+      "difference_bits": 0.010857043170706876,
+      "duplicate": false,
+      "standard_error_bits": 0.021134643698132585,
+      "temperature_k": 340.0,
+      "within_two_standard_errors": true
+    },
+    {
+      "analytic_bits": 0.5351945594564718,
+      "bits": 0.5258452198547282,
+      "current_a": 0.0001,
+      "difference_bits": -0.009349339601743556,
+      "duplicate": false,
+      "standard_error_bits": 0.04527542478207693,
+      "temperature_k": 400.0,
+      "within_two_standard_errors": true
+    },
+    {
+      "analytic_bits": 0.5351946650316626,
+      "bits": 0.5004070821025918,
+      "current_a": 0.0003,
+      "difference_bits": -0.034787582929070804,
+      "duplicate": false,
+      "standard_error_bits": 0.04259254188244521,
+      "temperature_k": 280.0,
+      "within_two_standard_errors": true
+    },
+    {
+      "analytic_bits": 0.3390359529164337,
+      "bits": 0.0,
+      "current_a": 0.0003,
+      "difference_bits": -0.3390359529164337,
+      "duplicate": true,
+      "standard_error_bits": 0.0,
+      "temperature_k": 300.0,
+      "within_two_standard_errors": true
+    },
+    {
+      "analytic_bits": 0.13151720341911954,
+      "bits": 0.0,
+      "current_a": 0.0003,
+      "difference_bits": -0.13151720341911954,
+      "duplicate": true,
+      "standard_error_bits": 0.0,
+      "temperature_k": 340.0,
+      "within_two_standard_errors": true
+    },
+    {
+      "analytic_bits": 0.5351946321437634,
+      "bits": 0.5258452939561632,
+      "current_a": 0.0003,
+      "difference_bits": -0.009349338187600198,
+      "duplicate": false,
+      "standard_error_bits": 0.045275427983949935,
+      "temperature_k": 400.0,
+      "within_two_standard_errors": true
+    },
+    {
+      "analytic_bits": 0.5351946650317148,
+      "bits": 0.5004070821026494,
+      "current_a": 0.001,
+      "difference_bits": -0.034787582929065364,
+      "duplicate": false,
+      "standard_error_bits": 0.042592541882449875,
+      "temperature_k": 280.0,
+      "within_two_standard_errors": true
+    },
+    {
+      "analytic_bits": 0.3390359529171421,
+      "bits": 0.31946943581444154,
+      "current_a": 0.001,
+      "difference_bits": -0.019566517102700576,
+      "duplicate": false,
+      "standard_error_bits": 0.03386736010531905,
+      "temperature_k": 300.0,
+      "within_two_standard_errors": true
+    },
+    {
+      "analytic_bits": 0.13151720345657336,
+      "bits": 0.14237424664122486,
+      "current_a": 0.001,
+      "difference_bits": 0.0108570431846515,
+      "duplicate": false,
+      "standard_error_bits": 0.02113464371048071,
+      "temperature_k": 340.0,
+      "within_two_standard_errors": true
+    },
+    {
+      "analytic_bits": 0.5351946575843206,
+      "bits": 0.5258453198916497,
+      "current_a": 0.001,
+      "difference_bits": -0.009349337692670878,
+      "duplicate": false,
+      "standard_error_bits": 0.04527542910459587,
+      "temperature_k": 400.0,
+      "within_two_standard_errors": true
+    }
+  ],
+  "estimator": "nested Monte Carlo: outer parameter draws from the belief, inner observations per state, marginal from an independent set of belief draws, common random numbers across candidates",
+  "max_abs_difference_bits": 0.03478758292918138,
+  "model": "linearised M0 at the reported parameters; the belief is the posterior covariance after the shared five-point start design",
+  "nominal_parameters": {
+    "eg_ev": 1.05,
+    "ln_b": 5.5
+  },
+  "outside_two_standard_errors": 0,
+  "settings": {
+    "inner": 4,
+    "inner_prior": 1024,
+    "outer": 256,
+    "seed": 236326422
+  },
+  "sigma_v": 0.0001253,
+  "start_temperatures_k": [
+    300.0,
+    320.0,
+    340.0,
+    360.0,
+    380.0
+  ],
+  "synthetic": true,
+  "units": "bits",
+  "wide_prior_max_abs_gap_bits": 18.982919025571803,
+  "wide_prior_probe": {
+    "analytic_bits": 9.930442109054487,
+    "bits": 28.91336113462629,
+    "current_a": 0.0003,
+    "gap_bits": 18.982919025571803,
+    "note": "the wide prior makes the likelihood ratio enormous, so the O(1/K) bias of the log of a sample mean dominates; this is the measured reason the recommender passes the narrowed belief",
+    "prior_sd": {
+      "eg_ev": 0.12,
+      "ln_b": 0.8
+    },
+    "standard_error_bits": 6.4153669151281685,
+    "temperature_k": 340.0
+  },
+  "widest_standard_error_bits": 0.04527542910459587
+}

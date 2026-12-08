@@ -15,7 +15,7 @@ use bgo_nn::Flow;
 use bgo_ot::sliced_wasserstein_2;
 use bgo_ssm::{
     compare_estimators, estimate_gap_shift, estimate_thermal_modes, fit_output_error,
-    simulate_thermal, smooth_thermal, ThermalConfig, REFERENCE_TEMPERATURE_K,
+    simulate_control, simulate_thermal, smooth_thermal, ThermalConfig, REFERENCE_TEMPERATURE_K,
 };
 use wasm_bindgen::prelude::*;
 
@@ -1524,6 +1524,24 @@ pub struct ThermalTwinOutput {
     gap_mean_lag_k: f64,
     gap_points: u32,
     gap_readout_noise_ev: f64,
+    control_time_s: Vec<f64>,
+    control_setpoint_k: Vec<f64>,
+    control_pid_k: Vec<f64>,
+    control_mpc_k: Vec<f64>,
+    control_step_k: f64,
+    control_band_k: f64,
+    control_horizon_steps: u32,
+    control_horizon_s: f64,
+    control_error_weight: f64,
+    control_move_weight: f64,
+    control_max_command_k: f64,
+    control_pid_gains: Vec<f64>,
+    control_pid_settling_s: f64,
+    control_pid_overshoot_percent: f64,
+    control_pid_steady_state_k: f64,
+    control_mpc_settling_s: f64,
+    control_mpc_overshoot_percent: f64,
+    control_mpc_steady_state_k: f64,
     sample_count: u32,
     lag_tau_s: f64,
     true_tau_s: f64,
@@ -1823,6 +1841,96 @@ impl ThermalTwinOutput {
     pub fn gap_readout_noise_ev(&self) -> f64 {
         self.gap_readout_noise_ev
     }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_time_s(&self) -> Vec<f64> {
+        self.control_time_s.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_setpoint_k(&self) -> Vec<f64> {
+        self.control_setpoint_k.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_pid_k(&self) -> Vec<f64> {
+        self.control_pid_k.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_mpc_k(&self) -> Vec<f64> {
+        self.control_mpc_k.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_step_k(&self) -> f64 {
+        self.control_step_k
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_band_k(&self) -> f64 {
+        self.control_band_k
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_horizon_steps(&self) -> u32 {
+        self.control_horizon_steps
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_horizon_s(&self) -> f64 {
+        self.control_horizon_s
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_error_weight(&self) -> f64 {
+        self.control_error_weight
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_move_weight(&self) -> f64 {
+        self.control_move_weight
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_max_command_k(&self) -> f64 {
+        self.control_max_command_k
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_pid_gains(&self) -> Vec<f64> {
+        self.control_pid_gains.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_pid_settling_s(&self) -> f64 {
+        self.control_pid_settling_s
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_pid_overshoot_percent(&self) -> f64 {
+        self.control_pid_overshoot_percent
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_pid_steady_state_k(&self) -> f64 {
+        self.control_pid_steady_state_k
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_mpc_settling_s(&self) -> f64 {
+        self.control_mpc_settling_s
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_mpc_overshoot_percent(&self) -> f64 {
+        self.control_mpc_overshoot_percent
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_mpc_steady_state_k(&self) -> f64 {
+        self.control_mpc_steady_state_k
+    }
 }
 
 fn run_thermal_twin_impl(seed: u32) -> Result<ThermalTwinOutput, String> {
@@ -1843,6 +1951,7 @@ fn run_thermal_twin_impl(seed: u32) -> Result<ThermalTwinOutput, String> {
         &estimate.smoothed_junction_k,
         REFERENCE_TEMPERATURE_K,
     )?;
+    let control = simulate_control(&config, u64::from(seed))?;
     Ok(ThermalTwinOutput {
         sample_count: run.time_s.len() as u32,
         time_s: run.time_s,
@@ -1901,6 +2010,24 @@ fn run_thermal_twin_impl(seed: u32) -> Result<ThermalTwinOutput, String> {
         gap_mean_lag_k: gap.mean_lag_k,
         gap_points: gap.points as u32,
         gap_readout_noise_ev: gap.readout_noise_ev,
+        control_time_s: control.time_s,
+        control_setpoint_k: control.setpoint_k,
+        control_pid_k: control.pid_k,
+        control_mpc_k: control.mpc_k,
+        control_step_k: control.step_k,
+        control_band_k: control.settling_band_k,
+        control_horizon_steps: control.horizon_steps as u32,
+        control_horizon_s: control.horizon_s,
+        control_error_weight: control.error_weight,
+        control_move_weight: control.move_weight,
+        control_max_command_k: control.max_command_k,
+        control_pid_gains: control.pid_gains.to_vec(),
+        control_pid_settling_s: control.pid.settling_s,
+        control_pid_overshoot_percent: control.pid.overshoot_percent,
+        control_pid_steady_state_k: control.pid.steady_state_error_k,
+        control_mpc_settling_s: control.mpc.settling_s,
+        control_mpc_overshoot_percent: control.mpc.overshoot_percent,
+        control_mpc_steady_state_k: control.mpc.steady_state_error_k,
         lag_tau_s: run.lag_tau_s,
         true_tau_s: run.true_tau_s,
         max_lag_k: run.max_lag_k,
@@ -2119,6 +2246,21 @@ mod tests {
         assert!(output.gap_points() >= 8);
         assert!((output.gap_reference_temperature_k() - 300.0).abs() < 1e-9);
         assert!(output.gap_corrected_offset_ev() > output.gap_raw_offset_ev());
+
+        assert_eq!(output.control_pid_k().len(), output.control_time_s().len());
+        assert_eq!(output.control_mpc_k().len(), output.control_time_s().len());
+        assert!(output.control_pid_k().iter().all(|value| value.is_finite()));
+        assert!(output.control_mpc_k().iter().all(|value| value.is_finite()));
+        assert!(output.control_pid_settling_s() > 0.0);
+        assert!(output.control_mpc_settling_s() > 0.0);
+        assert!(output.control_mpc_settling_s() < output.control_pid_settling_s());
+        assert!(output.control_mpc_overshoot_percent() < output.control_pid_overshoot_percent());
+        assert!(output.control_mpc_steady_state_k() <= output.control_band_k());
+        assert!(output.control_step_k() > 0.0);
+        assert_eq!(output.control_pid_gains().len(), 3);
+        assert_eq!(output.control_horizon_steps(), 30);
+        assert!((output.control_horizon_s() - 300.0).abs() < 1e-9);
+        assert!(output.control_max_command_k() > 0.0);
     }
 
     #[test]

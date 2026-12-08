@@ -26,6 +26,10 @@
 - That workflow compares each run with the previous `route-medians-*` artifact: the job summary carries the per-route change, a rise of at least 150 ms and 20% is raised as a workflow warning without failing, and `route-series.csv` is written into the measurement directory so the artifact holds a machine-readable series.
 - `npm run trend:routes -- --baseline <dir>` compares the latest set per route with another directory, and `--csv <path>` writes the series as CSV; `--csv -` prints only the CSV.
 - `npm run chart:routes` in `web/` draws the same committed series as one deterministic SVG at [`docs/measurements/route-series.svg`](docs/measurements/route-series.svg): a line per route over the chronological set order, so a release can read the trend rather than the table.
+- S6 runs a simulated PID-versus-MPC race on the same three-stage chain: one matrix serves the plant and the MPC's prediction, a 15 K setpoint step against the heater's own range, and a static chart with an accessible settling/overshoot/steady-state table. Nothing commands a Peltier.
+- `bgo-ssm::control` states the comparison before the numbers: a ±0.5 K settling band, overshoot as a percentage of the step, a 300 s horizon with a 0.5 move weight, and PID gains with a filtered derivative. On the default seed the MPC settles in 490 s with 1.3% overshoot and the PID in 1020 s with 9.1%; both traces reproduce from the seed in a unit test.
+- `bgo-info` gains the full design path beside the D-optimal fast path: nested-Monte-Carlo expected information gain in bits with its own standard error, common random numbers across candidates, and a committed 12-candidate M0 artifact that matches the analytic mutual information within two standard errors.
+- The EIG estimator scores a candidate against the current Gaussian belief rather than the campaign prior, because at the M0 signal-to-noise ratio the prior-only inner integral is biased by more than an order of magnitude; the artifact records that measured gap (+19 bits) instead of leaving the choice implicit.
 
 ### Changed
 

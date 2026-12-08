@@ -30,6 +30,14 @@ test('S6 runs the Rust thermal twin and reports the recovered lag', async ({
   await expect(page.getByRole('columnheader', { name: 'Disagreement' })).toBeVisible();
   await expect(page.getByTestId('thermal-gap-table')).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'E_g at reference (µeV)' })).toBeVisible();
+  await expect(page.getByTestId('thermal-race')).toBeVisible();
+  await expect(page.getByTestId('thermal-race-plot')).toBeVisible();
+  await expect(page.getByTestId('thermal-race-table')).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Settling time (s)' })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Overshoot (%)' })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Steady-state error (K)' })).toBeVisible();
+  await expect(page.getByTestId('thermal-race-trace-table')).toBeVisible();
+  await expect(page.getByTestId('thermal-race')).toContainText('nothing here commands a Peltier');
 });
 
 test('S6 thermal twin has no serious accessibility violations', async ({ page }) => {

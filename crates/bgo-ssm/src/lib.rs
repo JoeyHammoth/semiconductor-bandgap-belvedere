@@ -9,6 +9,7 @@
 //! - `greybox`: output-error identification of the chain time constants
 //! - `rc`: analytic RC eigenmodes of the same chain, and the estimator comparison
 //! - `gap_shift`: the `E_g` readout shift caused by the sensor lag
+//! - `control`: simulated PID versus MPC race on the same chain
 //!
 //! Boundaries: this crate must stay free of I/O and of browser APIs so that it
 //! can be unit-tested on the host and linked into `bgo-wasm`.
@@ -17,6 +18,7 @@
 
 mod rng;
 
+pub mod control;
 pub mod dmd;
 pub mod gap_shift;
 pub mod greybox;
@@ -25,6 +27,10 @@ pub mod rc;
 pub mod thermal;
 pub mod ukf;
 
+pub use control::{
+    simulate_control, ControlMetrics, ControlRun, PlantModel, CONTROL_STEP_S, HORIZON_S,
+    HORIZON_STEPS, MPC_ERROR_WEIGHT, MPC_MOVE_WEIGHT, PID_GAINS, SETTLING_BAND_K, STEP_K,
+};
 pub use dmd::{estimate_thermal_modes, ThermalModes};
 pub use gap_shift::{
     estimate_gap_shift, GapFit, GapShift, READOUT_NOISE_EV, REFERENCE_TEMPERATURE_K,

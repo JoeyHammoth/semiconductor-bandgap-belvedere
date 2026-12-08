@@ -191,6 +191,26 @@ export interface ThermalTwinResult {
   gapMeanLagK: number;
   gapPoints: number;
   gapReadoutNoiseEv: number;
+  /** Simulated PID-versus-MPC race on the same chain, in kelvin above ambient. */
+  controlTimeS: Float64Array;
+  controlSetpointK: Float64Array;
+  controlPidK: Float64Array;
+  controlMpcK: Float64Array;
+  controlStepK: number;
+  controlBandK: number;
+  controlHorizonSteps: number;
+  controlHorizonS: number;
+  controlErrorWeight: number;
+  controlMoveWeight: number;
+  /** Largest heater target the actuator accepts, in kelvin above ambient. */
+  controlMaxCommandK: number;
+  controlPidGains: Float64Array;
+  controlPidSettlingS: number;
+  controlPidOvershootPercent: number;
+  controlPidSteadyStateK: number;
+  controlMpcSettlingS: number;
+  controlMpcOvershootPercent: number;
+  controlMpcSteadyStateK: number;
   sampleCount: number;
   lagTauS: number;
   trueTauS: number;
@@ -450,6 +470,24 @@ export interface WasmThermalTwinOutput {
   readonly max_lag_k: number;
   readonly ambient_k: number;
   readonly heater_k: number;
+  readonly control_time_s: Float64Array;
+  readonly control_setpoint_k: Float64Array;
+  readonly control_pid_k: Float64Array;
+  readonly control_mpc_k: Float64Array;
+  readonly control_step_k: number;
+  readonly control_band_k: number;
+  readonly control_horizon_steps: number;
+  readonly control_horizon_s: number;
+  readonly control_error_weight: number;
+  readonly control_move_weight: number;
+  readonly control_max_command_k: number;
+  readonly control_pid_gains: Float64Array;
+  readonly control_pid_settling_s: number;
+  readonly control_pid_overshoot_percent: number;
+  readonly control_pid_steady_state_k: number;
+  readonly control_mpc_settling_s: number;
+  readonly control_mpc_overshoot_percent: number;
+  readonly control_mpc_steady_state_k: number;
   free: () => void;
 }
 

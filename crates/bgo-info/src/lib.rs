@@ -6,8 +6,16 @@
 //! evaluation stays in `bgo-infer`; this crate owns only the information
 //! geometry, so the browser receives one traceable result per temperature
 //! range.
+//!
+//! [`eig`] adds the full design path beside the D-optimal fast path: expected
+//! information gain in bits, with its Monte Carlo standard error, over the same
+//! candidate grid.
 
 #![forbid(unsafe_code)]
+
+pub mod eig;
+
+pub use eig::{analytic_eig_bits, nested_eig, EigEstimate, EigGrid, EigSettings, GaussianBelief};
 
 /// Crate version, surfaced in the status bar and the "Receipts" footer.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

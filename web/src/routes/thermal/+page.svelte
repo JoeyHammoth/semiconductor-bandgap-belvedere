@@ -101,6 +101,82 @@
     return (value * 1e6).toFixed(1);
   }
 
+  const raceMetrics = $derived(
+    result
+      ? [
+          {
+            label: 'PID',
+            settling: result.controlPidSettlingS,
+            overshoot: result.controlPidOvershootPercent,
+            steady: result.controlPidSteadyStateK,
+          },
+          {
+            label: 'MPC',
+            settling: result.controlMpcSettlingS,
+            overshoot: result.controlMpcOvershootPercent,
+            steady: result.controlMpcSteadyStateK,
+          },
+        ]
+      : [],
+  );
+  const raceRows = $derived(
+    result
+      ? Array.from({ length: Math.ceil(result.controlTimeS.length / 10) }, (_, index) => {
+          const point = Math.min(result!.controlTimeS.length - 1, index * 10);
+          return {
+            time: result!.controlTimeS[point],
+            setpoint: result!.controlSetpointK[point],
+            pid: result!.controlPidK[point],
+            mpc: result!.controlMpcK[point],
+          };
+        })
+      : [],
+  );
+  // A static SVG rather than a canvas: the race has nothing to animate, so the
+  // reduced-motion equivalent is the table below and the chart itself.
+  const raceChart = $derived.by(() => {
+    if (!result) return null;
+    const times = result.controlTimeS;
+    let low = Infinity;
+    let high = -Infinity;
+    for (const values of [result.controlSetpointK, result.controlPidK, result.controlMpcK]) {
+      for (const value of values) {
+        low = Math.min(low, value);
+        high = Math.max(high, value);
+      }
+    }
+    low = Math.max(0, low - 1);
+    high = high + 1;
+    const width = 880;
+    const height = 300;
+    const left = 56;
+    const right = 16;
+    const top = 16;
+    const bottom = 36;
+    const span = Math.max(1e-9, times[times.length - 1] - times[0]);
+    const x = (index: number) => left + ((width - left - right) * (times[index] - times[0])) / span;
+    const y = (value: number) =>
+      top + (height - top - bottom) * (1 - (value - low) / Math.max(1e-9, high - low));
+    const path = (values: Float64Array) =>
+      Array.from(
+        values,
+        (value, index) => `${index === 0 ? 'M' : 'L'}${x(index).toFixed(1)},${y(value).toFixed(1)}`,
+      ).join(' ');
+    return {
+      setpoint: path(result.controlSetpointK),
+      pid: path(result.controlPidK),
+      mpc: path(result.controlMpcK),
+      low,
+      high,
+      lastTime: times[times.length - 1],
+      left,
+      top,
+      right: width - right,
+      baseline: top + (height - top - bottom),
+      height,
+    };
+  });
+
   function applyTheme() {
     document.documentElement.dataset.theme = daylight ? 'daylight' : 'darkroom';
     localStorage.setItem('bgo-theme', daylight ? 'daylight' : 'darkroom');
@@ -404,6 +480,128 @@
           </tbody>
         </table>
 
+        <section data-testid="thermal-race" aria-labelledby="race-heading">
+          <h3 class="subhead" id="race-heading">Two controllers, one chain</h3>
+          <p class="caveat">
+            Simulation only: nothing here commands a Peltier. Both traces are the same synthetic
+            three-stage chain, started at ambient with the same
+            <span class="tabular">{result.controlStepK.toFixed(0)} K</span> setpoint step and the
+            same sensor-noise sequence, so they differ only in the controller. The heater target is
+            limited to
+            <span class="tabular">+{result.controlMaxCommandK.toFixed(0)} K</span>. The PID runs on
+            the raw sensor with P =
+            <span class="tabular">{result.controlPidGains[0].toFixed(1)}</span>, I =
+            <span class="tabular">{result.controlPidGains[1].toExponential(0)}</span> s⁻¹ and D =
+            <span class="tabular">{result.controlPidGains[2].toFixed(0)}</span> s through a 20 s
+            derivative filter, with conditional integration. The MPC minimises the squared error
+            plus
+            <span class="tabular">{result.controlMoveWeight.toFixed(2)}</span> times the squared
+            command change over <span class="tabular">{result.controlHorizonS.toFixed(0)} s</span>
+            ({result.controlHorizonSteps} moves), solved by projected coordinate descent, and predicts
+            from its own model state — which is exact here, and which a real loop would have to replace
+            with the RTS estimate above.
+          </p>
+          {#if raceChart}
+            <figure class="race">
+              <svg
+                class="race-plot"
+                viewBox="0 0 880 300"
+                aria-hidden="true"
+                data-testid="thermal-race-plot"
+              >
+                <line
+                  class="axis"
+                  x1={raceChart.left}
+                  y1={raceChart.baseline}
+                  x2={raceChart.right}
+                  y2={raceChart.baseline}
+                />
+                <line
+                  class="axis"
+                  x1={raceChart.left}
+                  y1={raceChart.top}
+                  x2={raceChart.left}
+                  y2={raceChart.baseline}
+                />
+                <path class="setpoint" d={raceChart.setpoint} />
+                <path class="pid" d={raceChart.pid} />
+                <path class="mpc" d={raceChart.mpc} />
+                <text x={raceChart.left - 8} y={raceChart.top + 4} text-anchor="end">
+                  {raceChart.high.toFixed(1)}
+                </text>
+                <text x={raceChart.left - 8} y={raceChart.baseline} text-anchor="end">
+                  {raceChart.low.toFixed(1)}
+                </text>
+                <text x={raceChart.left} y={raceChart.height - 12}>0 s</text>
+                <text x={raceChart.right} y={raceChart.height - 12} text-anchor="end">
+                  {raceChart.lastTime.toFixed(0)} s
+                </text>
+              </svg>
+              <figcaption>
+                Static chart, no animation, so reduced motion needs nothing extra. Sensor
+                temperature in kelvin above ambient against time; dashed grey is the setpoint, blue
+                the PID, accent the MPC. The tables below are its accessible equivalent.
+              </figcaption>
+            </figure>
+            <p class="legend">
+              <span><i class="swatch setpoint"></i>Setpoint</span>
+              <span><i class="swatch pid"></i>PID</span>
+              <span><i class="swatch mpc"></i>MPC</span>
+            </p>
+          {/if}
+          <table class="trace-table" data-testid="thermal-race-table">
+            <caption>
+              Controller comparison. A trace has settled once it stays inside ±{result.controlBandK.toFixed(
+                1,
+              )} K of the setpoint for the rest of the run; overshoot is the peak above the setpoint as
+              a percentage of the {result.controlStepK.toFixed(0)} K step; steady-state error is the mean
+              absolute error over the last fifth of the run.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Controller</th>
+                <th scope="col">Settling time (s)</th>
+                <th scope="col">Overshoot (%)</th>
+                <th scope="col">Steady-state error (K)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each raceMetrics as row}
+                <tr>
+                  <th scope="row">{row.label}</th>
+                  <td class="tabular">{row.settling.toFixed(0)}</td>
+                  <td class="tabular">{row.overshoot.toFixed(1)}</td>
+                  <td class="tabular">{row.steady.toFixed(3)}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+          <table class="trace-table" data-testid="thermal-race-trace-table">
+            <caption>
+              Static equivalent of the race chart: sensor temperature every 100 s, in kelvin above
+              ambient.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Time (s)</th>
+                <th scope="col">Setpoint (K)</th>
+                <th scope="col">PID (K)</th>
+                <th scope="col">MPC (K)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each raceRows as row}
+                <tr>
+                  <td class="tabular">{row.time.toFixed(0)}</td>
+                  <td class="tabular">{row.setpoint.toFixed(2)}</td>
+                  <td class="tabular">{row.pid.toFixed(2)}</td>
+                  <td class="tabular">{row.mpc.toFixed(2)}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </section>
+
         <p class="receipt">
           Ambient <span class="tabular">{result.ambientK.toFixed(2)} K</span>, heater
           <span class="tabular">+{result.heaterK.toFixed(1)} K</span>. The lag estimate uses the
@@ -656,6 +854,64 @@
     text-align: left;
     padding: 0.45rem 0.5rem;
     border-bottom: var(--hairline);
+  }
+  .race-plot {
+    width: 100%;
+    height: auto;
+    background: var(--surface);
+    border: var(--hairline);
+    border-radius: var(--radius);
+  }
+  .race-plot .axis {
+    stroke: var(--ink-dim);
+    stroke-width: 1;
+    opacity: 0.35;
+  }
+  .race-plot text {
+    fill: var(--ink-dim);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .race-plot .setpoint {
+    fill: none;
+    stroke: var(--ink-dim);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 6;
+  }
+  .race-plot .pid {
+    fill: none;
+    stroke: oklch(0.72 0.12 250);
+    stroke-width: 2;
+  }
+  .race-plot .mpc {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0.4rem 0 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-dim);
+  }
+  .swatch {
+    display: inline-block;
+    width: 1.4rem;
+    height: 2px;
+    margin-right: 0.4rem;
+    vertical-align: middle;
+  }
+  .swatch.setpoint {
+    background: var(--ink-dim);
+  }
+  .swatch.pid {
+    background: oklch(0.72 0.12 250);
+  }
+  .swatch.mpc {
+    background: var(--accent);
   }
   .method {
     border-top: var(--hairline);
