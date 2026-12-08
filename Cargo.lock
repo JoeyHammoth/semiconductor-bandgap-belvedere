@@ -48,6 +48,9 @@ version = "0.1.0"
 [[package]]
 name = "bgo-ssm"
 version = "0.1.0"
+dependencies = [
+ "bgo-physics",
+]
 
 [[package]]
 name = "bgo-wasm"

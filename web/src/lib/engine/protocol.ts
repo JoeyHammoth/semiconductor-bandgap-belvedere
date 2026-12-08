@@ -171,6 +171,26 @@ export interface ThermalTwinResult {
   greyboxBootstrapReplicates: number;
   greyboxMaxRelativeError: number;
   greyboxOutputRmsK: number;
+  /** Exact RC time constants of the configured chain, slowest first. */
+  rcTauS: Float64Array;
+  rcDmdRelativeError: Float64Array;
+  rcGreyboxRelativeError: Float64Array;
+  /** Zero-based modes where an estimator is outside the tolerance. */
+  rcDisagreementModes: Uint32Array;
+  rcTolerance: number;
+  /** Lag-aware E_g readout: raw (sensor-labelled) and RTS-corrected fits. */
+  gapReferenceTemperatureK: number;
+  gapRawOffsetEv: number;
+  gapRawSdEv: number;
+  gapCorrectedOffsetEv: number;
+  gapCorrectedSdEv: number;
+  gapShiftEv: number;
+  gapShiftSdEv: number;
+  gapShiftLowEv: number;
+  gapShiftHighEv: number;
+  gapMeanLagK: number;
+  gapPoints: number;
+  gapReadoutNoiseEv: number;
   sampleCount: number;
   lagTauS: number;
   trueTauS: number;
@@ -407,6 +427,23 @@ export interface WasmThermalTwinOutput {
   readonly greybox_bootstrap_replicates: number;
   readonly greybox_max_relative_error: number;
   readonly greybox_output_rms_k: number;
+  readonly rc_tau_s: Float64Array;
+  readonly rc_dmd_relative_error: Float64Array;
+  readonly rc_greybox_relative_error: Float64Array;
+  readonly rc_disagreement_modes: Uint32Array;
+  readonly rc_tolerance: number;
+  readonly gap_reference_temperature_k: number;
+  readonly gap_raw_offset_ev: number;
+  readonly gap_raw_sd_ev: number;
+  readonly gap_corrected_offset_ev: number;
+  readonly gap_corrected_sd_ev: number;
+  readonly gap_shift_ev: number;
+  readonly gap_shift_sd_ev: number;
+  readonly gap_shift_low_ev: number;
+  readonly gap_shift_high_ev: number;
+  readonly gap_mean_lag_k: number;
+  readonly gap_points: number;
+  readonly gap_readout_noise_ev: number;
   readonly sample_count: number;
   readonly lag_tau_s: number;
   readonly true_tau_s: number;

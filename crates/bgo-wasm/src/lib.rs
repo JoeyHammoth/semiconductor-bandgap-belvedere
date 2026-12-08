@@ -14,7 +14,8 @@ use bgo_info::{analyze_fisher, covariance_ellipse, fisher_from_jacobian};
 use bgo_nn::Flow;
 use bgo_ot::sliced_wasserstein_2;
 use bgo_ssm::{
-    estimate_thermal_modes, fit_output_error, simulate_thermal, smooth_thermal, ThermalConfig,
+    compare_estimators, estimate_gap_shift, estimate_thermal_modes, fit_output_error,
+    simulate_thermal, smooth_thermal, ThermalConfig, REFERENCE_TEMPERATURE_K,
 };
 use wasm_bindgen::prelude::*;
 
@@ -1506,6 +1507,23 @@ pub struct ThermalTwinOutput {
     greybox_bootstrap_replicates: u32,
     greybox_max_relative_error: f64,
     greybox_output_rms_k: f64,
+    rc_tau_s: Vec<f64>,
+    rc_dmd_relative_error: Vec<f64>,
+    rc_greybox_relative_error: Vec<f64>,
+    rc_disagreement_modes: Vec<u32>,
+    rc_tolerance: f64,
+    gap_reference_temperature_k: f64,
+    gap_raw_offset_ev: f64,
+    gap_raw_sd_ev: f64,
+    gap_corrected_offset_ev: f64,
+    gap_corrected_sd_ev: f64,
+    gap_shift_ev: f64,
+    gap_shift_sd_ev: f64,
+    gap_shift_low_ev: f64,
+    gap_shift_high_ev: f64,
+    gap_mean_lag_k: f64,
+    gap_points: u32,
+    gap_readout_noise_ev: f64,
     sample_count: u32,
     lag_tau_s: f64,
     true_tau_s: f64,
@@ -1720,6 +1738,91 @@ impl ThermalTwinOutput {
     pub fn heater_k(&self) -> f64 {
         self.heater_k
     }
+
+    #[wasm_bindgen(getter)]
+    pub fn rc_tau_s(&self) -> Vec<f64> {
+        self.rc_tau_s.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn rc_dmd_relative_error(&self) -> Vec<f64> {
+        self.rc_dmd_relative_error.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn rc_greybox_relative_error(&self) -> Vec<f64> {
+        self.rc_greybox_relative_error.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn rc_disagreement_modes(&self) -> Vec<u32> {
+        self.rc_disagreement_modes.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn rc_tolerance(&self) -> f64 {
+        self.rc_tolerance
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_reference_temperature_k(&self) -> f64 {
+        self.gap_reference_temperature_k
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_raw_offset_ev(&self) -> f64 {
+        self.gap_raw_offset_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_raw_sd_ev(&self) -> f64 {
+        self.gap_raw_sd_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_corrected_offset_ev(&self) -> f64 {
+        self.gap_corrected_offset_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_corrected_sd_ev(&self) -> f64 {
+        self.gap_corrected_sd_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_shift_ev(&self) -> f64 {
+        self.gap_shift_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_shift_sd_ev(&self) -> f64 {
+        self.gap_shift_sd_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_shift_low_ev(&self) -> f64 {
+        self.gap_shift_low_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_shift_high_ev(&self) -> f64 {
+        self.gap_shift_high_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_mean_lag_k(&self) -> f64 {
+        self.gap_mean_lag_k
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_points(&self) -> u32 {
+        self.gap_points
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_readout_noise_ev(&self) -> f64 {
+        self.gap_readout_noise_ev
+    }
 }
 
 fn run_thermal_twin_impl(seed: u32) -> Result<ThermalTwinOutput, String> {
@@ -1731,6 +1834,15 @@ fn run_thermal_twin_impl(seed: u32) -> Result<ThermalTwinOutput, String> {
     let estimate = smooth_thermal(&config, &run)?;
     let modes = estimate_thermal_modes(&config, &run.time_s, &run.observed_k)?;
     let greybox = fit_output_error(&config, &run.time_s, &run.observed_k)?;
+    let rc = compare_estimators(&config, &modes, &greybox)?;
+    let gap = estimate_gap_shift(
+        &config,
+        &run.time_s,
+        &run.junction_k,
+        &run.sensor_k,
+        &estimate.smoothed_junction_k,
+        REFERENCE_TEMPERATURE_K,
+    )?;
     Ok(ThermalTwinOutput {
         sample_count: run.time_s.len() as u32,
         time_s: run.time_s,
@@ -1768,6 +1880,27 @@ fn run_thermal_twin_impl(seed: u32) -> Result<ThermalTwinOutput, String> {
         greybox_bootstrap_replicates: greybox.bootstrap_replicates as u32,
         greybox_max_relative_error: greybox.max_relative_error,
         greybox_output_rms_k: greybox.output_rms_k,
+        rc_tau_s: rc.rc_time_constants_s,
+        rc_dmd_relative_error: rc.dmd_relative_error,
+        rc_greybox_relative_error: rc.greybox_relative_error,
+        rc_disagreement_modes: rc
+            .disagreement_modes
+            .into_iter()
+            .map(|index| index as u32)
+            .collect(),
+        rc_tolerance: rc.tolerance,
+        gap_reference_temperature_k: gap.reference_temperature_k,
+        gap_raw_offset_ev: gap.raw.intercept_ev,
+        gap_raw_sd_ev: gap.raw.intercept_sd_ev,
+        gap_corrected_offset_ev: gap.corrected.intercept_ev,
+        gap_corrected_sd_ev: gap.corrected.intercept_sd_ev,
+        gap_shift_ev: gap.shift_ev,
+        gap_shift_sd_ev: gap.shift_sd_ev,
+        gap_shift_low_ev: gap.shift_low_ev,
+        gap_shift_high_ev: gap.shift_high_ev,
+        gap_mean_lag_k: gap.mean_lag_k,
+        gap_points: gap.points as u32,
+        gap_readout_noise_ev: gap.readout_noise_ev,
         lag_tau_s: run.lag_tau_s,
         true_tau_s: run.true_tau_s,
         max_lag_k: run.max_lag_k,
@@ -1974,6 +2107,18 @@ mod tests {
         }
         assert!(output.greybox_max_relative_error() < 0.05);
         assert!(output.greybox_output_rms_k() < 0.1);
+        assert_eq!(output.rc_tau_s().len(), 3);
+        assert!(output.rc_tau_s().iter().all(|tau| *tau > 0.0));
+        assert!((output.rc_tolerance() - 0.05).abs() < 1e-12);
+        assert!(output.rc_disagreement_modes().contains(&2));
+        assert_eq!(output.rc_dmd_relative_error().len(), 3);
+        assert_eq!(output.rc_greybox_relative_error().len(), 3);
+        assert!(output.gap_shift_ev() < 0.0);
+        assert!(output.gap_shift_high_ev() < 0.0);
+        assert!(output.gap_shift_sd_ev() > 0.0);
+        assert!(output.gap_points() >= 8);
+        assert!((output.gap_reference_temperature_k() - 300.0).abs() < 1e-9);
+        assert!(output.gap_corrected_offset_ev() > output.gap_raw_offset_ev());
     }
 
     #[test]

@@ -7,6 +7,8 @@
 //! - `matern`: Matern-3/2 Gaussian process as a linear SDE state
 //! - `dmd`: Hankel-DMDc time constants from the delay-embedded trace
 //! - `greybox`: output-error identification of the chain time constants
+//! - `rc`: analytic RC eigenmodes of the same chain, and the estimator comparison
+//! - `gap_shift`: the `E_g` readout shift caused by the sensor lag
 //!
 //! Boundaries: this crate must stay free of I/O and of browser APIs so that it
 //! can be unit-tested on the host and linked into `bgo-wasm`.
@@ -16,14 +18,20 @@
 mod rng;
 
 pub mod dmd;
+pub mod gap_shift;
 pub mod greybox;
 pub mod matern;
+pub mod rc;
 pub mod thermal;
 pub mod ukf;
 
 pub use dmd::{estimate_thermal_modes, ThermalModes};
+pub use gap_shift::{
+    estimate_gap_shift, GapFit, GapShift, READOUT_NOISE_EV, REFERENCE_TEMPERATURE_K,
+};
 pub use greybox::{fit_output_error, GreyBoxFit};
 pub use matern::{matern_discrepancy, matern_posterior, MaternDiscrepancy, MaternPosterior};
+pub use rc::{compare_estimators, rc_model, RcComparison, RcModel, DISAGREEMENT_TOLERANCE};
 pub use thermal::{heater_target_k, simulate_thermal, HeatPulse, ThermalConfig, ThermalRun};
 pub use ukf::{estimate_thermal, smooth_thermal, ThermalEstimate};
 

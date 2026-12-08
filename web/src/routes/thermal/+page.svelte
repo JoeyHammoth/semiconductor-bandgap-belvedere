@@ -61,6 +61,45 @@
   const lagError = $derived(
     result ? Math.abs(result.lagTauS - result.trueTauS) / Math.max(1e-9, result.trueTauS) : null,
   );
+  const rcModes = $derived(
+    result ? Array.from(result.rcTauS, (tau) => tau.toFixed(0)).join(' · ') : '',
+  );
+  const modeRows = $derived(
+    result
+      ? Array.from(
+          { length: Math.min(result.rcTauS.length, result.dmdTauS.length) },
+          (_, index) => ({
+            mode: index + 1,
+            rc: result!.rcTauS[index].toFixed(1),
+            dmd: `${result!.dmdTauS[index].toFixed(1)} (${result!.dmdTauLowS[index].toFixed(0)}–${result!.dmdTauHighS[index].toFixed(0)})`,
+            greybox: `${result!.greyboxTauS[index].toFixed(1)} (${result!.greyboxTauLowS[index].toFixed(0)}–${result!.greyboxTauHighS[index].toFixed(0)})`,
+            dmdError: (result!.rcDmdRelativeError[index] * 100).toFixed(1),
+            greyboxError: (result!.rcGreyboxRelativeError[index] * 100).toFixed(1),
+            flagged: result!.rcDisagreementModes.includes(index),
+          }),
+        )
+      : [],
+  );
+  const gapRows = $derived(
+    result
+      ? [
+          { label: 'Raw (sensor label)', offset: result.gapRawOffsetEv, sd: result.gapRawSdEv },
+          {
+            label: 'RTS-corrected (junction label)',
+            offset: result.gapCorrectedOffsetEv,
+            sd: result.gapCorrectedSdEv,
+          },
+          { label: 'Shift (raw − corrected)', offset: result.gapShiftEv, sd: result.gapShiftSdEv },
+        ]
+      : [],
+  );
+  const flaggedModes = $derived(
+    result ? Array.from(result.rcDisagreementModes, (index) => `m${index + 1}`).join(', ') : '',
+  );
+
+  function microEv(value: number): string {
+    return (value * 1e6).toFixed(1);
+  }
 
   function applyTheme() {
     document.documentElement.dataset.theme = daylight ? 'daylight' : 'darkroom';
@@ -242,6 +281,18 @@
             <span class="label">Grey-box τ (5–95% band)</span>
             <strong class="tabular">{greyBoxModes} s</strong>
           </p>
+          <p data-testid="thermal-rc">
+            <span class="label">RC τ (exact)</span>
+            <strong class="tabular">{rcModes} s</strong>
+          </p>
+          <p data-testid="thermal-gap">
+            <span class="label">E_g shift · {result.gapReferenceTemperatureK.toFixed(0)} K</span>
+            <strong class="tabular">
+              {microEv(result.gapShiftEv)} µeV ({microEv(result.gapShiftLowEv)} to {microEv(
+                result.gapShiftHighEv,
+              )})
+            </strong>
+          </p>
         </div>
         <table class="trace-table" data-testid="thermal-table">
           <caption>
@@ -279,6 +330,80 @@
             {/each}
           </tbody>
         </table>
+        <h3 class="subhead">Exact RC constants beside the fitted estimators</h3>
+        <table class="trace-table" data-testid="thermal-mode-table">
+          <caption>
+            RC constants are the analytic eigenmodes of the configured three-stage chain, so they
+            are exact rather than uncertain. A mode is flagged when either fit is outside the
+            {' '}{(result.rcTolerance * 100).toFixed(0)}% relative tolerance; flagged modes are
+            {flaggedModes || 'none'}.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Mode</th>
+              <th scope="col">RC τ (s, exact)</th>
+              <th scope="col">DMDc τ (s, 5–95%)</th>
+              <th scope="col">Grey-box τ (s, 5–95%)</th>
+              <th scope="col">DMDc error</th>
+              <th scope="col">Grey-box error</th>
+              <th scope="col">Disagreement</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each modeRows as row}
+              <tr>
+                <th scope="row">m{row.mode}</th>
+                <td class="tabular">{row.rc}</td>
+                <td class="tabular">{row.dmd}</td>
+                <td class="tabular">{row.greybox}</td>
+                <td class="tabular">{row.dmdError}%</td>
+                <td class="tabular">{row.greyboxError}%</td>
+                <td class="tabular">{row.flagged ? 'flagged' : 'within tolerance'}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+
+        <h3 class="subhead">Where the sensor lag lands in E_g</h3>
+        <p class="caveat">
+          Both fits read the same {result.gapPoints} synthetic gap readings, generated at the junction
+          temperature with a stated {(result.gapReadoutNoiseEv * 1e3).toFixed(2)} meV readout noise. The
+          raw fit labels each reading with the sensor temperature; the corrected fit uses the RTS-smoothed
+          junction. Because the campaign sits on the heating ramp, the junction leads the sensor by
+          <span class="tabular">{result.gapMeanLagK.toFixed(3)} K</span>
+          on average, so the raw fit sits below the corrected one. The shift interval is the Gaussian
+          posterior of the difference, which keeps the shared readings rather than adding two independent
+          variances.
+        </p>
+        <table class="trace-table" data-testid="thermal-gap-table">
+          <caption>
+            Static equivalent of the S6 gap card: local linear gap readout at
+            {' '}{result.gapReferenceTemperatureK.toFixed(0)} K, in micro-electronvolts.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Fit</th>
+              <th scope="col">E_g at reference (µeV)</th>
+              <th scope="col">Posterior sd (µeV)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each gapRows as row}
+              <tr>
+                <th scope="row">{row.label}</th>
+                <td class="tabular">{microEv(row.offset)}</td>
+                <td class="tabular">{microEv(row.sd)}</td>
+              </tr>
+            {/each}
+            <tr>
+              <th scope="row">95% interval of the shift (µeV)</th>
+              <td class="tabular" colspan="2">
+                {microEv(result.gapShiftLowEv)} to {microEv(result.gapShiftHighEv)}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
         <p class="receipt">
           Ambient <span class="tabular">{result.ambientK.toFixed(2)} K</span>, heater
           <span class="tabular">+{result.heaterK.toFixed(1)} K</span>. The lag estimate uses the
@@ -307,6 +432,15 @@
           bands from <span class="tabular">{result.greyboxBootstrapReplicates}</span>
           residual-bootstrap refits). It recovers the sensor pole that the blind ARX fit biases; it is
           shown beside DMDc rather than replacing it, because it only validates the chain it already assumes.
+          The exact RC eigenmodes of the same chain are
+          <span class="tabular">{rcModes} s</span>; against them DMDc is off by
+          <span class="tabular">
+            {(Math.max(...Array.from(result.rcDmdRelativeError)) * 100).toFixed(1)}%
+          </span>
+          at worst and the grey-box fit by
+          <span class="tabular">
+            {(Math.max(...Array.from(result.rcGreyboxRelativeError)) * 100).toFixed(1)}%
+          </span>, so the disagreement is named on the page rather than left implicit.
         </p>
       </section>
     {/if}
@@ -512,6 +646,10 @@
     color: var(--ink-dim);
     font-size: 0.75rem;
     padding-bottom: 0.5rem;
+  }
+  .subhead {
+    font-size: var(--step-1);
+    margin: 2rem 0 0.8rem;
   }
   .trace-table th,
   .trace-table td {
