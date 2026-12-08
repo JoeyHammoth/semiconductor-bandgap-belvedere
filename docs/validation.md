@@ -64,7 +64,7 @@ The earlier fixed limits were below the noise they were measuring: at 4 chains b
 |---|---|---|---|
 | Fisher inverse matches posterior covariance | `cargo test -p bgo-info --test fisher_validation` against the committed M0 NUTS reference; committed table in [`fisher_m0_comparison.json`](../crates/bgo-info/tests/references/fisher_m0_comparison.json) | ≤ 10% on diagonal, ≤ 0.1 on correlations | verified (integration; max 2.3% sd, 0.0037 correlation) |
 | Cramér–Rao bound respected | same test; 400 repeated M0 fits | empirical/Fisher sd in 0.9–1.1; correlation within 0.01 | verified (integration) |
-| D-optimal design beats an even sweep | simulated benchmark suite | win rate reported; failures listed | pending |
+| D-optimal design beats an even sweep | `cargo test -p bgo-info --test d_optimal_benchmark`; 120 simulated M0 cases, committed [`d_optimal_benchmark.json`](../crates/bgo-info/tests/references/d_optimal_benchmark.json) | win rate reported; every failure listed | verified (integration; 120/120 wins, mean CRLB `eg_ev` sd ratio 0.866, zero failures; determinism and tie-break covered by the unit tests) |
 
 ## 5. Optimal transport, SVGD, calibration
 
