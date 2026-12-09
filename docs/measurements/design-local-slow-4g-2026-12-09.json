@@ -1,0 +1,47 @@
+{
+  "measuredAt": "2026-12-09T12:05:06.020Z",
+  "url": "http://localhost:4174/design/",
+  "runs": 5,
+  "throttle": "slow-4g",
+  "completed": 2,
+  "ttfb": 101,
+  "fcp": 1398,
+  "lcp": 1398,
+  "load": 1465,
+  "lcpElements": ["P.lede.svelte-gh7rrn"],
+  "ttfbPerRun": [194, 7],
+  "fcpPerRun": [1568, 1228],
+  "lcpPerRun": [1568, 1228],
+  "wasmStart": 2056,
+  "wasm": {
+    "name": "bgo_wasm_bg.wasm",
+    "encoded": 438301,
+    "decoded": 438301,
+    "start": 2209.5999999996275,
+    "end": 2214.399999999907
+  },
+  "stylesheets": [
+    {
+      "name": "0.DvLwYuJ-.css",
+      "encoded": 5185,
+      "decoded": 5185,
+      "start": 327.89999999990687,
+      "end": 796.8999999999069
+    },
+    {
+      "name": "StatusBar.BHpQEgnS.css",
+      "encoded": 1375,
+      "decoded": 1375,
+      "start": 328.1999999997206,
+      "end": 733
+    },
+    {
+      "name": "3.By0Gke32.css",
+      "encoded": 7220,
+      "decoded": 7220,
+      "start": 328.39999999990687,
+      "end": 844
+    }
+  ],
+  "note": "Local static preview over Slow-4G with 4x CPU, uncompressed, navigation waited for DOMContentLoaded because the load event is held by the service-worker installation in this local server; the deployed routes workflow reports the gzip-served load-event set."
+}

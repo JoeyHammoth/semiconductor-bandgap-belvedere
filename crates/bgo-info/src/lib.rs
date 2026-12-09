@@ -6,8 +6,16 @@
 //! evaluation stays in `bgo-infer`; this crate owns only the information
 //! geometry, so the browser receives one traceable result per temperature
 //! range.
+//!
+//! [`eig`] adds the full design path beside the D-optimal fast path: expected
+//! information gain in bits, with its Monte Carlo standard error, over the same
+//! candidate grid.
 
 #![forbid(unsafe_code)]
+
+pub mod eig;
+
+pub use eig::{analytic_eig_bits, nested_eig, EigEstimate, EigGrid, EigSettings, GaussianBelief};
 
 /// Crate version, surfaced in the status bar and the "Receipts" footer.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -262,6 +270,56 @@ impl Matrix {
     }
 }
 
+impl Matrix {
+    /// Elementwise sum of two matrices with the same shape.
+    pub fn add(&self, other: &Matrix) -> Result<Self, InfoError> {
+        if self.rows != other.rows || self.cols != other.cols {
+            return Err(InfoError::DimensionMismatch);
+        }
+        let data = self
+            .data
+            .iter()
+            .zip(&other.data)
+            .map(|(left, right)| left + right)
+            .collect::<Vec<_>>();
+        Self::new(self.rows, self.cols, data)
+    }
+
+    /// `ln det` for a symmetric positive-definite matrix, by Cholesky.
+    ///
+    /// The determinant itself overflows long before the information geometry
+    /// becomes interesting, so the design score is always the log.
+    pub fn log_determinant(&self) -> Result<f64, InfoError> {
+        if self.rows != self.cols {
+            return Err(InfoError::NonSquare);
+        }
+        if !self.is_symmetric(1.0e-10) {
+            return Err(InfoError::NotSymmetric);
+        }
+        let n = self.rows;
+        let mut lower = vec![0.0; n * n];
+        let mut log_determinant = 0.0;
+        for row in 0..n {
+            for column in 0..=row {
+                let mut value = self.data[row * n + column];
+                for k in 0..column {
+                    value -= lower[row * n + k] * lower[column * n + k];
+                }
+                if row == column {
+                    if !value.is_finite() || value <= 0.0 {
+                        return Err(InfoError::Singular);
+                    }
+                    lower[row * n + row] = value.sqrt();
+                    log_determinant += lower[row * n + row].ln();
+                } else {
+                    lower[row * n + column] = value / lower[column * n + column];
+                }
+            }
+        }
+        Ok(2.0 * log_determinant)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct EigenDecomposition {
     /// Descending: stiffest first, sloppiest last.
@@ -378,6 +436,88 @@ pub fn covariance_ellipse(
     })
 }
 
+/// One candidate measurement in a design grid.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DesignCandidate {
+    /// Temperature of the candidate, in kelvin. Used only for the tie-break and
+    /// for display; the score is computed from `jacobian_row` alone.
+    pub temperature_k: f64,
+    /// Current of the candidate, in amperes. Tie-break and display only.
+    pub current_a: f64,
+    /// Sensitivity of the candidate observation to each reported parameter,
+    /// one entry per parameter, at the current parameter estimate.
+    pub jacobian_row: Vec<f64>,
+}
+
+/// The chosen candidate and every candidate's score, so a caller can draw the
+/// design terrain without recomputing it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DoptimalChoice {
+    pub index: usize,
+    pub score: f64,
+    /// `ln det(F_0 + F_candidate)` per candidate, in input order. `NEG_INFINITY`
+    /// marks a candidate that leaves the information matrix singular.
+    pub scores: Vec<f64>,
+}
+
+/// Fast-path experiment design: the candidate with the largest
+/// `ln det(F_0 + F_candidate)`.
+///
+/// `F_candidate` is assembled by [`fisher_from_jacobian`] from the candidate's
+/// own sensitivity row, so the design score and the reported Fisher geometry
+/// come from one code path. Ties break on the lowest temperature, then the
+/// lowest current, independent of input order. Returns `Ok(None)` when every
+/// candidate leaves the information matrix singular.
+pub fn d_optimal_next(
+    base: &Matrix,
+    candidates: &[DesignCandidate],
+    sigma: f64,
+) -> Result<Option<DoptimalChoice>, InfoError> {
+    if candidates.is_empty() {
+        return Ok(None);
+    }
+    let mut scores = Vec::with_capacity(candidates.len());
+    let mut best: Option<(usize, f64)> = None;
+    for (index, candidate) in candidates.iter().enumerate() {
+        let score = fisher_from_jacobian(std::slice::from_ref(&candidate.jacobian_row), sigma)
+            .and_then(|fisher| base.add(&fisher))
+            .and_then(|total| total.log_determinant())
+            .ok()
+            .filter(|value| value.is_finite())
+            .unwrap_or(f64::NEG_INFINITY);
+        scores.push(score);
+        best = match best {
+            None => Some((index, score)),
+            Some((best_index, best_score)) => {
+                let better = score > best_score
+                    || (score == best_score && ranks_before(candidate, &candidates[best_index]));
+                if better {
+                    Some((index, score))
+                } else {
+                    Some((best_index, best_score))
+                }
+            }
+        };
+    }
+    match best {
+        Some((index, score)) if score.is_finite() => Ok(Some(DoptimalChoice {
+            index,
+            score,
+            scores,
+        })),
+        _ => Ok(None),
+    }
+}
+
+/// Deterministic tie-break: lowest temperature, then lowest current.
+fn ranks_before(left: &DesignCandidate, right: &DesignCandidate) -> bool {
+    match left.temperature_k.total_cmp(&right.temperature_k) {
+        std::cmp::Ordering::Less => true,
+        std::cmp::Ordering::Greater => false,
+        std::cmp::Ordering::Equal => left.current_a < right.current_a,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -409,6 +549,87 @@ mod tests {
         let fisher = fisher_from_jacobian(&jacobian, 2.0).unwrap();
         assert!((fisher.get(0, 0).unwrap() - 0.25).abs() < 1e-15);
         assert!((fisher.get(1, 1).unwrap() - 1.0).abs() < 1e-15);
+    }
+
+    #[test]
+    fn log_determinant_matches_the_product_of_eigenvalues() {
+        let matrix = Matrix::from_rows(&[vec![2.0, 1.0], vec![1.0, 2.0]]).unwrap();
+        assert!((matrix.log_determinant().unwrap() - 3.0_f64.ln()).abs() < 1e-13);
+        let singular = Matrix::from_rows(&[vec![1.0, 1.0], vec![1.0, 1.0]]).unwrap();
+        assert_eq!(singular.log_determinant(), Err(InfoError::Singular));
+    }
+
+    fn candidate(temperature_k: f64, current_a: f64, row: [f64; 2]) -> DesignCandidate {
+        DesignCandidate {
+            temperature_k,
+            current_a,
+            jacobian_row: row.to_vec(),
+        }
+    }
+
+    #[test]
+    fn d_optimal_prefers_the_row_that_removes_a_degenerate_direction() {
+        // Starting from unit information in both directions, a row along one
+        // axis doubles that axis' information: det = 2. A row along the diagonal
+        // adds information in both: det = 3, so it must win.
+        let base = Matrix::from_rows(&[vec![1.0, 0.0], vec![0.0, 1.0]]).unwrap();
+        let candidates = vec![
+            candidate(300.0, 1.0e-4, [1.0, 0.0]),
+            candidate(320.0, 1.0e-4, [1.0, 1.0]),
+            candidate(340.0, 1.0e-4, [0.0, 1.0]),
+        ];
+        let choice = d_optimal_next(&base, &candidates, 1.0)
+            .unwrap()
+            .expect("a finite score");
+        assert_eq!(choice.index, 1);
+        assert!((choice.score - 3.0_f64.ln()).abs() < 1e-13);
+        assert!((choice.scores[0] - 2.0_f64.ln()).abs() < 1e-13);
+    }
+
+    #[test]
+    fn d_optimal_ties_break_on_temperature_then_current() {
+        // Both rows add the same information, so only the stated rule decides.
+        let base = Matrix::from_rows(&[vec![1.0, 0.0], vec![0.0, 1.0]]).unwrap();
+        let candidates = vec![
+            candidate(340.0, 2.0e-4, [1.0, 0.0]),
+            candidate(300.0, 3.0e-4, [1.0, 0.0]),
+            candidate(300.0, 1.0e-4, [1.0, 0.0]),
+        ];
+        let choice = d_optimal_next(&base, &candidates, 1.0)
+            .unwrap()
+            .expect("a finite score");
+        assert_eq!(choice.index, 2);
+
+        // The same rule holds when the input order is reversed.
+        let reversed = candidates.iter().rev().cloned().collect::<Vec<_>>();
+        let choice = d_optimal_next(&base, &reversed, 1.0)
+            .unwrap()
+            .expect("a finite score");
+        assert_eq!(reversed[choice.index].temperature_k, 300.0);
+        assert_eq!(reversed[choice.index].current_a, 1.0e-4);
+    }
+
+    #[test]
+    fn d_optimal_reports_no_choice_when_every_candidate_is_singular() {
+        // One row of a two-parameter problem leaves the total information rank
+        // deficient, so no candidate has a finite log-determinant.
+        let base = Matrix::zeros(2, 2).unwrap();
+        let candidates = vec![candidate(300.0, 1.0e-4, [1.0, 1.0])];
+        assert!(d_optimal_next(&base, &candidates, 1.0).unwrap().is_none());
+    }
+
+    #[test]
+    fn a_zero_information_candidate_scores_below_an_informative_one() {
+        let base = Matrix::from_rows(&[vec![1.0, 0.0], vec![0.0, 1.0]]).unwrap();
+        let candidates = vec![
+            candidate(300.0, 1.0e-4, [0.0, 0.0]),
+            candidate(320.0, 1.0e-4, [0.0, 1.0]),
+        ];
+        let choice = d_optimal_next(&base, &candidates, 1.0)
+            .unwrap()
+            .expect("a finite score");
+        assert_eq!(choice.index, 1);
+        assert!(choice.scores[0] < choice.scores[1]);
     }
 
     #[test]
