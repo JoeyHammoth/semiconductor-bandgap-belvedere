@@ -219,6 +219,55 @@ export interface ThermalTwinResult {
   heaterK: number;
 }
 
+export interface DesignReportRequest {
+  seed: number;
+}
+
+export interface DesignGameRequest {
+  /** Zero-based candidate indices, in round order (at most five). */
+  picks: Uint32Array;
+}
+
+export interface DesignReportResult {
+  candidateTemperatureK: Float64Array;
+  candidateCurrentA: Float64Array;
+  /** Expected information gain in bits, per candidate. */
+  candidateBits: Float64Array;
+  candidateStandardErrorBits: Float64Array;
+  /** 1 where the candidate is already in the five-point start design. */
+  candidateDuplicate: Uint8Array;
+  candidateDOptimalScore: Float64Array;
+  dOptimalIndex: number;
+  eigOptimalIndex: number;
+  dOptimalScore: number;
+  beliefSdEgEv: number;
+  beliefSdLnB: number;
+  startTemperatureK: Float64Array;
+  baseCurrentA: number;
+  sigmaV: number;
+  outer: number;
+  inner: number;
+  innerPrior: number;
+  seed: number;
+  candidates: number;
+}
+
+export interface DesignGameResult {
+  roundIndex: Uint32Array;
+  readerPick: Uint32Array;
+  designerPick: Uint32Array;
+  /** Posterior sd of E_g after the reader's pick, in eV. */
+  readerSdEgEv: Float64Array;
+  /** Posterior sd of E_g after the designer's pick, in eV. */
+  designerSdEgEv: Float64Array;
+  matched: Uint8Array;
+  initialSdEgEv: number;
+  readerFinalSdEgEv: number;
+  designerFinalSdEgEv: number;
+  matchedRounds: number;
+  maxRounds: number;
+}
+
 export interface NpeRequest {
   /** JSON architecture manifest for the frozen synthetic M0 flow. */
   manifestJson: string;
@@ -317,6 +366,8 @@ export type Request =
     }
   | { id: number; kind: 'nested'; livePoints: number; seed: number }
   | ({ id: number; kind: 'thermal' } & ThermalTwinRequest)
+  | ({ id: number; kind: 'design' } & DesignReportRequest)
+  | ({ id: number; kind: 'designGame' } & DesignGameRequest)
   | ({ id: number; kind: 'npe' } & NpeRequest)
   | ({ id: number; kind: 'svgd' } & SvgdComparisonRequest);
 
@@ -330,6 +381,8 @@ export type Response =
   | { id: number; ok: true; kind: 'fisher'; value: FisherResult }
   | { id: number; ok: true; kind: 'nested'; value: NestedTraceResult }
   | { id: number; ok: true; kind: 'thermal'; value: ThermalTwinResult }
+  | { id: number; ok: true; kind: 'design'; value: DesignReportResult }
+  | { id: number; ok: true; kind: 'designGame'; value: DesignGameResult }
   | { id: number; ok: true; kind: 'npe'; value: NpeResult }
   | { id: number; ok: true; kind: 'svgd'; value: SvgdComparisonResult }
   | { id: number; ok: false; error: string };
@@ -491,6 +544,44 @@ export interface WasmThermalTwinOutput {
   free: () => void;
 }
 
+export interface WasmDesignReportOutput {
+  readonly candidate_temperature_k: Float64Array;
+  readonly candidate_current_a: Float64Array;
+  readonly candidate_bits: Float64Array;
+  readonly candidate_standard_error_bits: Float64Array;
+  readonly candidate_duplicate: Uint8Array;
+  readonly candidate_d_optimal_score: Float64Array;
+  readonly d_optimal_index: number;
+  readonly eig_optimal_index: number;
+  readonly d_optimal_score: number;
+  readonly belief_sd_eg_ev: number;
+  readonly belief_sd_ln_b: number;
+  readonly start_temperature_k: Float64Array;
+  readonly base_current_a: number;
+  readonly sigma_v: number;
+  readonly outer: number;
+  readonly inner: number;
+  readonly inner_prior: number;
+  readonly seed: number;
+  readonly candidates: number;
+  free: () => void;
+}
+
+export interface WasmDesignGameOutput {
+  readonly round_index: Uint32Array;
+  readonly reader_pick: Uint32Array;
+  readonly designer_pick: Uint32Array;
+  readonly reader_sd_eg_ev: Float64Array;
+  readonly designer_sd_eg_ev: Float64Array;
+  readonly matched: Uint8Array;
+  readonly initial_sd_eg_ev: number;
+  readonly reader_final_sd_eg_ev: number;
+  readonly designer_final_sd_eg_ev: number;
+  readonly matched_rounds: number;
+  readonly max_rounds: number;
+  free: () => void;
+}
+
 export interface WasmNpeOutput {
   readonly parameter_names: string;
   readonly parameter_count: number;
@@ -586,6 +677,8 @@ export interface CoreModule {
   ) => WasmFisherOutput;
   run_nested_gaussian: (livePoints: number, seed: number) => WasmNestedTraceOutput;
   run_thermal_twin: (seed: number) => WasmThermalTwinOutput;
+  run_design_report: (seed: number) => WasmDesignReportOutput;
+  run_design_game: (picks: Uint32Array) => WasmDesignGameOutput;
   run_npe: (
     manifestJson: string,
     weights: Uint8Array,

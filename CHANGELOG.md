@@ -29,7 +29,11 @@
 - S6 runs a simulated PID-versus-MPC race on the same three-stage chain: one matrix serves the plant and the MPC's prediction, a 15 K setpoint step against the heater's own range, and a static chart with an accessible settling/overshoot/steady-state table. Nothing commands a Peltier.
 - `bgo-ssm::control` states the comparison before the numbers: a ±0.5 K settling band, overshoot as a percentage of the step, a 300 s horizon with a 0.5 move weight, and PID gains with a filtered derivative. On the default seed the MPC settles in 490 s with 1.3% overshoot and the PID in 1020 s with 9.1%; both traces reproduce from the seed in a unit test.
 - `bgo-info` gains the full design path beside the D-optimal fast path: nested-Monte-Carlo expected information gain in bits with its own standard error, common random numbers across candidates, and a committed 12-candidate M0 artifact that matches the analytic mutual information within two standard errors.
-- The EIG estimator scores a candidate against the current Gaussian belief rather than the campaign prior, because at the M0 signal-to-noise ratio the prior-only inner integral is biased by more than an order of magnitude; the artifact records that measured gap (+19 bits) instead of leaving the choice implicit.
+- S8 Next Measurement ships at `/design/`: a luminous pillar terrain drawn only from the engine's EIG grid, the D-optimal recommendation ringed on it, the EIG maximum cross-marked, and a ranked table that carries every plotted value.
+- The reader-versus-designer game replays up to five picks against the D-optimal designer and plots the posterior sd of `E_g` after each round, with a table equivalent and a replay control; a duplicate or out-of-range pick is refused rather than double-counted.
+- `bgo-wasm` exposes `run_design_report` (12-candidate EIG grid, both criteria and the belief) and `run_design_game` (deterministic analytic posterior updates), so the scene never computes information on the main thread.
+- The S8 page states the criterion difference instead of hiding it: D-optimal chooses 280 K at 1.0 mA on this belief, the EIG maximum is 400 K at 1.0 mA, and the copy explains why the joint determinant and the projected variance need not agree.
+- `docs/measurements/design-local-slow-4g-2026-12-09.json` records a local Slow-4G measurement of the new route (2 of 5 runs completed before the local server stalled; FCP 1398 ms) and says it is a local preview rather than the deployed set.
 
 ### Changed
 
@@ -37,6 +41,7 @@
 - CSS inlining was retested with an absolute, base-aware font preload and still did not beat the three external sheets (FCP 2.17 s against 1.98 s); nothing shipped.
 - First paint on the six non-landing routes is measured under the same Slow-4G profile, with per-run artifacts under `docs/measurements/routes-2026-12-07/`; `/thermal/` is the only route above the 2.5 s target (2.72 s), with the highest TTFB of the set.
 - CI fails when a committed `docs/measurements` artifact is not Prettier-formatted (`npm run format:check:measurements`).
+- The `routes` workflow now waits for and measures seven non-landing routes, adding `/design/` to the deployed Slow-4G set; it still reports rather than gates.
 - `/thermal/` was re-measured on the deployed site after the draw split: nine Slow-4G runs put FCP at 1364 ms median (1008–1732 ms) and TTFB at 173 ms, the route's third set that day after 2724 ms and 1932 ms. Those three sets spread wider than any effect a byte change could have, so this is continuity inside the 2.5 s target, not a demonstrated first-paint win.
 - `/thermal/`'s module preloads were measured rather than trimmed: its fifteen preloads are 50.7 KB gzip against ledger's thirteen at 45.9 KB, and the whole difference is the route itself — a 1.9 KB engine-pool chunk, a 137 B base helper and a page chunk 2.7 KB larger. Deferring the pool would remove one request and 3.7% of the set while starting its fetch after hydration, so it stays; the draw path, which the page cannot use before a run finishes, was split out instead (50,677 B → 49,168 B gzip with the same fifteen requests).
 

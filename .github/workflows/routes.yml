@@ -1,6 +1,6 @@
 name: routes
 
-# Record first paint for the six non-landing routes on every merge to main, so
+# Record first paint for the seven non-landing routes on every merge to main, so
 # a release series exists without anyone remembering to run it by hand. This
 # reports; it does not gate. The numbers come from a CI runner, so they are a
 # continuation series, not a replacement for the hand spot checks a release
@@ -50,14 +50,14 @@ jobs:
         run: echo "ROUTE_DIR=docs/measurements/routes-ci-$(date -u +%F)-${MEASURED_SHA::7}" >> "$GITHUB_ENV"
       - name: Wait for the deployed routes
         run: |
-          for route in infer evidence ledger npe thermal story; do
+          for route in infer evidence ledger npe thermal design story; do
             curl -fsS --retry 10 --retry-delay 6 --retry-all-errors \
               "https://joeyhammoth.github.io/semiconductor-bandgap-belvedere/$route/" > /dev/null
           done
-      - name: Measure six routes
+      - name: Measure seven routes
         working-directory: web
         run: |
-          for route in infer evidence ledger npe thermal story; do
+          for route in infer evidence ledger npe thermal design story; do
             npm run measure:deployed -- \
               --url "https://joeyhammoth.github.io/semiconductor-bandgap-belvedere/$route/" \
               --runs 5 --throttle slow-4g \

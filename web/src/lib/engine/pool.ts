@@ -1,5 +1,7 @@
 import { compileCore } from './core';
 import type {
+  DesignGameResult,
+  DesignReportResult,
   DiagnosticsResult,
   FisherResult,
   NestedTraceResult,
@@ -28,7 +30,9 @@ export interface EngineSuccess {
     | NestedTraceResult
     | NpeResult
     | SvgdComparisonResult
-    | ThermalTwinResult;
+    | ThermalTwinResult
+    | DesignReportResult
+    | DesignGameResult;
 }
 
 export interface EngineFailure {
@@ -207,6 +211,14 @@ export class EnginePool {
 
   thermalTwin(seed: number, timeoutMs = 10_000) {
     return this.#send({ kind: 'thermal', seed }, timeoutMs);
+  }
+
+  designReport(seed: number, timeoutMs = 60_000) {
+    return this.#send({ kind: 'design', seed }, timeoutMs);
+  }
+
+  designGame(picks: Uint32Array, timeoutMs = 10_000) {
+    return this.#send({ kind: 'designGame', picks }, timeoutMs);
   }
 
   npe(request: NpeRequest, timeoutMs = 10_000) {
