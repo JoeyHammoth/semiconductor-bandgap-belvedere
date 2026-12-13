@@ -139,6 +139,7 @@
       <a href="../">Observatory</a>
       <a href="../infer/">Infer</a>
       <a href="../evidence/">Evidence</a>
+      <a href="../explore/">Morph</a>
       <button class="theme" type="button" onclick={toggleTheme} aria-pressed={daylight}>
         {daylight ? 'Darkroom' : 'Daylight'}
       </button>

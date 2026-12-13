@@ -29,7 +29,7 @@ The most interesting result may be negative: over a 60–100 K window around roo
 | S2 | **Shrinking Light** | Nested-sampling live points contracting while `ln Z` accumulates |
 | S3 | **The Swarm** | Stein-variational particles flowing into the posterior, compared with MCMC |
 | S4 | **Sloppiness** | A Fisher ellipsoid thin as a needle, and a temperature-range slider that thickens it |
-| S5 | **Morph** | Posterior particles transported from the lab model to the full model |
+| S5 | **Morph** | Posterior particles transported from the lab model to the same fit with a free prefactor exponent |
 | S6 | **Thermal Twin** | Latent junction temperature, sensor lag, and data-driven time constants |
 | S7 | **Crystal to Colour** | Band structure and DOS for Si/Ge, an LED rendered in its emitted colour, CIE diagram |
 | S8 | **Next Measurement** | Expected-information-gain terrain and a "you versus the designer" game |

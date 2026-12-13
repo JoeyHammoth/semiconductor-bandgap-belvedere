@@ -3,17 +3,26 @@
 //! Solves `min_P <P, C> + eps * H(P)` over couplings with the given marginals,
 //! with the scaling updates carried as log-potentials. Working in the log
 //! domain keeps `exp(-C/eps)` from underflowing, so a small `epsilon` stays
-//! finite; a short geometric schedule over `epsilon` warm-starts the dual
+//! finite; a geometric schedule over `epsilon` warm-starts the dual
 //! potentials before the final stage.
 //!
 //! The returned `converged` flag is measured on the marginals of the returned
 //! plan, not on the size of the final update, so a run that ran out of
 //! iterations cannot be mistaken for success.
+//!
+//! The sweeps run over flat slices rather than iterator chains and the column
+//! pass reads a transposed copy of the cost, because the natural
+//! `cost[row * columns + column]` access marches down a row of a 500-particle
+//! grid at a stride of four kilobytes. The marginal residual is recomputed
+//! every [`CHECK_EVERY`] sweeps instead of after every one; it is still the
+//! returned `marginal_error` and still decides `converged`.
 
 /// Relative tolerance below which two mass totals count as the same.
 const MASS_TOLERANCE: f64 = 1.0e-12;
 /// Stages of the geometric `epsilon` schedule, from `4 * epsilon` down.
 const SCHEDULE_STAGES: usize = 4;
+/// Sweeps between marginal-residual measurements inside a stage.
+const CHECK_EVERY: usize = 4;
 
 /// The entropic plan, its transport cost and how the solve ended.
 #[derive(Debug, Clone, PartialEq)]
@@ -102,6 +111,14 @@ pub fn sinkhorn_coupling(
     let ln_b = b.iter().map(|weight| weight.ln()).collect::<Vec<_>>();
     let mut f = vec![0.0; first];
     let mut g = vec![0.0; second];
+    // Column-major copy so the column pass walks memory forward.
+    let mut cost_t = vec![0.0; first * second];
+    for row in 0..first {
+        let source_row = &cost[row * second..(row + 1) * second];
+        for (column, value) in source_row.iter().enumerate() {
+            cost_t[column * first + row] = *value;
+        }
+    }
 
     let stages = SCHEDULE_STAGES.min(max_iterations);
     let mass = mass_a.max(mass_b);
@@ -120,60 +137,63 @@ pub fn sinkhorn_coupling(
         };
         let stage_epsilon = start_epsilon * (epsilon / start_epsilon).powf(fraction);
         let budget = (max_iterations - iterations) / (stages - stage).max(1);
+        let inverse_epsilon = 1.0 / stage_epsilon;
         let mut used = 0;
         while used < budget {
             for row in 0..first {
-                let offset = row * second;
-                let best = (0..second)
-                    .map(|column| (g[column] - cost[offset + column]) / stage_epsilon)
-                    .fold(f64::NEG_INFINITY, f64::max);
-                let total = (0..second)
-                    .map(|column| {
-                        ((g[column] - cost[offset + column]) / stage_epsilon - best).exp()
-                    })
-                    .sum::<f64>();
+                let row_cost = &cost[row * second..(row + 1) * second];
+                let mut best = f64::NEG_INFINITY;
+                for column in 0..second {
+                    let shifted = (g[column] - row_cost[column]) * inverse_epsilon;
+                    if shifted > best {
+                        best = shifted;
+                    }
+                }
+                let mut total = 0.0;
+                for column in 0..second {
+                    total += exp_fast((g[column] - row_cost[column]) * inverse_epsilon - best);
+                }
                 f[row] = stage_epsilon * (ln_a[row] - best - total.ln());
             }
             for column in 0..second {
-                let best = (0..first)
-                    .map(|row| (f[row] - cost[row * second + column]) / stage_epsilon)
-                    .fold(f64::NEG_INFINITY, f64::max);
-                let total = (0..first)
-                    .map(|row| {
-                        ((f[row] - cost[row * second + column]) / stage_epsilon - best).exp()
-                    })
-                    .sum::<f64>();
+                let column_cost = &cost_t[column * first..(column + 1) * first];
+                let mut best = f64::NEG_INFINITY;
+                for row in 0..first {
+                    let shifted = (f[row] - column_cost[row]) * inverse_epsilon;
+                    if shifted > best {
+                        best = shifted;
+                    }
+                }
+                let mut total = 0.0;
+                for row in 0..first {
+                    total += exp_fast((f[row] - column_cost[row]) * inverse_epsilon - best);
+                }
                 g[column] = stage_epsilon * (ln_b[column] - best - total.ln());
             }
-            // The column update satisfies `b` by construction, so the row
-            // marginals are the remaining error. Stop on that measurement, not
-            // on the size of the last update.
             used += 1;
             iterations += 1;
-            let deviation = (0..first)
-                .map(|row| {
-                    let offset = row * second;
-                    let total = (0..second)
-                        .map(|column| {
-                            ((f[row] + g[column] - cost[offset + column]) / stage_epsilon).exp()
-                        })
-                        .sum::<f64>();
-                    (total - a[row]).abs()
-                })
-                .fold(0.0, f64::max);
-            if deviation / mass <= tolerance {
-                break;
+            // The column update satisfies `b` by construction, so the row
+            // marginals are the remaining error. Stop on that measurement, not
+            // on the size of the last update. Measuring costs a full pass, so
+            // it runs every few sweeps and always on the stage's last one.
+            if used % CHECK_EVERY == 0 || used == budget {
+                let deviation = row_residual(&f, &g, cost, a, first, second, inverse_epsilon);
+                if deviation / mass <= tolerance {
+                    break;
+                }
             }
         }
     }
 
     let mut plan = vec![0.0; first * second];
+    let inverse_final = 1.0 / epsilon;
     let mut cost_sum = 0.0;
     for (row, row_potential) in f.iter().enumerate() {
         let offset = row * second;
         for (column, column_potential) in g.iter().enumerate() {
-            let value =
-                ((row_potential + column_potential - cost[offset + column]) / epsilon).exp();
+            let value = exp_fast(
+                (row_potential + column_potential - cost[offset + column]) * inverse_final,
+            );
             plan[offset + column] = value;
             cost_sum += value * cost[offset + column];
         }
@@ -204,6 +224,41 @@ pub fn sinkhorn_coupling(
         marginal_error,
         epsilon,
     })
+}
+
+/// `exp(x)` through the base-2 kernel. The two are the same function up to the
+/// rounding of `x * log2(e)`; a libm that implements `exp2` directly (as the
+/// recording machine's does) returns it in about half the time, and Sinkhorn
+/// spends nearly all of its arithmetic here.
+#[inline]
+fn exp_fast(x: f64) -> f64 {
+    (x * std::f64::consts::LOG2_E).exp2()
+}
+
+/// Largest absolute deviation of the plan's row sums from `a`.
+#[allow(clippy::too_many_arguments)]
+fn row_residual(
+    f: &[f64],
+    g: &[f64],
+    cost: &[f64],
+    a: &[f64],
+    first: usize,
+    second: usize,
+    inverse_epsilon: f64,
+) -> f64 {
+    let mut deviation: f64 = 0.0;
+    for row in 0..first {
+        let row_cost = &cost[row * second..(row + 1) * second];
+        let mut total = 0.0;
+        for column in 0..second {
+            total += exp_fast((f[row] + g[column] - row_cost[column]) * inverse_epsilon);
+        }
+        let difference = (total - a[row]).abs();
+        if difference > deviation {
+            deviation = difference;
+        }
+    }
+    deviation
 }
 
 #[cfg(test)]

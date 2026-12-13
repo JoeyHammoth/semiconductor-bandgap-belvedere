@@ -15,7 +15,7 @@ use bgo_info::{
     DesignCandidate, EigSettings, GaussianBelief, Matrix,
 };
 use bgo_nn::Flow;
-use bgo_ot::sliced_wasserstein_2;
+use bgo_ot::{sinkhorn_coupling, sliced_wasserstein_2, Displacement};
 use bgo_ssm::{
     compare_estimators, estimate_gap_shift, estimate_thermal_modes, fit_output_error,
     simulate_control, simulate_thermal, smooth_thermal, ThermalConfig, REFERENCE_TEMPERATURE_K,
@@ -2563,9 +2563,562 @@ fn run_design_game_impl(reader_picks: &[u32]) -> Result<DesignGameOutput, String
     })
 }
 
+// --- S5 Morph --------------------------------------------------------------
+//
+// Two synthetic Gaussian beliefs over (E_g, ln B) on the same seven-point
+// design: M0, the lab's linear diode, and M1, which adds the T^eta prefactor
+// and lets the gap trade against the prefactor. M1's cloud is its marginal over
+// (E_g, ln B) after marginalising eta, so both clouds live on the same two
+// axes. Both are linearised at the same seven points and the same nominal
+// parameters, so the only difference the animation shows is the assumption.
+//
+// The target model is M1, not M4: `observation_jacobian_reported` supports only
+// M0 and M1 because M2-M4 parameterise their latent vectors through a transform,
+// and a scene is no reason to mix latent and reported derivatives. The issue's
+// S5 text names M4; `docs/validation.md` and the page say M1 and why.
+
+/// Particles per cloud. The design's range is 500-1,000; 500 is the floor and
+/// the measured coupling cost is recorded in `docs/validation.md`.
+const MORPH_PARTICLES: u32 = 500;
+/// Animation frames, evenly spaced on t in [0, 1] by the Rust interpolation.
+const MORPH_FRAMES: u32 = 41;
+/// Entropic weight, in pooled posterior standard deviations.
+const MORPH_EPSILON: f64 = 5.0e-2;
+/// Marginal tolerance the coupling must reach before the scene will report it.
+const MORPH_TOLERANCE: f64 = 1.0e-6;
+/// Hard sweep budget for the coupling.
+const MORPH_MAX_SWEEPS: u32 = 4_000;
+/// Temperature the E_g and ln B axes are reported at, in kelvin.
+const MORPH_REFERENCE_K: f64 = 340.0;
+/// The prefactor exponent of the synthetic M1 belief.
+const MORPH_ETA: f64 = 3.0;
+/// The shared nominal point the two beliefs are linearised at.
+const MORPH_NOMINAL_EG_EV: f64 = 1.05;
+const MORPH_NOMINAL_LN_B: f64 = 5.5;
+
+struct MorphBeliefs {
+    /// Covariance of (E_g at the reference temperature, ln B) under M0.
+    source: [[f64; 2]; 2],
+    /// The same block under M1, after marginalising eta.
+    target: [[f64; 2]; 2],
+    /// Stiffest Fisher direction of M0 in raw parameter units.
+    stiff: [f64; 2],
+    /// Condition number of the M0 information matrix.
+    condition: f64,
+}
+
+fn morph_beliefs() -> Result<MorphBeliefs, String> {
+    let case = Case::new(
+        Model::M0,
+        DESIGN_ROW_K.to_vec(),
+        vec![0.7; DESIGN_ROW_K.len()],
+        DESIGN_BASE_CURRENT_A,
+        DESIGN_SIGMA_V,
+    )
+    .map_err(|error| error.to_string())?;
+    let rows = case
+        .observation_jacobian_reported(&[MORPH_NOMINAL_EG_EV, MORPH_NOMINAL_LN_B])
+        .map_err(|error| error.to_string())?;
+    let fisher = fisher_from_jacobian(&rows, DESIGN_SIGMA_V).map_err(|error| error.to_string())?;
+    let report = analyze_fisher(&fisher).map_err(|error| error.to_string())?;
+    let source = [
+        [
+            report
+                .covariance
+                .get(0, 0)
+                .map_err(|error| error.to_string())?,
+            report
+                .covariance
+                .get(0, 1)
+                .map_err(|error| error.to_string())?,
+        ],
+        [
+            report
+                .covariance
+                .get(1, 0)
+                .map_err(|error| error.to_string())?,
+            report
+                .covariance
+                .get(1, 1)
+                .map_err(|error| error.to_string())?,
+        ],
+    ];
+    let stiff = report
+        .spectrum
+        .eigenvectors
+        .first()
+        .ok_or_else(|| "the M0 information matrix has no eigenvectors".to_owned())?;
+    if stiff.len() != 2 {
+        return Err("the M0 information matrix is not two-dimensional".to_owned());
+    }
+
+    // The same seven points and the same nominal gap and prefactor, with eta
+    // free. Its (E_g, ln B) block is the marginal after marginalising eta.
+    let reported = [MORPH_NOMINAL_EG_EV, MORPH_NOMINAL_LN_B, MORPH_ETA];
+    let case1 = Case::new(
+        Model::M1,
+        DESIGN_ROW_K.to_vec(),
+        vec![0.7; DESIGN_ROW_K.len()],
+        DESIGN_BASE_CURRENT_A,
+        DESIGN_SIGMA_V,
+    )
+    .map_err(|error| error.to_string())?;
+    let rows1 = case1
+        .observation_jacobian_reported(&reported)
+        .map_err(|error| error.to_string())?;
+    let fisher1 =
+        fisher_from_jacobian(&rows1, DESIGN_SIGMA_V).map_err(|error| error.to_string())?;
+    let report1 = analyze_fisher(&fisher1).map_err(|error| error.to_string())?;
+    let target = [
+        [
+            report1
+                .covariance
+                .get(0, 0)
+                .map_err(|error| error.to_string())?,
+            report1
+                .covariance
+                .get(0, 1)
+                .map_err(|error| error.to_string())?,
+        ],
+        [
+            report1
+                .covariance
+                .get(1, 0)
+                .map_err(|error| error.to_string())?,
+            report1
+                .covariance
+                .get(1, 1)
+                .map_err(|error| error.to_string())?,
+        ],
+    ];
+    if target[0][0].is_nan() || target[0][0] <= source[0][0] {
+        return Err(format!(
+            "M1's marginal E_g variance {:e} is not wider than M0's {:e}",
+            target[0][0], source[0][0]
+        ));
+    }
+
+    Ok(MorphBeliefs {
+        source,
+        target,
+        stiff: [stiff[0], stiff[1]],
+        condition: report.condition_number,
+    })
+}
+
+/// Deterministic 2x2 Gaussian draws; the scene is a function of the seed.
+struct MorphRng(u64);
+
+impl MorphRng {
+    fn new(seed: u64) -> Self {
+        Self(seed ^ 0x6d6f_7270_685f_3531)
+    }
+
+    fn next_u64(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let mut value = self.0;
+        value = (value ^ (value >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        value = (value ^ (value >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        value ^ (value >> 31)
+    }
+
+    fn uniform(&mut self) -> f64 {
+        ((self.next_u64() >> 11) as f64 + 0.5) / ((1u64 << 53) as f64)
+    }
+
+    fn normal(&mut self) -> f64 {
+        let first = self.uniform();
+        let second = self.uniform();
+        (-2.0 * first.ln()).sqrt() * (2.0 * std::f64::consts::PI * second).cos()
+    }
+}
+
+fn cholesky(covariance: [[f64; 2]; 2]) -> Result<[[f64; 2]; 2], String> {
+    if !covariance[0][0].is_finite() || covariance[0][0] <= 0.0 {
+        return Err("the belief is not positive definite".to_owned());
+    }
+    let first = covariance[0][0].sqrt();
+    let lower = covariance[1][0] / first;
+    let second = covariance[1][1] - lower * lower;
+    if !second.is_finite() || second <= 0.0 {
+        return Err("the belief is not positive definite".to_owned());
+    }
+    Ok([[first, 0.0], [lower, second.sqrt()]])
+}
+
+fn draw_centred(count: usize, factor: [[f64; 2]; 2], rng: &mut MorphRng) -> Vec<Vec<f64>> {
+    (0..count)
+        .map(|_| {
+            let first = rng.normal();
+            let second = rng.normal();
+            vec![
+                factor[0][0] * first,
+                factor[1][0] * first + factor[1][1] * second,
+            ]
+        })
+        .collect()
+}
+
+/// Posterior particles of M0 and M4, the coupling between them, and the
+/// displacement paths the S5 scene animates.
+#[wasm_bindgen]
+pub struct MorphReportOutput {
+    particle_count: u32,
+    frame_count: u32,
+    dimension: u32,
+    source: Vec<f64>,
+    target: Vec<f64>,
+    trajectory: Vec<f64>,
+    displacement: Vec<f64>,
+    stiff_share: Vec<f64>,
+    source_mean: Vec<f64>,
+    source_sd: Vec<f64>,
+    target_mean: Vec<f64>,
+    target_sd: Vec<f64>,
+    w2_plan: f64,
+    w2_matched: f64,
+    max_displacement: f64,
+    sinkhorn_epsilon: f64,
+    sinkhorn_iterations: u32,
+    sinkhorn_converged: bool,
+    sinkhorn_marginal_error: f64,
+    reference_temperature_k: f64,
+    nominal_eg_ev: f64,
+    nominal_ln_b: f64,
+    stiff_direction: Vec<f64>,
+    condition_number: f64,
+    seed: u32,
+}
+
+#[wasm_bindgen]
+impl MorphReportOutput {
+    #[wasm_bindgen(getter)]
+    pub fn particle_count(&self) -> u32 {
+        self.particle_count
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn frame_count(&self) -> u32 {
+        self.frame_count
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn dimension(&self) -> u32 {
+        self.dimension
+    }
+
+    /// M0 particles, particle-major `(E_g[eV], ln B)`.
+    #[wasm_bindgen(getter)]
+    pub fn source(&self) -> Vec<f64> {
+        self.source.clone()
+    }
+
+    /// M4 particles, particle-major `(E_g[eV], ln B)`.
+    #[wasm_bindgen(getter)]
+    pub fn target(&self) -> Vec<f64> {
+        self.target.clone()
+    }
+
+    /// Frame-major, particle-major, parameter-major path from the Rust
+    /// interpolation. Frame 0 is the source set; the last frame is the target.
+    #[wasm_bindgen(getter)]
+    pub fn trajectory(&self) -> Vec<f64> {
+        self.trajectory.clone()
+    }
+
+    /// Each source particle's total displacement, particle-major.
+    #[wasm_bindgen(getter)]
+    pub fn displacement(&self) -> Vec<f64> {
+        self.displacement.clone()
+    }
+
+    /// Share of each displacement along the stiffest M0 Fisher direction.
+    #[wasm_bindgen(getter)]
+    pub fn stiff_share(&self) -> Vec<f64> {
+        self.stiff_share.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn source_mean(&self) -> Vec<f64> {
+        self.source_mean.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn source_sd(&self) -> Vec<f64> {
+        self.source_sd.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn target_mean(&self) -> Vec<f64> {
+        self.target_mean.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn target_sd(&self) -> Vec<f64> {
+        self.target_sd.clone()
+    }
+
+    /// `sqrt(<plan, cost>)` in pooled posterior standard deviations, the same
+    /// number the coupling test validates.
+    #[wasm_bindgen(getter)]
+    pub fn w2_plan(&self) -> f64 {
+        self.w2_plan
+    }
+
+    /// The assignment's own distance at `t = 0`, for comparison only.
+    #[wasm_bindgen(getter)]
+    pub fn w2_matched(&self) -> f64 {
+        self.w2_matched
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn max_displacement(&self) -> f64 {
+        self.max_displacement
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn sinkhorn_epsilon(&self) -> f64 {
+        self.sinkhorn_epsilon
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn sinkhorn_iterations(&self) -> u32 {
+        self.sinkhorn_iterations
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn sinkhorn_converged(&self) -> bool {
+        self.sinkhorn_converged
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn sinkhorn_marginal_error(&self) -> f64 {
+        self.sinkhorn_marginal_error
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn reference_temperature_k(&self) -> f64 {
+        self.reference_temperature_k
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn nominal_eg_ev(&self) -> f64 {
+        self.nominal_eg_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn nominal_ln_b(&self) -> f64 {
+        self.nominal_ln_b
+    }
+
+    /// Stiffest M0 Fisher direction, in the two reported parameters.
+    #[wasm_bindgen(getter)]
+    pub fn stiff_direction(&self) -> Vec<f64> {
+        self.stiff_direction.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn condition_number(&self) -> f64 {
+        self.condition_number
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn seed(&self) -> u32 {
+        self.seed
+    }
+}
+
+/// Compute the M0-to-M1 particle transport for S5. `particles = 0` uses the
+/// scene default of 500.
+#[wasm_bindgen]
+pub fn run_morph_report(particles: u32, seed: u32) -> Result<MorphReportOutput, JsValue> {
+    run_morph_report_impl(particles, seed).map_err(|error| JsValue::from_str(&error))
+}
+
+fn run_morph_report_impl(particles: u32, seed: u32) -> Result<MorphReportOutput, String> {
+    let count = if particles == 0 {
+        MORPH_PARTICLES as usize
+    } else {
+        particles.clamp(2, 2_000) as usize
+    };
+    let beliefs = morph_beliefs()?;
+    let source_factor = cholesky(beliefs.source)?;
+    let target_factor = cholesky(beliefs.target)?;
+    let mut rng = MorphRng::new(u64::from(seed));
+    let source = draw_centred(count, source_factor, &mut rng);
+    let target = draw_centred(count, target_factor, &mut rng);
+
+    // Work in pooled posterior standard deviations so neither parameter's units
+    // dominate a Euclidean cost.
+    let pooled = [
+        ((beliefs.source[0][0] + beliefs.target[0][0]) * 0.5).sqrt(),
+        ((beliefs.source[1][1] + beliefs.target[1][1]) * 0.5).sqrt(),
+    ];
+    if pooled.iter().any(|value| value.is_nan() || *value <= 0.0) {
+        return Err("a pooled posterior scale is not positive".to_owned());
+    }
+    let standardise = |points: &[Vec<f64>]| -> Vec<Vec<f64>> {
+        points
+            .iter()
+            .map(|point| vec![point[0] / pooled[0], point[1] / pooled[1]])
+            .collect()
+    };
+    let source_z = standardise(&source);
+    let target_z = standardise(&target);
+
+    let mut cost = Vec::with_capacity(count * count);
+    for first in &source_z {
+        for second in &target_z {
+            let dx = first[0] - second[0];
+            let dy = first[1] - second[1];
+            cost.push(dx * dx + dy * dy);
+        }
+    }
+    let weights = vec![1.0 / count as f64; count];
+    let coupling = sinkhorn_coupling(
+        &weights,
+        &weights,
+        &cost,
+        MORPH_EPSILON,
+        MORPH_TOLERANCE,
+        MORPH_MAX_SWEEPS as usize,
+    )
+    .map_err(|error| error.to_string())?;
+    let displacement = Displacement::from_coupling(&source_z, &target_z, &coupling.plan)
+        .map_err(|error| error.to_string())?;
+    let frames = displacement
+        .frames(MORPH_FRAMES as usize)
+        .map_err(|error| error.to_string())?;
+    // The Fisher eigenvector is a raw-parameter direction; in standardised
+    // coordinates it is rescaled axis by axis.
+    let direction = [beliefs.stiff[0] / pooled[0], beliefs.stiff[1] / pooled[1]];
+    let stiff_share = displacement
+        .direction_share(&direction)
+        .map_err(|error| error.to_string())?;
+
+    // Back to the reported units the page draws. The affine map is applied to
+    // the returned path, not re-interpolated, so frame 0 and the last frame are
+    // still the endpoint sets.
+    let to_reported = |flat: &[f64]| -> Vec<f64> {
+        let mut reported = Vec::with_capacity(flat.len());
+        for point in flat.chunks_exact(2) {
+            reported.push(MORPH_NOMINAL_EG_EV + point[0] * pooled[0]);
+            reported.push(MORPH_NOMINAL_LN_B + point[1] * pooled[1]);
+        }
+        reported
+    };
+    let source_reported = to_reported(displacement.source());
+    let target_reported = to_reported(displacement.target());
+    let trajectory = to_reported(&frames);
+    let displacement_reported = to_reported(&displacement.displacement());
+
+    let (source_mean_eg, source_sd_eg) = column_sd(&source_reported, 0, pooled[0]);
+    let (source_mean_ln, source_sd_ln) = column_sd(&source_reported, 1, pooled[1]);
+    let (target_mean_eg, target_sd_eg) = column_sd(&target_reported, 0, pooled[0]);
+    let (target_mean_ln, target_sd_ln) = column_sd(&target_reported, 1, pooled[1]);
+
+    Ok(MorphReportOutput {
+        particle_count: count as u32,
+        frame_count: MORPH_FRAMES,
+        dimension: 2,
+        source: source_reported,
+        target: target_reported,
+        trajectory,
+        displacement: displacement_reported,
+        stiff_share,
+        source_mean: vec![source_mean_eg, source_mean_ln],
+        source_sd: vec![source_sd_eg, source_sd_ln],
+        target_mean: vec![target_mean_eg, target_mean_ln],
+        target_sd: vec![target_sd_eg, target_sd_ln],
+        w2_plan: coupling.cost.max(0.0).sqrt(),
+        w2_matched: displacement.w2(),
+        max_displacement: displacement.max_displacement(),
+        sinkhorn_epsilon: coupling.epsilon,
+        sinkhorn_iterations: coupling.iterations as u32,
+        sinkhorn_converged: coupling.converged,
+        sinkhorn_marginal_error: coupling.marginal_error,
+        reference_temperature_k: MORPH_REFERENCE_K,
+        nominal_eg_ev: MORPH_NOMINAL_EG_EV,
+        nominal_ln_b: MORPH_NOMINAL_LN_B,
+        stiff_direction: beliefs.stiff.to_vec(),
+        condition_number: beliefs.condition,
+        seed,
+    })
+}
+
+/// Column mean and standard deviation of a flat, particle-major cloud.
+fn column_sd(flat: &[f64], axis: usize, fallback: f64) -> (f64, f64) {
+    let count = flat.len() / 2;
+    if count == 0 {
+        return (0.0, fallback);
+    }
+    let mean = (0..count).map(|index| flat[index * 2 + axis]).sum::<f64>() / count as f64;
+    let variance = (0..count)
+        .map(|index| {
+            let difference = flat[index * 2 + axis] - mean;
+            difference * difference
+        })
+        .sum::<f64>()
+        / count as f64;
+    (mean, variance.sqrt())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_morph_paths_are_the_engine_interpolation() {
+        let started = std::time::Instant::now();
+        let output = run_morph_report_impl(MORPH_PARTICLES, 0x0e16_0e16).expect("morph report");
+        let elapsed = started.elapsed();
+        let count = output.particle_count() as usize;
+        assert_eq!(output.frame_count(), 41);
+        assert_eq!(output.source().len(), count * 2);
+        assert_eq!(output.trajectory().len(), 41 * count * 2);
+        assert!(
+            output.sinkhorn_converged(),
+            "marginal error {:e}",
+            output.sinkhorn_marginal_error()
+        );
+        assert!(output.sinkhorn_marginal_error() <= MORPH_TOLERANCE);
+        assert!(output.w2_plan().is_finite() && output.w2_plan() > 0.0);
+        assert!(output.source_sd()[0] > 0.0 && output.target_sd()[0] > 0.0);
+        assert!(output
+            .stiff_share()
+            .iter()
+            .all(|share| (0.0..=1.0).contains(share)));
+        assert!(output.trajectory().iter().all(|value| value.is_finite()));
+
+        // Frame 0 is the source cloud bit for bit.
+        assert_eq!(&output.trajectory()[..count * 2], &output.source()[..]);
+
+        // Every particle in the last frame sits on a target particle to the
+        // last bit. The assignment can be many-to-one, so the last frame is not
+        // the whole target set; it is a subset of it.
+        let last = &output.trajectory()[output.trajectory().len() - count * 2..];
+        for index in 0..count {
+            let (x, y) = (last[index * 2], last[index * 2 + 1]);
+            let landed = (0..count).any(|target| {
+                output.target()[target * 2] == x && output.target()[target * 2 + 1] == y
+            });
+            assert!(landed, "particle {index} lands off the target cloud");
+        }
+
+        println!(
+            "S5 morph: {count} particles, {} sweeps, marginal {:e}, W2 {:.4} (matched {:.4}), sd E_g {:.4} -> {:.4} meV, sd lnB {:.4} -> {:.4}, {} in {:.1} ms",
+            output.sinkhorn_iterations(),
+            output.sinkhorn_marginal_error(),
+            output.w2_plan(),
+            output.w2_matched(),
+            output.source_sd()[0] * 1.0e3,
+            output.target_sd()[0] * 1.0e3,
+            output.source_sd()[1],
+            output.target_sd()[1],
+            output.sinkhorn_converged(),
+            elapsed.as_secs_f64() * 1.0e3
+        );
+    }
 
     #[test]
     fn version_is_reported() {

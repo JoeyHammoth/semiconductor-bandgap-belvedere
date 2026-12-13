@@ -287,6 +287,7 @@
       <a href="../npe/">Instant</a>
       <a href="../thermal/">Thermal</a>
       <a href="../design/" aria-current="page">Design</a>
+      <a href="../explore/">Morph</a>
       <a href="../story/">Story</a>
       <button class="theme" type="button" onclick={toggleTheme} aria-pressed={daylight}>
         {daylight ? 'Darkroom' : 'Daylight'}

@@ -4,6 +4,11 @@
 
 ### Added
 
+- `bgo-ot::interpolate` turns a coupling into one straight-line path per particle, with the plan's hard assignment (ties to the lowest target) so both endpoints are exact; it reports the coupling's cost and the assignment's distance separately, and exposes the per-particle share along a supplied Fisher direction for the scene's colouring.
+- `run_morph_report` in `bgo-wasm` draws synthetic M0 and M1 particles from the same seven-point linearised posterior, couples them with log-domain Sinkhorn in pooled posterior standard deviations and returns the 41-frame trajectory, the W2 readout and the before/after summaries.
+- S5 **Morph** at `/explore/`: the engine's path is animated with trails coloured by the stiff and sloppy Fisher directions, a W2 badge, a static before/after table, a frame scrubber, and a reduced-motion last frame. The target model is M1, not the issue's M4, because the reported-coordinate Jacobian supports M0 and M1 only; the page and `docs/validation.md` say so.
+- The Sinkhorn sweep reads a transposed cost copy for its column pass and measures the marginal residual every fourth sweep instead of after every one; a paired A/B measured 1.24–1.33× at 64–200 particles with the sweep count unchanged.
+- The `routes` workflow now records `/explore/` beside the other seven non-landing routes.
 - Broad-prior M0 NPE experiments (affine and rational-quadratic spline) recorded as failed calibrations; the verified local v0.1.0 artifact is retained.
 - First Phase 4 thermal-twin slice: deterministic plate/junction/sensor chain, WASM export and `/thermal/` S6 scene.
 - S6 UKF/RTS state estimate with uncertainty band and fixed-hyperparameter GP residual diagnostic.

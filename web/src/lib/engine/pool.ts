@@ -4,6 +4,7 @@ import type {
   DesignReportResult,
   DiagnosticsResult,
   FisherResult,
+  MorphReportResult,
   NestedTraceResult,
   NpeRequest,
   NpeResult,
@@ -32,7 +33,8 @@ export interface EngineSuccess {
     | SvgdComparisonResult
     | ThermalTwinResult
     | DesignReportResult
-    | DesignGameResult;
+    | DesignGameResult
+    | MorphReportResult;
 }
 
 export interface EngineFailure {
@@ -219,6 +221,10 @@ export class EnginePool {
 
   designGame(picks: Uint32Array, timeoutMs = 10_000) {
     return this.#send({ kind: 'designGame', picks }, timeoutMs);
+  }
+
+  morphReport(particles: number, seed: number, timeoutMs = 120_000) {
+    return this.#send({ kind: 'morph', particles, seed }, timeoutMs);
   }
 
   npe(request: NpeRequest, timeoutMs = 10_000) {
