@@ -75,7 +75,7 @@ The earlier fixed limits were below the noise they were measuring: at 4 chains b
 
 | Claim | Test | Tolerance | Status |
 |---|---|---|---|
-| Sinkhorn matches exact 1D transport | analytic 1D fixture | ≤ 1e-6 after convergence | pending |
+| Sinkhorn matches exact 1D transport | `cargo test -p bgo-ot sinkhorn`; analytic five-point fixture whose reference is the sorted pairing | ≤ 1e-6 after convergence | verified (unit; 6.9e-18 gap at `epsilon = 1e-3`, marginals ≤ 1e-9, gap falls monotonically from 1.3e-1 at `epsilon = 0.5`, a hard `epsilon` returns `converged = false`) |
 | Sliced-W2 noise floor is quantified | `cargo test -p bgo-ot`; Playwright S3 | bootstrap over random projections; reported with the point estimate | verified (unit + Chromium e2e) |
 | SVGD converges on a Gaussian | `cargo test -p bgo-infer svgd` | mean within 0.05 σ; variance bias reported separately | verified (unit) |
 | NPE matches the JAX reference and Rust golden vectors | `cargo test -p bgo-nn`; `python -m bgo_train.npe --check` | ≤ 1e-5 relative on log-prob | verified (unit + committed artifact) |
