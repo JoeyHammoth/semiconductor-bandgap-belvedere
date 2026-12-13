@@ -2,6 +2,8 @@
 import { loadCore } from './core';
 import type {
   CoreModule,
+  DesignGameResult,
+  DesignReportResult,
   DiagnosticsResult,
   FisherResult,
   NestedTraceResult,
@@ -225,6 +227,41 @@ ctx.onmessage = async (event: MessageEvent<Request>) => {
             greyboxBootstrapReplicates: output.greybox_bootstrap_replicates,
             greyboxMaxRelativeError: output.greybox_max_relative_error,
             greyboxOutputRmsK: output.greybox_output_rms_k,
+            rcTauS: output.rc_tau_s,
+            rcDmdRelativeError: output.rc_dmd_relative_error,
+            rcGreyboxRelativeError: output.rc_greybox_relative_error,
+            rcDisagreementModes: output.rc_disagreement_modes,
+            rcTolerance: output.rc_tolerance,
+            gapReferenceTemperatureK: output.gap_reference_temperature_k,
+            gapRawOffsetEv: output.gap_raw_offset_ev,
+            gapRawSdEv: output.gap_raw_sd_ev,
+            gapCorrectedOffsetEv: output.gap_corrected_offset_ev,
+            gapCorrectedSdEv: output.gap_corrected_sd_ev,
+            gapShiftEv: output.gap_shift_ev,
+            gapShiftSdEv: output.gap_shift_sd_ev,
+            gapShiftLowEv: output.gap_shift_low_ev,
+            gapShiftHighEv: output.gap_shift_high_ev,
+            gapMeanLagK: output.gap_mean_lag_k,
+            gapPoints: output.gap_points,
+            gapReadoutNoiseEv: output.gap_readout_noise_ev,
+            controlTimeS: output.control_time_s,
+            controlSetpointK: output.control_setpoint_k,
+            controlPidK: output.control_pid_k,
+            controlMpcK: output.control_mpc_k,
+            controlStepK: output.control_step_k,
+            controlBandK: output.control_band_k,
+            controlHorizonSteps: output.control_horizon_steps,
+            controlHorizonS: output.control_horizon_s,
+            controlErrorWeight: output.control_error_weight,
+            controlMoveWeight: output.control_move_weight,
+            controlMaxCommandK: output.control_max_command_k,
+            controlPidGains: output.control_pid_gains,
+            controlPidSettlingS: output.control_pid_settling_s,
+            controlPidOvershootPercent: output.control_pid_overshoot_percent,
+            controlPidSteadyStateK: output.control_pid_steady_state_k,
+            controlMpcSettlingS: output.control_mpc_settling_s,
+            controlMpcOvershootPercent: output.control_mpc_overshoot_percent,
+            controlMpcSteadyStateK: output.control_mpc_steady_state_k,
             sampleCount: output.sample_count,
             lagTauS: output.lag_tau_s,
             trueTauS: output.true_tau_s,
@@ -253,6 +290,82 @@ ctx.onmessage = async (event: MessageEvent<Request>) => {
             value.greyboxTauS.buffer as ArrayBuffer,
             value.greyboxTauLowS.buffer as ArrayBuffer,
             value.greyboxTauHighS.buffer as ArrayBuffer,
+            value.rcTauS.buffer as ArrayBuffer,
+            value.rcDmdRelativeError.buffer as ArrayBuffer,
+            value.rcGreyboxRelativeError.buffer as ArrayBuffer,
+            value.rcDisagreementModes.buffer as ArrayBuffer,
+            value.controlTimeS.buffer as ArrayBuffer,
+            value.controlSetpointK.buffer as ArrayBuffer,
+            value.controlPidK.buffer as ArrayBuffer,
+            value.controlMpcK.buffer as ArrayBuffer,
+            value.controlPidGains.buffer as ArrayBuffer,
+          ]);
+        } finally {
+          output.free();
+        }
+        break;
+      }
+      case 'design': {
+        const output = module.run_design_report(request.seed);
+        try {
+          const value: DesignReportResult = {
+            candidateTemperatureK: output.candidate_temperature_k,
+            candidateCurrentA: output.candidate_current_a,
+            candidateBits: output.candidate_bits,
+            candidateStandardErrorBits: output.candidate_standard_error_bits,
+            candidateDuplicate: output.candidate_duplicate,
+            candidateDOptimalScore: output.candidate_d_optimal_score,
+            dOptimalIndex: output.d_optimal_index,
+            eigOptimalIndex: output.eig_optimal_index,
+            dOptimalScore: output.d_optimal_score,
+            beliefSdEgEv: output.belief_sd_eg_ev,
+            beliefSdLnB: output.belief_sd_ln_b,
+            startTemperatureK: output.start_temperature_k,
+            baseCurrentA: output.base_current_a,
+            sigmaV: output.sigma_v,
+            outer: output.outer,
+            inner: output.inner,
+            innerPrior: output.inner_prior,
+            seed: output.seed,
+            candidates: output.candidates,
+          };
+          reply({ id: request.id, ok: true, kind: 'design', value }, [
+            value.candidateTemperatureK.buffer as ArrayBuffer,
+            value.candidateCurrentA.buffer as ArrayBuffer,
+            value.candidateBits.buffer as ArrayBuffer,
+            value.candidateStandardErrorBits.buffer as ArrayBuffer,
+            value.candidateDuplicate.buffer as ArrayBuffer,
+            value.candidateDOptimalScore.buffer as ArrayBuffer,
+            value.startTemperatureK.buffer as ArrayBuffer,
+          ]);
+        } finally {
+          output.free();
+        }
+        break;
+      }
+      case 'designGame': {
+        const output = module.run_design_game(request.picks);
+        try {
+          const value: DesignGameResult = {
+            roundIndex: output.round_index,
+            readerPick: output.reader_pick,
+            designerPick: output.designer_pick,
+            readerSdEgEv: output.reader_sd_eg_ev,
+            designerSdEgEv: output.designer_sd_eg_ev,
+            matched: output.matched,
+            initialSdEgEv: output.initial_sd_eg_ev,
+            readerFinalSdEgEv: output.reader_final_sd_eg_ev,
+            designerFinalSdEgEv: output.designer_final_sd_eg_ev,
+            matchedRounds: output.matched_rounds,
+            maxRounds: output.max_rounds,
+          };
+          reply({ id: request.id, ok: true, kind: 'designGame', value }, [
+            value.roundIndex.buffer as ArrayBuffer,
+            value.readerPick.buffer as ArrayBuffer,
+            value.designerPick.buffer as ArrayBuffer,
+            value.readerSdEgEv.buffer as ArrayBuffer,
+            value.designerSdEgEv.buffer as ArrayBuffer,
+            value.matched.buffer as ArrayBuffer,
           ]);
         } finally {
           output.free();

@@ -112,6 +112,7 @@
       <a href="ledger/">Ledger</a>
       <a href="npe/">Instant</a>
       <a href="thermal/">Thermal</a>
+      <a href="design/">Design</a>
       <a href="story/">Story</a>
       <a href="#honesty">Honesty</a>
       <a href="https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere#readme">Docs</a>

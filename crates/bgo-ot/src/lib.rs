@@ -2,7 +2,7 @@
 //!
 //! Modules:
 //! - `sliced`: sliced Wasserstein-2 with a bootstrap projection-noise floor
-//! - `sinkhorn`: planned log-domain stabilised entropic transport
+//! - `sinkhorn`: log-domain stabilised entropic transport
 //! - `interpolate`: planned displacement interpolation between particle sets
 //!
 //! Boundaries: this crate must stay free of I/O and of browser APIs so that it
@@ -10,8 +10,10 @@
 
 #![forbid(unsafe_code)]
 
+pub mod sinkhorn;
 pub mod sliced;
 
+pub use sinkhorn::{sinkhorn_coupling, Sinkhorn, SinkhornError};
 pub use sliced::{sliced_wasserstein_2, SlicedError, SlicedW2};
 
 /// Crate version, surfaced in the status bar and the "Receipts" footer.

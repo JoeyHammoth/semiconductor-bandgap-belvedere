@@ -10,11 +10,15 @@ use bgo_infer::{
     bulk_ess, run_nested, run_svgd, split_rhat, Case, Diagnostics, LogLikePrior, MclmcConfig,
     MclmcOutput, Model, NestedConfig, SvgdConfig, SvgdTarget,
 };
-use bgo_info::{analyze_fisher, covariance_ellipse, fisher_from_jacobian};
+use bgo_info::{
+    analyze_fisher, covariance_ellipse, d_optimal_next, fisher_from_jacobian, nested_eig,
+    DesignCandidate, EigSettings, GaussianBelief, Matrix,
+};
 use bgo_nn::Flow;
 use bgo_ot::sliced_wasserstein_2;
 use bgo_ssm::{
-    estimate_thermal_modes, fit_output_error, simulate_thermal, smooth_thermal, ThermalConfig,
+    compare_estimators, estimate_gap_shift, estimate_thermal_modes, fit_output_error,
+    simulate_control, simulate_thermal, smooth_thermal, ThermalConfig, REFERENCE_TEMPERATURE_K,
 };
 use wasm_bindgen::prelude::*;
 
@@ -1506,6 +1510,41 @@ pub struct ThermalTwinOutput {
     greybox_bootstrap_replicates: u32,
     greybox_max_relative_error: f64,
     greybox_output_rms_k: f64,
+    rc_tau_s: Vec<f64>,
+    rc_dmd_relative_error: Vec<f64>,
+    rc_greybox_relative_error: Vec<f64>,
+    rc_disagreement_modes: Vec<u32>,
+    rc_tolerance: f64,
+    gap_reference_temperature_k: f64,
+    gap_raw_offset_ev: f64,
+    gap_raw_sd_ev: f64,
+    gap_corrected_offset_ev: f64,
+    gap_corrected_sd_ev: f64,
+    gap_shift_ev: f64,
+    gap_shift_sd_ev: f64,
+    gap_shift_low_ev: f64,
+    gap_shift_high_ev: f64,
+    gap_mean_lag_k: f64,
+    gap_points: u32,
+    gap_readout_noise_ev: f64,
+    control_time_s: Vec<f64>,
+    control_setpoint_k: Vec<f64>,
+    control_pid_k: Vec<f64>,
+    control_mpc_k: Vec<f64>,
+    control_step_k: f64,
+    control_band_k: f64,
+    control_horizon_steps: u32,
+    control_horizon_s: f64,
+    control_error_weight: f64,
+    control_move_weight: f64,
+    control_max_command_k: f64,
+    control_pid_gains: Vec<f64>,
+    control_pid_settling_s: f64,
+    control_pid_overshoot_percent: f64,
+    control_pid_steady_state_k: f64,
+    control_mpc_settling_s: f64,
+    control_mpc_overshoot_percent: f64,
+    control_mpc_steady_state_k: f64,
     sample_count: u32,
     lag_tau_s: f64,
     true_tau_s: f64,
@@ -1720,6 +1759,181 @@ impl ThermalTwinOutput {
     pub fn heater_k(&self) -> f64 {
         self.heater_k
     }
+
+    #[wasm_bindgen(getter)]
+    pub fn rc_tau_s(&self) -> Vec<f64> {
+        self.rc_tau_s.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn rc_dmd_relative_error(&self) -> Vec<f64> {
+        self.rc_dmd_relative_error.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn rc_greybox_relative_error(&self) -> Vec<f64> {
+        self.rc_greybox_relative_error.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn rc_disagreement_modes(&self) -> Vec<u32> {
+        self.rc_disagreement_modes.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn rc_tolerance(&self) -> f64 {
+        self.rc_tolerance
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_reference_temperature_k(&self) -> f64 {
+        self.gap_reference_temperature_k
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_raw_offset_ev(&self) -> f64 {
+        self.gap_raw_offset_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_raw_sd_ev(&self) -> f64 {
+        self.gap_raw_sd_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_corrected_offset_ev(&self) -> f64 {
+        self.gap_corrected_offset_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_corrected_sd_ev(&self) -> f64 {
+        self.gap_corrected_sd_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_shift_ev(&self) -> f64 {
+        self.gap_shift_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_shift_sd_ev(&self) -> f64 {
+        self.gap_shift_sd_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_shift_low_ev(&self) -> f64 {
+        self.gap_shift_low_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_shift_high_ev(&self) -> f64 {
+        self.gap_shift_high_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_mean_lag_k(&self) -> f64 {
+        self.gap_mean_lag_k
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_points(&self) -> u32 {
+        self.gap_points
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn gap_readout_noise_ev(&self) -> f64 {
+        self.gap_readout_noise_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_time_s(&self) -> Vec<f64> {
+        self.control_time_s.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_setpoint_k(&self) -> Vec<f64> {
+        self.control_setpoint_k.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_pid_k(&self) -> Vec<f64> {
+        self.control_pid_k.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_mpc_k(&self) -> Vec<f64> {
+        self.control_mpc_k.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_step_k(&self) -> f64 {
+        self.control_step_k
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_band_k(&self) -> f64 {
+        self.control_band_k
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_horizon_steps(&self) -> u32 {
+        self.control_horizon_steps
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_horizon_s(&self) -> f64 {
+        self.control_horizon_s
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_error_weight(&self) -> f64 {
+        self.control_error_weight
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_move_weight(&self) -> f64 {
+        self.control_move_weight
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_max_command_k(&self) -> f64 {
+        self.control_max_command_k
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_pid_gains(&self) -> Vec<f64> {
+        self.control_pid_gains.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_pid_settling_s(&self) -> f64 {
+        self.control_pid_settling_s
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_pid_overshoot_percent(&self) -> f64 {
+        self.control_pid_overshoot_percent
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_pid_steady_state_k(&self) -> f64 {
+        self.control_pid_steady_state_k
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_mpc_settling_s(&self) -> f64 {
+        self.control_mpc_settling_s
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_mpc_overshoot_percent(&self) -> f64 {
+        self.control_mpc_overshoot_percent
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn control_mpc_steady_state_k(&self) -> f64 {
+        self.control_mpc_steady_state_k
+    }
 }
 
 fn run_thermal_twin_impl(seed: u32) -> Result<ThermalTwinOutput, String> {
@@ -1731,6 +1945,16 @@ fn run_thermal_twin_impl(seed: u32) -> Result<ThermalTwinOutput, String> {
     let estimate = smooth_thermal(&config, &run)?;
     let modes = estimate_thermal_modes(&config, &run.time_s, &run.observed_k)?;
     let greybox = fit_output_error(&config, &run.time_s, &run.observed_k)?;
+    let rc = compare_estimators(&config, &modes, &greybox)?;
+    let gap = estimate_gap_shift(
+        &config,
+        &run.time_s,
+        &run.junction_k,
+        &run.sensor_k,
+        &estimate.smoothed_junction_k,
+        REFERENCE_TEMPERATURE_K,
+    )?;
+    let control = simulate_control(&config, u64::from(seed))?;
     Ok(ThermalTwinOutput {
         sample_count: run.time_s.len() as u32,
         time_s: run.time_s,
@@ -1768,6 +1992,45 @@ fn run_thermal_twin_impl(seed: u32) -> Result<ThermalTwinOutput, String> {
         greybox_bootstrap_replicates: greybox.bootstrap_replicates as u32,
         greybox_max_relative_error: greybox.max_relative_error,
         greybox_output_rms_k: greybox.output_rms_k,
+        rc_tau_s: rc.rc_time_constants_s,
+        rc_dmd_relative_error: rc.dmd_relative_error,
+        rc_greybox_relative_error: rc.greybox_relative_error,
+        rc_disagreement_modes: rc
+            .disagreement_modes
+            .into_iter()
+            .map(|index| index as u32)
+            .collect(),
+        rc_tolerance: rc.tolerance,
+        gap_reference_temperature_k: gap.reference_temperature_k,
+        gap_raw_offset_ev: gap.raw.intercept_ev,
+        gap_raw_sd_ev: gap.raw.intercept_sd_ev,
+        gap_corrected_offset_ev: gap.corrected.intercept_ev,
+        gap_corrected_sd_ev: gap.corrected.intercept_sd_ev,
+        gap_shift_ev: gap.shift_ev,
+        gap_shift_sd_ev: gap.shift_sd_ev,
+        gap_shift_low_ev: gap.shift_low_ev,
+        gap_shift_high_ev: gap.shift_high_ev,
+        gap_mean_lag_k: gap.mean_lag_k,
+        gap_points: gap.points as u32,
+        gap_readout_noise_ev: gap.readout_noise_ev,
+        control_time_s: control.time_s,
+        control_setpoint_k: control.setpoint_k,
+        control_pid_k: control.pid_k,
+        control_mpc_k: control.mpc_k,
+        control_step_k: control.step_k,
+        control_band_k: control.settling_band_k,
+        control_horizon_steps: control.horizon_steps as u32,
+        control_horizon_s: control.horizon_s,
+        control_error_weight: control.error_weight,
+        control_move_weight: control.move_weight,
+        control_max_command_k: control.max_command_k,
+        control_pid_gains: control.pid_gains.to_vec(),
+        control_pid_settling_s: control.pid.settling_s,
+        control_pid_overshoot_percent: control.pid.overshoot_percent,
+        control_pid_steady_state_k: control.pid.steady_state_error_k,
+        control_mpc_settling_s: control.mpc.settling_s,
+        control_mpc_overshoot_percent: control.mpc.overshoot_percent,
+        control_mpc_steady_state_k: control.mpc.steady_state_error_k,
         lag_tau_s: run.lag_tau_s,
         true_tau_s: run.true_tau_s,
         max_lag_k: run.max_lag_k,
@@ -1781,6 +2044,523 @@ fn run_thermal_twin_impl(seed: u32) -> Result<ThermalTwinOutput, String> {
 #[wasm_bindgen]
 pub fn run_thermal_twin(seed: u32) -> Result<ThermalTwinOutput, JsValue> {
     run_thermal_twin_impl(seed).map_err(|error| JsValue::from_str(&error))
+}
+
+// --- S8 Next Measurement ---------------------------------------------------
+//
+// The design grid is the linearised M0 forward model at the reported
+// parameters, the same rows the EIG benchmark and the D-optimal benchmark use.
+// The belief is the posterior covariance after the shared five-point start
+// design, so every candidate is scored by what it adds to what is already
+// known. Both criteria are evaluable from the one grid, which is what makes the
+// terrain and the recommendation visibly comparable.
+
+/// Temperatures of the candidate grid, in kelvin.
+const DESIGN_GRID_K: [f64; 4] = [280.0, 300.0, 340.0, 400.0];
+/// Temperatures the forward model is evaluated at: the candidates plus the
+/// start design's 320, 360 and 380 K points that condition the belief.
+const DESIGN_ROW_K: [f64; 7] = [280.0, 300.0, 320.0, 340.0, 360.0, 380.0, 400.0];
+/// Currents of the candidate grid, in amperes.
+const DESIGN_GRID_A: [f64; 3] = [1.0e-4, 3.0e-4, 1.0e-3];
+/// The five-point design the belief is conditioned on.
+const DESIGN_START_K: [f64; 5] = [300.0, 320.0, 340.0, 360.0, 380.0];
+/// Current of the start design.
+const DESIGN_BASE_CURRENT_A: f64 = 3.0e-4;
+/// Nominal reported parameters the Jacobian is evaluated at.
+const DESIGN_NOMINAL: [f64; 2] = [1.05, 5.5];
+/// Likelihood sigma of the committed synthetic M0 case.
+const DESIGN_SIGMA_V: f64 = 1.253e-4;
+/// Rounds the reader-versus-designer game allows.
+const DESIGN_ROUNDS: usize = 5;
+
+/// Every candidate row on the grid, from one forward model per current.
+fn design_candidates() -> Result<Vec<DesignCandidate>, String> {
+    let mut candidates = Vec::with_capacity(DESIGN_GRID_K.len() * DESIGN_GRID_A.len());
+    for current in DESIGN_GRID_A {
+        let case = Case::new(
+            Model::M0,
+            DESIGN_ROW_K.to_vec(),
+            DESIGN_ROW_K.iter().map(|_| 0.7).collect(),
+            current,
+            DESIGN_SIGMA_V,
+        )
+        .map_err(|error| error.to_string())?;
+        let rows = case
+            .observation_jacobian_reported(&DESIGN_NOMINAL)
+            .map_err(|error| error.to_string())?;
+        for temperature in DESIGN_GRID_K {
+            let index = DESIGN_ROW_K
+                .iter()
+                .position(|value| (*value - temperature).abs() < 1.0e-9)
+                .ok_or_else(|| format!("{temperature} K is not on the evaluation grid"))?;
+            candidates.push(DesignCandidate {
+                temperature_k: temperature,
+                current_a: current,
+                jacobian_row: rows[index].clone(),
+            });
+        }
+    }
+    Ok(candidates)
+}
+
+/// Information matrix of the five-point start design.
+///
+/// Two of the start temperatures are not candidates, so the start design is
+/// evaluated from its own forward model rather than from the candidate grid.
+fn design_start_fisher() -> Result<Matrix, String> {
+    let case = Case::new(
+        Model::M0,
+        DESIGN_START_K.to_vec(),
+        DESIGN_START_K.iter().map(|_| 0.7).collect(),
+        DESIGN_BASE_CURRENT_A,
+        DESIGN_SIGMA_V,
+    )
+    .map_err(|error| error.to_string())?;
+    let rows = case
+        .observation_jacobian_reported(&DESIGN_NOMINAL)
+        .map_err(|error| error.to_string())?;
+    let mut fisher = Matrix::zeros(2, 2).map_err(|error| error.to_string())?;
+    for row in rows {
+        let point =
+            fisher_from_jacobian(&[row], DESIGN_SIGMA_V).map_err(|error| error.to_string())?;
+        fisher = fisher.add(&point).map_err(|error| error.to_string())?;
+    }
+    Ok(fisher)
+}
+
+fn design_width_eg_ev(fisher: &Matrix) -> Result<f64, String> {
+    analyze_fisher(fisher)
+        .map_err(|error| error.to_string())?
+        .covariance
+        .get(0, 0)
+        .map(f64::sqrt)
+        .map_err(|error| error.to_string())
+}
+
+fn is_start_point(candidate: &DesignCandidate) -> bool {
+    (candidate.current_a - DESIGN_BASE_CURRENT_A).abs() <= 1.0e-12
+        && DESIGN_START_K
+            .iter()
+            .any(|temperature| (*temperature - candidate.temperature_k).abs() <= 1.0e-9)
+}
+
+/// EIG terrain, the D-optimal and EIG picks, and the belief they were scored at.
+#[wasm_bindgen]
+pub struct DesignReportOutput {
+    candidate_temperature_k: Vec<f64>,
+    candidate_current_a: Vec<f64>,
+    candidate_bits: Vec<f64>,
+    candidate_standard_error_bits: Vec<f64>,
+    candidate_duplicate: Vec<u8>,
+    candidate_d_optimal_score: Vec<f64>,
+    d_optimal_index: u32,
+    eig_optimal_index: u32,
+    d_optimal_score: f64,
+    belief_sd_eg_ev: f64,
+    belief_sd_ln_b: f64,
+    start_temperature_k: Vec<f64>,
+    base_current_a: f64,
+    sigma_v: f64,
+    outer: u32,
+    inner: u32,
+    inner_prior: u32,
+    seed: u32,
+    candidates: u32,
+}
+
+#[wasm_bindgen]
+impl DesignReportOutput {
+    #[wasm_bindgen(getter)]
+    pub fn candidate_temperature_k(&self) -> Vec<f64> {
+        self.candidate_temperature_k.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn candidate_current_a(&self) -> Vec<f64> {
+        self.candidate_current_a.clone()
+    }
+
+    /// Expected information gain per candidate, in bits.
+    #[wasm_bindgen(getter)]
+    pub fn candidate_bits(&self) -> Vec<f64> {
+        self.candidate_bits.clone()
+    }
+
+    /// Monte Carlo standard error of each candidate's bits.
+    #[wasm_bindgen(getter)]
+    pub fn candidate_standard_error_bits(&self) -> Vec<f64> {
+        self.candidate_standard_error_bits.clone()
+    }
+
+    /// 1 where the candidate is already in the start design (zero bits).
+    #[wasm_bindgen(getter)]
+    pub fn candidate_duplicate(&self) -> Vec<u8> {
+        self.candidate_duplicate.clone()
+    }
+
+    /// `ln det(F_0 + F_candidate)` per candidate, the D-optimal score.
+    #[wasm_bindgen(getter)]
+    pub fn candidate_d_optimal_score(&self) -> Vec<f64> {
+        self.candidate_d_optimal_score.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn d_optimal_index(&self) -> u32 {
+        self.d_optimal_index
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn eig_optimal_index(&self) -> u32 {
+        self.eig_optimal_index
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn d_optimal_score(&self) -> f64 {
+        self.d_optimal_score
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn belief_sd_eg_ev(&self) -> f64 {
+        self.belief_sd_eg_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn belief_sd_ln_b(&self) -> f64 {
+        self.belief_sd_ln_b
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn start_temperature_k(&self) -> Vec<f64> {
+        self.start_temperature_k.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn base_current_a(&self) -> f64 {
+        self.base_current_a
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn sigma_v(&self) -> f64 {
+        self.sigma_v
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn outer(&self) -> u32 {
+        self.outer
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn inner(&self) -> u32 {
+        self.inner
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn inner_prior(&self) -> u32 {
+        self.inner_prior
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn seed(&self) -> u32 {
+        self.seed
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn candidates(&self) -> u32 {
+        self.candidates
+    }
+}
+
+/// Evaluate the EIG terrain and both design criteria for the M0 grid.
+#[wasm_bindgen]
+pub fn run_design_report(seed: u32) -> Result<DesignReportOutput, JsValue> {
+    run_design_report_impl(seed).map_err(|error| JsValue::from_str(&error))
+}
+
+fn run_design_report_impl(seed: u32) -> Result<DesignReportOutput, String> {
+    let candidates = design_candidates()?;
+    let start = design_start_fisher()?;
+    let belief = GaussianBelief::new(
+        DESIGN_NOMINAL.to_vec(),
+        analyze_fisher(&start)
+            .map_err(|error| error.to_string())?
+            .covariance,
+    )
+    .map_err(|error| error.to_string())?;
+    let measured = DESIGN_START_K
+        .iter()
+        .map(|temperature| (*temperature, DESIGN_BASE_CURRENT_A))
+        .collect::<Vec<_>>();
+    let settings = EigSettings {
+        seed: u64::from(seed),
+        ..EigSettings::default()
+    };
+    let grid = nested_eig(&belief, &measured, &candidates, DESIGN_SIGMA_V, &settings)
+        .map_err(|error| error.to_string())?;
+    // A point already in the start design cannot be recommended again, so the
+    // D-optimal search runs over the unmeasured candidates and the scores are
+    // mapped back onto the full grid for the table.
+    let eligible = candidates
+        .iter()
+        .enumerate()
+        .filter(|(_, candidate)| !is_start_point(candidate))
+        .collect::<Vec<_>>();
+    let pool = eligible
+        .iter()
+        .map(|(_, candidate)| (*candidate).clone())
+        .collect::<Vec<_>>();
+    let choice = d_optimal_next(&start, &pool, DESIGN_SIGMA_V)
+        .map_err(|error| error.to_string())?
+        .ok_or_else(|| "no candidate leaves the information matrix nonsingular".to_owned())?;
+    let d_optimal_index = eligible[choice.index].0;
+    let mut d_optimal_scores = vec![f64::NEG_INFINITY; candidates.len()];
+    for (slot, (index, _)) in eligible.iter().enumerate() {
+        d_optimal_scores[*index] = choice.scores[slot];
+    }
+    let eig_optimal = grid
+        .estimates
+        .iter()
+        .filter(|estimate| !estimate.duplicate)
+        .max_by(|left, right| left.bits.total_cmp(&right.bits))
+        .ok_or_else(|| "every candidate is already measured".to_owned())?;
+
+    Ok(DesignReportOutput {
+        candidate_temperature_k: candidates
+            .iter()
+            .map(|candidate| candidate.temperature_k)
+            .collect(),
+        candidate_current_a: candidates
+            .iter()
+            .map(|candidate| candidate.current_a)
+            .collect(),
+        candidate_bits: grid
+            .estimates
+            .iter()
+            .map(|estimate| estimate.bits)
+            .collect(),
+        candidate_standard_error_bits: grid
+            .estimates
+            .iter()
+            .map(|estimate| estimate.standard_error_bits)
+            .collect(),
+        candidate_duplicate: candidates
+            .iter()
+            .map(|candidate| u8::from(is_start_point(candidate)))
+            .collect(),
+        candidate_d_optimal_score: d_optimal_scores,
+        d_optimal_index: d_optimal_index as u32,
+        eig_optimal_index: eig_optimal.index as u32,
+        d_optimal_score: choice.score,
+        belief_sd_eg_ev: belief
+            .covariance
+            .get(0, 0)
+            .map_err(|error| error.to_string())?
+            .sqrt(),
+        belief_sd_ln_b: belief
+            .covariance
+            .get(1, 1)
+            .map_err(|error| error.to_string())?
+            .sqrt(),
+        start_temperature_k: DESIGN_START_K.to_vec(),
+        base_current_a: DESIGN_BASE_CURRENT_A,
+        sigma_v: DESIGN_SIGMA_V,
+        outer: settings.outer as u32,
+        inner: settings.inner as u32,
+        inner_prior: settings.inner_prior as u32,
+        seed,
+        candidates: candidates.len() as u32,
+    })
+}
+
+/// One reader-versus-designer replay. Both paths start from the same belief;
+/// the designer takes the D-optimal point for its own current belief each round
+/// and the reader's picks are replayed in order.
+#[wasm_bindgen]
+pub struct DesignGameOutput {
+    round_index: Vec<u32>,
+    reader_pick: Vec<u32>,
+    designer_pick: Vec<u32>,
+    reader_sd_eg_ev: Vec<f64>,
+    designer_sd_eg_ev: Vec<f64>,
+    matched: Vec<u8>,
+    initial_sd_eg_ev: f64,
+    reader_final_sd_eg_ev: f64,
+    designer_final_sd_eg_ev: f64,
+    matched_rounds: u32,
+    max_rounds: u32,
+}
+
+#[wasm_bindgen]
+impl DesignGameOutput {
+    #[wasm_bindgen(getter)]
+    pub fn round_index(&self) -> Vec<u32> {
+        self.round_index.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn reader_pick(&self) -> Vec<u32> {
+        self.reader_pick.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn designer_pick(&self) -> Vec<u32> {
+        self.designer_pick.clone()
+    }
+
+    /// Posterior sd of `E_g` after the reader's pick, in eV.
+    #[wasm_bindgen(getter)]
+    pub fn reader_sd_eg_ev(&self) -> Vec<f64> {
+        self.reader_sd_eg_ev.clone()
+    }
+
+    /// Posterior sd of `E_g` after the designer's pick, in eV.
+    #[wasm_bindgen(getter)]
+    pub fn designer_sd_eg_ev(&self) -> Vec<f64> {
+        self.designer_sd_eg_ev.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn matched(&self) -> Vec<u8> {
+        self.matched.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn initial_sd_eg_ev(&self) -> f64 {
+        self.initial_sd_eg_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn reader_final_sd_eg_ev(&self) -> f64 {
+        self.reader_final_sd_eg_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn designer_final_sd_eg_ev(&self) -> f64 {
+        self.designer_final_sd_eg_ev
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn matched_rounds(&self) -> u32 {
+        self.matched_rounds
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn max_rounds(&self) -> u32 {
+        self.max_rounds
+    }
+}
+
+/// Replay the reader's picks against the D-optimal designer.
+#[wasm_bindgen]
+pub fn run_design_game(reader_picks: &[u32]) -> Result<DesignGameOutput, JsValue> {
+    run_design_game_impl(reader_picks).map_err(|error| JsValue::from_str(&error))
+}
+
+fn run_design_game_impl(reader_picks: &[u32]) -> Result<DesignGameOutput, String> {
+    if reader_picks.len() > DESIGN_ROUNDS {
+        return Err(format!(
+            "the game has {DESIGN_ROUNDS} rounds; {} picks were supplied",
+            reader_picks.len()
+        ));
+    }
+    let candidates = design_candidates()?;
+    let start = design_start_fisher()?;
+    let mut reader_fisher = start.clone();
+    let mut designer_fisher = start;
+    let mut reader_measured: Vec<(f64, f64)> = Vec::new();
+    let mut designer_measured: Vec<(f64, f64)> = Vec::new();
+    let initial = design_width_eg_ev(&reader_fisher)?;
+    let mut round_index = Vec::with_capacity(reader_picks.len());
+    let mut reader_pick = Vec::with_capacity(reader_picks.len());
+    let mut designer_pick = Vec::with_capacity(reader_picks.len());
+    let mut reader_sd = Vec::with_capacity(reader_picks.len());
+    let mut designer_sd = Vec::with_capacity(reader_picks.len());
+    let mut matched = Vec::with_capacity(reader_picks.len());
+    let mut matched_rounds = 0;
+
+    for (round, pick) in reader_picks.iter().map(|index| *index as usize).enumerate() {
+        let candidate = candidates
+            .get(pick)
+            .ok_or_else(|| format!("candidate {pick} is not on the grid"))?;
+        if reader_measured.iter().any(|(temperature, current)| {
+            (*temperature - candidate.temperature_k).abs() <= 1.0e-9
+                && (*current - candidate.current_a).abs() <= 1.0e-12
+        }) {
+            return Err(format!(
+                "round {}: {:.0} K at {:.1} mA is already in your design",
+                round + 1,
+                candidate.temperature_k,
+                candidate.current_a * 1.0e3
+            ));
+        }
+        let available = candidates
+            .iter()
+            .enumerate()
+            .filter(|(_, candidate)| {
+                !designer_measured.iter().any(|(temperature, current)| {
+                    (*temperature - candidate.temperature_k).abs() <= 1.0e-9
+                        && (*current - candidate.current_a).abs() <= 1.0e-12
+                })
+            })
+            .map(|(index, candidate)| (index, candidate.clone()))
+            .collect::<Vec<_>>();
+        let choice = d_optimal_next(
+            &designer_fisher,
+            &available
+                .iter()
+                .map(|(_, candidate)| candidate.clone())
+                .collect::<Vec<_>>(),
+            DESIGN_SIGMA_V,
+        )
+        .map_err(|error| error.to_string())?
+        .ok_or_else(|| "the designer has no nonsingular candidate left".to_owned())?;
+        let designer_index = available[choice.index].0;
+        let designer_choice = &candidates[designer_index];
+
+        let reader_point = fisher_from_jacobian(
+            std::slice::from_ref(&candidate.jacobian_row),
+            DESIGN_SIGMA_V,
+        )
+        .map_err(|error| error.to_string())?;
+        reader_fisher = reader_fisher
+            .add(&reader_point)
+            .map_err(|error| error.to_string())?;
+        reader_measured.push((candidate.temperature_k, candidate.current_a));
+
+        let designer_point = fisher_from_jacobian(
+            std::slice::from_ref(&designer_choice.jacobian_row),
+            DESIGN_SIGMA_V,
+        )
+        .map_err(|error| error.to_string())?;
+        designer_fisher = designer_fisher
+            .add(&designer_point)
+            .map_err(|error| error.to_string())?;
+        designer_measured.push((designer_choice.temperature_k, designer_choice.current_a));
+
+        round_index.push(round as u32);
+        reader_pick.push(pick as u32);
+        designer_pick.push(designer_index as u32);
+        reader_sd.push(design_width_eg_ev(&reader_fisher)?);
+        designer_sd.push(design_width_eg_ev(&designer_fisher)?);
+        let same = pick == designer_index;
+        matched.push(u8::from(same));
+        if same {
+            matched_rounds += 1;
+        }
+    }
+
+    Ok(DesignGameOutput {
+        initial_sd_eg_ev: initial,
+        reader_final_sd_eg_ev: design_width_eg_ev(&reader_fisher)?,
+        designer_final_sd_eg_ev: design_width_eg_ev(&designer_fisher)?,
+        reader_sd_eg_ev: reader_sd,
+        designer_sd_eg_ev: designer_sd,
+        matched_rounds,
+        max_rounds: DESIGN_ROUNDS as u32,
+        round_index,
+        reader_pick,
+        designer_pick,
+        matched,
+    })
 }
 
 #[cfg(test)]
@@ -1974,6 +2754,33 @@ mod tests {
         }
         assert!(output.greybox_max_relative_error() < 0.05);
         assert!(output.greybox_output_rms_k() < 0.1);
+        assert_eq!(output.rc_tau_s().len(), 3);
+        assert!(output.rc_tau_s().iter().all(|tau| *tau > 0.0));
+        assert!((output.rc_tolerance() - 0.05).abs() < 1e-12);
+        assert!(output.rc_disagreement_modes().contains(&2));
+        assert_eq!(output.rc_dmd_relative_error().len(), 3);
+        assert_eq!(output.rc_greybox_relative_error().len(), 3);
+        assert!(output.gap_shift_ev() < 0.0);
+        assert!(output.gap_shift_high_ev() < 0.0);
+        assert!(output.gap_shift_sd_ev() > 0.0);
+        assert!(output.gap_points() >= 8);
+        assert!((output.gap_reference_temperature_k() - 300.0).abs() < 1e-9);
+        assert!(output.gap_corrected_offset_ev() > output.gap_raw_offset_ev());
+
+        assert_eq!(output.control_pid_k().len(), output.control_time_s().len());
+        assert_eq!(output.control_mpc_k().len(), output.control_time_s().len());
+        assert!(output.control_pid_k().iter().all(|value| value.is_finite()));
+        assert!(output.control_mpc_k().iter().all(|value| value.is_finite()));
+        assert!(output.control_pid_settling_s() > 0.0);
+        assert!(output.control_mpc_settling_s() > 0.0);
+        assert!(output.control_mpc_settling_s() < output.control_pid_settling_s());
+        assert!(output.control_mpc_overshoot_percent() < output.control_pid_overshoot_percent());
+        assert!(output.control_mpc_steady_state_k() <= output.control_band_k());
+        assert!(output.control_step_k() > 0.0);
+        assert_eq!(output.control_pid_gains().len(), 3);
+        assert_eq!(output.control_horizon_steps(), 30);
+        assert!((output.control_horizon_s() - 300.0).abs() < 1e-9);
+        assert!(output.control_max_command_k() > 0.0);
     }
 
     #[test]
@@ -2000,5 +2807,92 @@ mod tests {
             assert!(output.q05()[index] <= output.q50()[index]);
             assert!(output.q50()[index] <= output.q95()[index]);
         }
+    }
+
+    #[test]
+    fn design_report_scores_every_candidate_and_skips_measured_points() {
+        let report = run_design_report_impl(0x0e16_0e16).expect("design report");
+        assert_eq!(report.candidates(), 12);
+        assert_eq!(report.candidate_bits().len(), 12);
+        assert_eq!(report.candidate_d_optimal_score().len(), 12);
+        let duplicates = report
+            .candidate_duplicate()
+            .iter()
+            .filter(|value| **value == 1)
+            .count();
+        assert_eq!(duplicates, 2, "300 and 340 K at the base current");
+        for (index, duplicate) in report.candidate_duplicate().iter().enumerate() {
+            if *duplicate == 1 {
+                assert_eq!(report.candidate_bits()[index], 0.0);
+                assert!(report.candidate_d_optimal_score()[index].is_infinite());
+            } else {
+                assert!(report.candidate_bits()[index] > 0.0);
+                assert!(report.candidate_standard_error_bits()[index] > 0.0);
+            }
+        }
+        let eig_index = report.eig_optimal_index() as usize;
+        let best = (0..report.candidates() as usize)
+            .filter(|index| report.candidate_duplicate()[*index] == 0)
+            .max_by(|left, right| {
+                report.candidate_bits()[*left].total_cmp(&report.candidate_bits()[*right])
+            })
+            .expect("an unmeasured candidate");
+        assert_eq!(eig_index, best);
+        assert_eq!(
+            report.candidate_duplicate()[report.d_optimal_index() as usize],
+            0
+        );
+        assert!(report.belief_sd_eg_ev() > 0.0);
+        assert!(report.belief_sd_ln_b() > 0.0);
+
+        // A fixed seed reproduces the whole terrain; the benchmark covers the
+        // estimator's accuracy, this only covers the binding's determinism.
+        let again = run_design_report_impl(0x0e16_0e16).expect("design report");
+        assert_eq!(again.candidate_bits(), report.candidate_bits());
+        println!(
+            "S8: d-optimal {:.0} K {:.1} mA, EIG optimum {:.0} K {:.1} mA, belief sd E_g {:.4} eV, bits {:.3}..{:.3}",
+            report.candidate_temperature_k()[report.d_optimal_index() as usize],
+            report.candidate_current_a()[report.d_optimal_index() as usize] * 1.0e3,
+            report.candidate_temperature_k()[eig_index],
+            report.candidate_current_a()[eig_index] * 1.0e3,
+            report.belief_sd_eg_ev(),
+            report.candidate_bits().iter().copied().fold(f64::INFINITY, f64::min),
+            report.candidate_bits().iter().copied().fold(f64::NEG_INFINITY, f64::max),
+        );
+    }
+
+    #[test]
+    fn the_game_flags_a_match_with_the_designer_and_narrows_the_width() {
+        let report = run_design_report_impl(0x0e16_0e16).expect("design report");
+        let first = report.d_optimal_index();
+        let game = run_design_game_impl(&[first]).expect("one round");
+        assert_eq!(game.reader_pick(), vec![first]);
+        assert_eq!(game.designer_pick(), vec![first]);
+        assert_eq!(game.matched(), vec![1]);
+        assert_eq!(game.matched_rounds(), 1);
+        assert!(game.reader_sd_eg_ev()[0] < game.initial_sd_eg_ev());
+        assert!((game.reader_sd_eg_ev()[0] - game.designer_sd_eg_ev()[0]).abs() < 1.0e-15);
+        assert_eq!(game.reader_final_sd_eg_ev(), game.reader_sd_eg_ev()[0]);
+
+        let replay = run_design_game_impl(&[first, 2, 3, 4, 5]).expect("five rounds");
+        assert_eq!(replay.round_index(), vec![0, 1, 2, 3, 4]);
+        assert_eq!(replay.reader_sd_eg_ev().len(), 5);
+        assert_eq!(replay.max_rounds(), 5);
+        assert!(replay.reader_final_sd_eg_ev() <= game.initial_sd_eg_ev());
+        assert!(replay.designer_final_sd_eg_ev() <= game.initial_sd_eg_ev());
+        assert!(replay
+            .reader_sd_eg_ev()
+            .windows(2)
+            .all(|pair| pair[1] <= pair[0]));
+    }
+
+    #[test]
+    fn the_game_rejects_duplicate_and_out_of_range_picks() {
+        let first = run_design_report_impl(0x0e16_0e16)
+            .expect("design report")
+            .d_optimal_index();
+        assert!(run_design_game_impl(&[first, first]).is_err());
+        assert!(run_design_game_impl(&[99]).is_err());
+        assert!(run_design_game_impl(&[0, 0, 0, 0, 0, 0]).is_err());
     }
 }
