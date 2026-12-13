@@ -466,9 +466,36 @@ pub struct DoptimalChoice {
 /// `F_candidate` is assembled by [`fisher_from_jacobian`] from the candidate's
 /// own sensitivity row, so the design score and the reported Fisher geometry
 /// come from one code path. Ties break on the lowest temperature, then the
-/// lowest current, independent of input order. Returns `Ok(None)` when every
-/// candidate leaves the information matrix singular.
+/// lowest current, independent of input order. Two candidates whose scores
+/// agree to [`SCORE_TIE_RELATIVE`] count as tied: on a grid where neighbouring
+/// designs give near-identical determinants, last-bit differences from the
+/// Cholesky determinant would otherwise let the platform's `ln` decide the
+/// pick. Returns `Ok(None)` when every candidate leaves the information matrix
+/// singular.
 pub fn d_optimal_next(
+    base: &Matrix,
+    candidates: &[DesignCandidate],
+    sigma: f64,
+) -> Result<Option<DoptimalChoice>, InfoError> {
+    d_optimal_next_impl(base, candidates, sigma)
+}
+
+/// Relative score difference below which two candidates count as tied.
+///
+/// A pick is only meaningful at the resolution the score can resolve, so a
+/// difference this small is treated as equality and the stated tie-break
+/// decides. It sits well above floating-point noise (about `1e-16` here) and
+/// far below any difference that moves the posterior width.
+pub const SCORE_TIE_RELATIVE: f64 = 1.0e-9;
+
+/// `true` when `left` and `right` agree to [`SCORE_TIE_RELATIVE`].
+fn is_tied(left: f64, right: f64) -> bool {
+    left.is_finite()
+        && right.is_finite()
+        && (left - right).abs() <= SCORE_TIE_RELATIVE * left.abs().max(right.abs()).max(1.0)
+}
+
+fn d_optimal_next_impl(
     base: &Matrix,
     candidates: &[DesignCandidate],
     sigma: f64,
@@ -489,8 +516,11 @@ pub fn d_optimal_next(
         best = match best {
             None => Some((index, score)),
             Some((best_index, best_score)) => {
-                let better = score > best_score
-                    || (score == best_score && ranks_before(candidate, &candidates[best_index]));
+                let better = if is_tied(score, best_score) {
+                    ranks_before(candidate, &candidates[best_index])
+                } else {
+                    score > best_score
+                };
                 if better {
                     Some((index, score))
                 } else {
@@ -584,6 +614,23 @@ mod tests {
         assert_eq!(choice.index, 1);
         assert!((choice.score - 3.0_f64.ln()).abs() < 1e-13);
         assert!((choice.scores[0] - 2.0_f64.ln()).abs() < 1e-13);
+    }
+
+    #[test]
+    fn d_optimal_treats_a_last_bit_score_difference_as_a_tie() {
+        // The second row adds a hair more information, so it scores strictly
+        // higher, but the gap is far below what the determinant can resolve.
+        // The stated rule must decide, not the platform's rounding.
+        let base = Matrix::from_rows(&[vec![1.0, 0.0], vec![0.0, 1.0]]).unwrap();
+        let candidates = vec![
+            candidate(300.0, 1.0e-4, [1.0, 1.0]),
+            candidate(340.0, 1.0e-4, [1.0, 1.0 + 1.0e-12]),
+        ];
+        let choice = d_optimal_next(&base, &candidates, 1.0)
+            .unwrap()
+            .expect("a finite score");
+        assert!(choice.scores[1] > choice.scores[0]);
+        assert_eq!(choice.index, 0);
     }
 
     #[test]

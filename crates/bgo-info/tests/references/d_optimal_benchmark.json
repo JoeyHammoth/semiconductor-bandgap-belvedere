@@ -25,11 +25,11 @@
   },
   "case_results": [
     {
-      "d_optimal_sd_eg": 0.00035059979869652254,
+      "d_optimal_sd_eg": 0.0003505997986965799,
       "even_sweep_sd_eg": 0.000404981328389502,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -49,7 +49,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979582344376,
+      "d_optimal_sd_eg": 0.00035059979584605734,
       "even_sweep_sd_eg": 0.0004049813190243137,
       "picks": [
         {
@@ -57,7 +57,7 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
@@ -73,19 +73,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979583315377,
+      "d_optimal_sd_eg": 0.00035059979592488,
       "even_sweep_sd_eg": 0.00040498131905727166,
       "picks": [
         {
-          "current_a": 0.0003,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -97,15 +97,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997970394085,
+      "d_optimal_sd_eg": 0.00035059979918167705,
       "even_sweep_sd_eg": 0.00040498132301661276,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -121,19 +121,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997958305228,
+      "d_optimal_sd_eg": 0.00035059979590353063,
       "even_sweep_sd_eg": 0.00040498131904834564,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.0001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -145,11 +145,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059980358648636,
+      "d_optimal_sd_eg": 0.00035059980358673887,
       "even_sweep_sd_eg": 0.0004049813440400196,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -169,11 +169,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997962862652,
+      "d_optimal_sd_eg": 0.0003505997962862706,
       "even_sweep_sd_eg": 0.0004049813205537568,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -193,11 +193,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059992652037225,
+      "d_optimal_sd_eg": 0.0003505999265338741,
       "even_sweep_sd_eg": 0.00040498172760459485,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -217,11 +217,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003506004650268972,
+      "d_optimal_sd_eg": 0.00035060046516114166,
       "even_sweep_sd_eg": 0.0004049833723056425,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -241,7 +241,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979593738175,
+      "d_optimal_sd_eg": 0.00035059979675260085,
       "even_sweep_sd_eg": 0.00040498131940512274,
       "picks": [
         {
@@ -249,7 +249,7 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
@@ -265,11 +265,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505998462709652,
+      "d_optimal_sd_eg": 0.0003505998462744118,
       "even_sweep_sd_eg": 0.00040498147848576496,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -289,19 +289,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997958655848,
+      "d_optimal_sd_eg": 0.0003505997961844769,
       "even_sweep_sd_eg": 0.0004049813191661813,
       "picks": [
         {
-          "current_a": 0.0003,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -313,15 +313,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979639961476,
+      "d_optimal_sd_eg": 0.0003505997974279861,
       "even_sweep_sd_eg": 0.0004049813209289382,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -337,19 +337,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979584123286,
+      "d_optimal_sd_eg": 0.0003505997959899895,
       "even_sweep_sd_eg": 0.0004049813190845558,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.0001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -361,15 +361,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979687656625,
+      "d_optimal_sd_eg": 0.00035059979874285955,
       "even_sweep_sd_eg": 0.0004049813224948076,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -385,11 +385,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.000350599830103486,
+      "d_optimal_sd_eg": 0.00035059983010527987,
       "even_sweep_sd_eg": 0.0004049814281269153,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -409,11 +409,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979630864055,
+      "d_optimal_sd_eg": 0.0003505997963086425,
       "even_sweep_sd_eg": 0.00040498132064706484,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -433,11 +433,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059983346292936,
+      "d_optimal_sd_eg": 0.0003505998334642245,
       "even_sweep_sd_eg": 0.000404981440083254,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -457,11 +457,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059982151629005,
+      "d_optimal_sd_eg": 0.0003505998215171209,
       "even_sweep_sd_eg": 0.00040498140178649937,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -481,19 +481,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979606510603,
+      "d_optimal_sd_eg": 0.0003505997977827966,
       "even_sweep_sd_eg": 0.00040498131983659135,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.0001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -505,11 +505,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505998004270167,
+      "d_optimal_sd_eg": 0.00035059980042709775,
       "even_sweep_sd_eg": 0.0004049813340651042,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -529,15 +529,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979583243494,
+      "d_optimal_sd_eg": 0.00035059979592001435,
       "even_sweep_sd_eg": 0.0004049813190551543,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
@@ -553,11 +553,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979756675054,
+      "d_optimal_sd_eg": 0.00035059979756677694,
       "even_sweep_sd_eg": 0.0004049813247540097,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -577,19 +577,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997960667015,
+      "d_optimal_sd_eg": 0.0003505997977852949,
       "even_sweep_sd_eg": 0.0004049813198385679,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.0001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -601,7 +601,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979585697765,
+      "d_optimal_sd_eg": 0.0003505997961165522,
       "even_sweep_sd_eg": 0.0004049813191375906,
       "picks": [
         {
@@ -609,11 +609,11 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -625,11 +625,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979822105734,
+      "d_optimal_sd_eg": 0.0003505997982210984,
       "even_sweep_sd_eg": 0.00040498132686761474,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -649,19 +649,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979595904314,
+      "d_optimal_sd_eg": 0.0003505997969177628,
       "even_sweep_sd_eg": 0.00040498131947515136,
       "picks": [
         {
-          "current_a": 0.0003,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.0001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -673,11 +673,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003506000595577421,
+      "d_optimal_sd_eg": 0.0003506000595941997,
       "even_sweep_sd_eg": 0.000404982136885062,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -697,11 +697,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059980514853177,
+      "d_optimal_sd_eg": 0.0003505998051487828,
       "even_sweep_sd_eg": 0.00040498134918101657,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -721,11 +721,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505998001704422,
+      "d_optimal_sd_eg": 0.00035059980017052814,
       "even_sweep_sd_eg": 0.00040498133319852986,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -745,11 +745,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059986143037906,
+      "d_optimal_sd_eg": 0.0003505998614346574,
       "even_sweep_sd_eg": 0.0004049815266524298,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -769,19 +769,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997961132418,
+      "d_optimal_sd_eg": 0.00035059979814429604,
       "even_sweep_sd_eg": 0.00040498131999041096,
       "picks": [
         {
-          "current_a": 0.0003,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -793,11 +793,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505998036313029,
+      "d_optimal_sd_eg": 0.00035059980363141987,
       "even_sweep_sd_eg": 0.0004049813446315132,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -817,19 +817,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979586973437,
+      "d_optimal_sd_eg": 0.000350599796224339,
       "even_sweep_sd_eg": 0.00040498131918229746,
       "picks": [
         {
-          "current_a": 0.0003,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -841,7 +841,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979586706815,
+      "d_optimal_sd_eg": 0.0003505997962055033,
       "even_sweep_sd_eg": 0.00040498131917416844,
       "picks": [
         {
@@ -849,11 +849,11 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -865,11 +865,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059982294137753,
+      "d_optimal_sd_eg": 0.00035059982294199054,
       "even_sweep_sd_eg": 0.00040498140713309986,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -889,7 +889,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997958780388,
+      "d_optimal_sd_eg": 0.0003505997962885653,
       "even_sweep_sd_eg": 0.00040498131920944566,
       "picks": [
         {
@@ -897,7 +897,7 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
@@ -913,11 +913,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059997588016015,
+      "d_optimal_sd_eg": 0.00035059997588557916,
       "even_sweep_sd_eg": 0.0004049819000141331,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -937,11 +937,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997993460383,
+      "d_optimal_sd_eg": 0.0003505997993460901,
       "even_sweep_sd_eg": 0.0004049813305912043,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -961,11 +961,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505998504672662,
+      "d_optimal_sd_eg": 0.0003505998504697231,
       "even_sweep_sd_eg": 0.000404981493615823,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -985,11 +985,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035060360884613085,
+      "d_optimal_sd_eg": 0.0003506036097166097,
       "even_sweep_sd_eg": 0.00040499297374584233,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1009,15 +1009,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997959888118,
+      "d_optimal_sd_eg": 0.00035059979717648747,
       "even_sweep_sd_eg": 0.00040498131958182206,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
@@ -1033,11 +1033,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059986474808347,
+      "d_optimal_sd_eg": 0.00035059986475107185,
       "even_sweep_sd_eg": 0.00040498153943770263,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1057,19 +1057,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979609164264,
+      "d_optimal_sd_eg": 0.0003505997979961775,
       "even_sweep_sd_eg": 0.000404981319926016,
       "picks": [
         {
-          "current_a": 0.0003,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -1081,15 +1081,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979683857445,
+      "d_optimal_sd_eg": 0.00035059979866351515,
       "even_sweep_sd_eg": 0.00040498132240225084,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -1105,15 +1105,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979708242464,
+      "d_optimal_sd_eg": 0.0003505997993379897,
       "even_sweep_sd_eg": 0.0004049813232056401,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -1129,7 +1129,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997958208534,
+      "d_optimal_sd_eg": 0.000350599795824674,
       "even_sweep_sd_eg": 0.00040498131901539554,
       "picks": [
         {
@@ -1137,7 +1137,7 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
@@ -1153,11 +1153,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003506000266936904,
+      "d_optimal_sd_eg": 0.0003506000267098706,
       "even_sweep_sd_eg": 0.000404982048296288,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1177,15 +1177,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997966042136,
+      "d_optimal_sd_eg": 0.0003505997979934567,
       "even_sweep_sd_eg": 0.0004049813216024597,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -1201,11 +1201,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059980216537974,
+      "d_optimal_sd_eg": 0.0003505998021655474,
       "even_sweep_sd_eg": 0.0004049813395740998,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1225,11 +1225,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059981106025313,
+      "d_optimal_sd_eg": 0.00035059981106081817,
       "even_sweep_sd_eg": 0.0004049813679353556,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1249,7 +1249,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997958357853,
+      "d_optimal_sd_eg": 0.00035059979594643674,
       "even_sweep_sd_eg": 0.00040498131906627395,
       "picks": [
         {
@@ -1257,11 +1257,11 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -1273,11 +1273,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035060505964127416,
+      "d_optimal_sd_eg": 0.00035060506169297916,
       "even_sweep_sd_eg": 0.000404997149733677,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1297,7 +1297,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979582733767,
+      "d_optimal_sd_eg": 0.00035059979587789077,
       "even_sweep_sd_eg": 0.0004049813190376062,
       "picks": [
         {
@@ -1305,7 +1305,7 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
@@ -1321,19 +1321,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979613026663,
+      "d_optimal_sd_eg": 0.0003505997982769953,
       "even_sweep_sd_eg": 0.00040498132004640523,
       "picks": [
         {
-          "current_a": 0.0003,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -1345,11 +1345,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997962540409,
+      "d_optimal_sd_eg": 0.00035059979625404306,
       "even_sweep_sd_eg": 0.00040498132045397494,
       "picks": [
         {
-          "current_a": 0.0003,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1357,7 +1357,7 @@
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -1369,7 +1369,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.000350599795871481,
+      "d_optimal_sd_eg": 0.0003505997962341341,
       "even_sweep_sd_eg": 0.0004049813191867781,
       "picks": [
         {
@@ -1377,7 +1377,7 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
@@ -1393,11 +1393,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979826193056,
+      "d_optimal_sd_eg": 0.00035059979826196705,
       "even_sweep_sd_eg": 0.0004049813270071678,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1417,15 +1417,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997967708785,
+      "d_optimal_sd_eg": 0.0003505997984621488,
       "even_sweep_sd_eg": 0.0004049813221613218,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -1441,11 +1441,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035060006057432497,
+      "d_optimal_sd_eg": 0.0003506000606009312,
       "even_sweep_sd_eg": 0.0004049821473001165,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1465,11 +1465,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505998643329831,
+      "d_optimal_sd_eg": 0.000350599864336347,
       "even_sweep_sd_eg": 0.00040498153741366837,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1489,11 +1489,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979777630454,
+      "d_optimal_sd_eg": 0.00035059979777632953,
       "even_sweep_sd_eg": 0.0004049813254570895,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1513,11 +1513,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505999411289178,
+      "d_optimal_sd_eg": 0.0003505999411373645,
       "even_sweep_sd_eg": 0.0004049817802504098,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1537,15 +1537,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979648938144,
+      "d_optimal_sd_eg": 0.0003505997976919842,
       "even_sweep_sd_eg": 0.00040498132124459213,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -1561,15 +1561,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997971607431,
+      "d_optimal_sd_eg": 0.00035059979952854905,
       "even_sweep_sd_eg": 0.00040498132343064463,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -1585,19 +1585,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979591850997,
+      "d_optimal_sd_eg": 0.0003505997966105502,
       "even_sweep_sd_eg": 0.0004049813193446967,
       "picks": [
         {
-          "current_a": 0.0003,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.0001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -1609,7 +1609,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979582390883,
+      "d_optimal_sd_eg": 0.00035059979584986083,
       "even_sweep_sd_eg": 0.0004049813190258862,
       "picks": [
         {
@@ -1617,7 +1617,7 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
@@ -1633,11 +1633,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505998089525219,
+      "d_optimal_sd_eg": 0.0003505998089529433,
       "even_sweep_sd_eg": 0.0004049813613163246,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1657,19 +1657,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979587838934,
+      "d_optimal_sd_eg": 0.00035059979628696675,
       "even_sweep_sd_eg": 0.00040498131920918003,
       "picks": [
         {
-          "current_a": 0.0003,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.0001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -1681,11 +1681,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505998017964463,
+      "d_optimal_sd_eg": 0.0003505998017966073,
       "even_sweep_sd_eg": 0.00040498133836200996,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1705,15 +1705,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997972866004,
+      "d_optimal_sd_eg": 0.0003505997998438351,
       "even_sweep_sd_eg": 0.0004049813238036907,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -1729,11 +1729,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997980609,
+      "d_optimal_sd_eg": 0.0003505997980609418,
       "even_sweep_sd_eg": 0.00040498132631505533,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1753,11 +1753,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035060024531076146,
+      "d_optimal_sd_eg": 0.0003506002454044841,
       "even_sweep_sd_eg": 0.0004049826966117844,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1777,19 +1777,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979583669336,
+      "d_optimal_sd_eg": 0.00035059979595282963,
       "even_sweep_sd_eg": 0.00040498131906904327,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.0001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -1801,11 +1801,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.000350599797595183,
+      "d_optimal_sd_eg": 0.00035059979759522814,
       "even_sweep_sd_eg": 0.00040498132476060285,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1825,7 +1825,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979587412403,
+      "d_optimal_sd_eg": 0.0003505997962492132,
       "even_sweep_sd_eg": 0.00040498131919367204,
       "picks": [
         {
@@ -1833,7 +1833,7 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
@@ -1849,19 +1849,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979610005247,
+      "d_optimal_sd_eg": 0.0003505997980459189,
       "even_sweep_sd_eg": 0.0004049813199484845,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.0001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -1873,15 +1873,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979658663476,
+      "d_optimal_sd_eg": 0.000350599797915745,
       "even_sweep_sd_eg": 0.00040498132150767644,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -1897,7 +1897,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997958210467,
+      "d_optimal_sd_eg": 0.0003505997958262456,
       "even_sweep_sd_eg": 0.00040498131901605603,
       "picks": [
         {
@@ -1905,7 +1905,7 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
@@ -1921,11 +1921,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059991748385326,
+      "d_optimal_sd_eg": 0.0003505999174934533,
       "even_sweep_sd_eg": 0.00040498170213039067,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1945,11 +1945,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505998160264937,
+      "d_optimal_sd_eg": 0.000350599816026874,
       "even_sweep_sd_eg": 0.0004049813849230413,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1969,11 +1969,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059981204045473,
+      "d_optimal_sd_eg": 0.0003505998120407484,
       "even_sweep_sd_eg": 0.00040498137197373133,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -1993,11 +1993,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505999343125961,
+      "d_optimal_sd_eg": 0.0003505999343178629,
       "even_sweep_sd_eg": 0.0004049817633543176,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2017,7 +2017,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.000350599795850747,
+      "d_optimal_sd_eg": 0.0003505997960717507,
       "even_sweep_sd_eg": 0.0004049813191183344,
       "picks": [
         {
@@ -2025,11 +2025,11 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -2041,11 +2041,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035060165971782076,
+      "d_optimal_sd_eg": 0.000350601659892537,
       "even_sweep_sd_eg": 0.00040498716116770195,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2065,7 +2065,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979594562397,
+      "d_optimal_sd_eg": 0.0003505997968451402,
       "even_sweep_sd_eg": 0.00040498131944151795,
       "picks": [
         {
@@ -2073,11 +2073,11 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -2089,19 +2089,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979597644464,
+      "d_optimal_sd_eg": 0.0003505997970746973,
       "even_sweep_sd_eg": 0.00040498131953938703,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.0001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -2113,11 +2113,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979772095027,
+      "d_optimal_sd_eg": 0.0003505997977209691,
       "even_sweep_sd_eg": 0.00040498132527428554,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2137,19 +2137,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997959259496,
+      "d_optimal_sd_eg": 0.00035059979667296815,
       "even_sweep_sd_eg": 0.000404981319370623,
       "picks": [
         {
-          "current_a": 0.0003,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -2165,7 +2165,7 @@
       "even_sweep_sd_eg": 0.0004050303288635407,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         },
         {
@@ -2173,7 +2173,7 @@
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.0003,
+          "current_a": 0.001,
           "temperature_k": 280.0
         }
       ],
@@ -2185,11 +2185,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979777106817,
+      "d_optimal_sd_eg": 0.00035059979777109283,
       "even_sweep_sd_eg": 0.00040498132544636685,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2209,11 +2209,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505999227136862,
+      "d_optimal_sd_eg": 0.0003505999227217747,
       "even_sweep_sd_eg": 0.00040498172083826457,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2233,11 +2233,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059996077322096,
+      "d_optimal_sd_eg": 0.0003505999607854589,
       "even_sweep_sd_eg": 0.0004049818392911321,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2257,19 +2257,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979662201775,
+      "d_optimal_sd_eg": 0.00035059979805538875,
       "even_sweep_sd_eg": 0.0004049813216771893,
       "picks": [
         {
-          "current_a": 0.0003,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -2281,11 +2281,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059983949620004,
+      "d_optimal_sd_eg": 0.00035059983949820505,
       "even_sweep_sd_eg": 0.0004049814584769213,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2305,15 +2305,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.000350599796431847,
+      "d_optimal_sd_eg": 0.000350599797527244,
       "even_sweep_sd_eg": 0.00040498132104793325,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -2329,15 +2329,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997968418943,
+      "d_optimal_sd_eg": 0.000350599798653504,
       "even_sweep_sd_eg": 0.0004049813223888633,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -2377,7 +2377,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997958254135,
+      "d_optimal_sd_eg": 0.00035059979586232444,
       "even_sweep_sd_eg": 0.0004049813190310893,
       "picks": [
         {
@@ -2385,7 +2385,7 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
@@ -2401,11 +2401,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059982367063685,
+      "d_optimal_sd_eg": 0.00035059982367177255,
       "even_sweep_sd_eg": 0.0004049814082072279,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2425,7 +2425,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997961816672,
+      "d_optimal_sd_eg": 0.0003505997986926154,
       "even_sweep_sd_eg": 0.00040498132022039003,
       "picks": [
         {
@@ -2433,11 +2433,11 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -2449,11 +2449,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059980213534463,
+      "d_optimal_sd_eg": 0.0003505998021354795,
       "even_sweep_sd_eg": 0.0004049813395560079,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2473,11 +2473,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059980302345995,
+      "d_optimal_sd_eg": 0.00035059980302360724,
       "even_sweep_sd_eg": 0.0004049813424734664,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2497,15 +2497,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997967888031,
+      "d_optimal_sd_eg": 0.00035059979851394154,
       "even_sweep_sd_eg": 0.00040498132222318537,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -2521,11 +2521,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035060115485678996,
+      "d_optimal_sd_eg": 0.000350601155068743,
       "even_sweep_sd_eg": 0.0004049855191276809,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2545,7 +2545,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997958775952,
+      "d_optimal_sd_eg": 0.000350599796285588,
       "even_sweep_sd_eg": 0.00040498131920814224,
       "picks": [
         {
@@ -2553,7 +2553,7 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
@@ -2569,11 +2569,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505998017130962,
+      "d_optimal_sd_eg": 0.0003505998017131893,
       "even_sweep_sd_eg": 0.00040498133832547024,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2593,15 +2593,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997966707741,
+      "d_optimal_sd_eg": 0.0003505997981966906,
       "even_sweep_sd_eg": 0.0004049813218459906,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -2617,19 +2617,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979645954756,
+      "d_optimal_sd_eg": 0.0003505997976158704,
       "even_sweep_sd_eg": 0.00040498132115441166,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.0001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -2641,11 +2641,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505998809817277,
+      "d_optimal_sd_eg": 0.000350599880985447,
       "even_sweep_sd_eg": 0.0004049815912970103,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2665,19 +2665,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979583704497,
+      "d_optimal_sd_eg": 0.0003505997959587954,
       "even_sweep_sd_eg": 0.00040498131907124794,
       "picks": [
         {
-          "current_a": 0.0003,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -2689,11 +2689,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003506002102911115,
+      "d_optimal_sd_eg": 0.0003506002103222471,
       "even_sweep_sd_eg": 0.0004049826258485154,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2713,11 +2713,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505998033872317,
+      "d_optimal_sd_eg": 0.00035059980338745866,
       "even_sweep_sd_eg": 0.00040498134342829904,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2737,15 +2737,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979698447694,
+      "d_optimal_sd_eg": 0.0003505997990336749,
       "even_sweep_sd_eg": 0.0004049813228406318,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -2761,11 +2761,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505998045984075,
+      "d_optimal_sd_eg": 0.0003505998045987133,
       "even_sweep_sd_eg": 0.0004049813472375888,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2785,7 +2785,7 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979582171267,
+      "d_optimal_sd_eg": 0.0003505997958317602,
       "even_sweep_sd_eg": 0.0004049813190183511,
       "picks": [
         {
@@ -2793,7 +2793,7 @@
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
@@ -2809,11 +2809,11 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505998023281523,
+      "d_optimal_sd_eg": 0.0003505998023283683,
       "even_sweep_sd_eg": 0.0004049813399619677,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
@@ -2833,19 +2833,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.00035059979583978713,
+      "d_optimal_sd_eg": 0.00035059979597794046,
       "even_sweep_sd_eg": 0.00040498131907954204,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.0001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -2857,19 +2857,19 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997958348705,
+      "d_optimal_sd_eg": 0.0003505997959381633,
       "even_sweep_sd_eg": 0.0004049813190628928,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 400.0
         },
         {
-          "current_a": 0.0001,
+          "current_a": 0.0003,
           "temperature_k": 280.0
         }
       ],
@@ -2881,15 +2881,15 @@
       "win": true
     },
     {
-      "d_optimal_sd_eg": 0.0003505997969823865,
+      "d_optimal_sd_eg": 0.0003505997990121252,
       "even_sweep_sd_eg": 0.00040498132281374774,
       "picks": [
         {
-          "current_a": 0.001,
+          "current_a": 0.0001,
           "temperature_k": 280.0
         },
         {
-          "current_a": 0.001,
+          "current_a": 0.0003,
           "temperature_k": 400.0
         },
         {
@@ -2914,7 +2914,7 @@
   ],
   "failure_count": 0,
   "failures": [],
-  "mean_sd_ratio": 0.8657173441654936,
+  "mean_sd_ratio": 0.8657173454248235,
   "sigma_v": 0.0001253,
   "start_temperatures_k": [
     300.0,

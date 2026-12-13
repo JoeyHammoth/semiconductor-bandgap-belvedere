@@ -3,6 +3,7 @@
   import { EnginePool, defaultPoolSize } from '../../lib/engine/pool';
   import type { DesignGameResult, DesignReportResult } from '../../lib/engine/protocol';
   import { wasmBase } from '../../lib/infer/case';
+  import { decodeDesignPicks, encodeDesignPicks } from '../../lib/state/design-permalink';
   import StatusBar from '../../lib/ui/StatusBar.svelte';
 
   let pool: EnginePool | null = null;
@@ -12,6 +13,7 @@
   let error = $state<string | null>(null);
   let running = $state(false);
   let daylight = $state(false);
+  let shareNote = $state('');
 
   const commit = typeof __COMMIT_HASH__ === 'string' ? __COMMIT_HASH__ : 'dev';
   const SEED = 0x0e16_0e16;
@@ -193,6 +195,8 @@
       report = value as unknown as DesignReportResult;
       game = null;
       picks = [];
+      shareNote = '';
+      remember();
     } catch (cause) {
       error = cause instanceof Error ? cause.message : String(cause);
     } finally {
@@ -200,10 +204,8 @@
     }
   }
 
-  async function choose(candidate: Candidate) {
-    if (!report || !canPick || candidate.duplicate) return;
-    if (picks.includes(candidate.index)) return;
-    const next = [...picks, candidate.index];
+  /** Replay one run of picks through the engine and keep it if it is valid. */
+  async function applyPicks(next: number[]): Promise<boolean> {
     error = null;
     running = true;
     try {
@@ -212,23 +214,52 @@
       if (!response.ok) throw new Error(response.error);
       game = response.value as unknown as DesignGameResult;
       picks = next;
+      return true;
     } catch (cause) {
       error = cause instanceof Error ? cause.message : String(cause);
+      return false;
     } finally {
       running = false;
     }
+  }
+
+  /** Keep the picks in the URL so a run is a link. */
+  function remember() {
+    const hash = encodeDesignPicks(picks);
+    history.replaceState(null, '', hash || window.location.pathname + window.location.search);
+    shareNote = '';
+  }
+
+  async function choose(candidate: Candidate) {
+    if (!report || !canPick || candidate.duplicate) return;
+    if (picks.includes(candidate.index)) return;
+    if (await applyPicks([...picks, candidate.index])) remember();
   }
 
   function replay() {
     picks = [];
     game = null;
     error = null;
+    remember();
+  }
+
+  async function share() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      shareNote = 'Link copied.';
+    } catch {
+      shareNote = 'Copy failed; the address bar already holds the link.';
+    }
   }
 
   onMount(() => {
     daylight = localStorage.getItem('bgo-theme') === 'daylight';
     applyTheme();
-    void run();
+    const hashPicks = decodeDesignPicks(window.location.hash);
+    void (async () => {
+      await run();
+      if (report && hashPicks.length > 0 && (await applyPicks(hashPicks))) remember();
+    })();
     return () => {
       pool?.dispose();
       pool = null;
@@ -410,7 +441,10 @@
             The two criteria need not agree, and here they do not: D-optimal maximises the joint
             determinant of the information matrix, while EIG maximises the variance this one
             observation removes along the most sensitive direction. The designer plays D-optimal,
-            because that is the criterion the design benchmark reports.
+            because that is the criterion the design benchmark reports. The current axis is almost
+            flat at this belief — the three currents at one temperature differ only in the last bits
+            of the sensitivity row — so the recommended point is the lowest current at the best
+            temperature, not a rounding artefact.
           {/if}
         </p>
 
@@ -494,11 +528,15 @@
           <button type="button" class="secondary" onclick={replay} disabled={picks.length === 0}>
             Replay
           </button>
+          <button type="button" class="secondary" onclick={share} data-testid="design-share">
+            Copy link
+          </button>
           {#if game}
             <span class="rounds" data-testid="design-progress">
               {game.roundIndex.length} / {game.maxRounds} rounds · matched {game.matchedRounds}
             </span>
           {/if}
+          <span class="rounds" role="status" data-testid="design-share-note">{shareNote}</span>
         </div>
         <p class="verdict" aria-live="polite" data-testid="design-verdict">
           {verdict || 'Pick a point to start the race.'}
@@ -604,10 +642,14 @@
         </p>
         <p>
           The D-optimal criterion is the one the design benchmark reports as beating an even sweep
-          on 120 simulated M0 cases. The game's width is the Cramér–Rao sd of <em>E</em><sub>g</sub>
+          on 120 simulated M0 cases. Scores that agree to 1e-9 relative count as tied and break on
+          the lowest temperature, then the lowest current, so near-flat candidates resolve by that
+          rule instead of by the platform's <code>ln</code>. The game's width is the Cramér–Rao sd
+          of <em>E</em><sub>g</sub>
           after each pick. Because the posterior covariance of a linear-Gaussian model does not depend
           on the realised observation, the race needs no simulated measurement and cannot favour either
-          player through noise.
+          player through noise. The picks travel in the URL hash — <code>#picks=0.5.7</code> — so a run
+          is a link, and reopening it replays exactly those picks in the worker.
         </p>
       </section>
 
