@@ -144,7 +144,11 @@
       context.lineTo(plot.x + plot.width, y);
       context.stroke();
       context.textAlign = 'center';
-      context.fillText((minX + (tick / 4) * (maxX - minX)).toFixed(4), x, plot.y + plot.height + 14);
+      context.fillText(
+        (minX + (tick / 4) * (maxX - minX)).toFixed(4),
+        x,
+        plot.y + plot.height + 14,
+      );
       context.textAlign = 'right';
       context.fillText((minY + (tick / 4) * (maxY - minY)).toFixed(3), plot.x - 8, y);
     }
@@ -287,9 +291,9 @@
     <p class="eyebrow">Phase 5 · S5 · synthetic transport</p>
     <h1>What an assumption does to the posterior</h1>
     <p class="lede">
-      The lab's model fixes the prefactor exponent. Let it float and the posterior moves: the gradient
-      of the diode equation lets the gap trade against ln B, so removing that assumption opens a
-      direction the five-point design had pinned shut. The particles below travel along the
+      The lab's model fixes the prefactor exponent. Let it float and the posterior moves: the
+      gradient of the diode equation lets the gap trade against ln B, so removing that assumption
+      opens a direction the five-point design had pinned shut. The particles below travel along the
       optimal-transport map between the two beliefs.
     </p>
 
@@ -297,17 +301,17 @@
       <div>
         <h2 id="run-title">M0 to M1 on the same seven points</h2>
         <p class="caveat">
-          Both clouds are synthetic Gaussian draws from the linearised M0 and M1 posteriors at
-          1.05 eV and ln B = 5.5, with σ = 125.3 µV at 280–400 K and 0.3 mA. M1's particles are
-          its marginal over <em>E</em><sub>g</sub> and ln B after marginalising η. No lab data and no
-          measured particle set is used, and nothing here reproduces Table 1.
+          Both clouds are synthetic Gaussian draws from the linearised M0 and M1 posteriors at 1.05
+          eV and ln B = 5.5, with σ = 125.3 µV at 280–400 K and 0.3 mA. M1's particles are its
+          marginal over <em>E</em><sub>g</sub> and ln B after marginalising η. No lab data and no measured
+          particle set is used, and nothing here reproduces Table 1.
         </p>
         <p class="caveat model-note">
           The issue for this scene names M4 as the target model. The engine's reported-coordinate
           Jacobian supports M0 and M1 only — M2 to M4 parameterise their latent vectors through a
           transform, and mixing latent and reported derivatives would make the two clouds
-          incomparable — so the target here is M1, the bare <em>T</em><sup>η</sup> prefactor, and
-          the page says so rather than labelling an M1 cloud M4.
+          incomparable — so the target here is M1, the bare <em>T</em><sup>η</sup> prefactor, and the
+          page says so rather than labelling an M1 cloud M4.
         </p>
       </div>
       <button type="button" onclick={run} disabled={running} data-testid="morph-run">
@@ -447,9 +451,9 @@
         <p class="receipt">
           The E_g sd widens by a factor of
           {(report.targetSd[0] / report.sourceSd[0]).toFixed(1)} and the ln B sd by
-          {(report.targetSd[1] / report.sourceSd[1]).toFixed(1)} when η is marginalised. That is the
-          sloppy direction the S4 Fisher spectrum shows: the data constrain one combination, and
-          freeing the prefactor spends the constraint there. The M0 information condition number is
+          {(report.targetSd[1] / report.sourceSd[1]).toFixed(1)} when η is marginalised. That is the sloppy
+          direction the S4 Fisher spectrum shows: the data constrain one combination, and freeing the
+          prefactor spends the constraint there. The M0 information condition number is
           {report.conditionNumber.toFixed(1)}. Seed 0x{report.seed.toString(16)}; the same seed
           reproduces the same clouds and the same paths.
         </p>
@@ -457,9 +461,9 @@
         <h3 class="subhead">What is and is not claimed</h3>
         <p class="caveat">
           This is a visual argument about a synthetic linear-Gaussian model, not evidence about the
-          lost lab recordings. It uses the same linearised Jacobian the design and Fisher scenes use.
-          The paths are the plan's hard assignment — each source particle follows the target it sends
-          the most mass to — so the coupling's cost and the assignment's distance are reported
+          lost lab recordings. It uses the same linearised Jacobian the design and Fisher scenes
+          use. The paths are the plan's hard assignment — each source particle follows the target it
+          sends the most mass to — so the coupling's cost and the assignment's distance are reported
           separately instead of being conflated.
         </p>
       </section>
