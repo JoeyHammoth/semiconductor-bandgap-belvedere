@@ -1,0 +1,1 @@
+Band-Gap Observatory — MIT for code and original writing. No measured dataset is published; every scene states when its data are synthetic. The repository documents, starting with [`docs/validation.md`](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/blob/main/docs/validation.md), are the source of truth.
