@@ -84,10 +84,15 @@
 
 ### Fixed
 
-- Pin `@playwright/test` to 1.64.1 so the e2e suite stops hitting the Firefox 1572 content-process crash that follows an axe scan.
+- The share-card spec waits for the service worker to activate before it clears its request log: WebKit registers the worker after the load event, so the export looked like it made a network request. The assertion is unchanged — no request may follow the click.
+- The e2e timeout is 60 s instead of the 30 s default: the heavy scenes plus an axe scan finish in 8–11 s in isolation, and three parallel browsers on a contended machine overran the default.
 - Guided-story keyboard test no longer races hydration before pressing an arrow key.
 - The guided tour no longer collides with the footer on phones.
 - A failing Lighthouse run now uploads its `.lighthouseci` report: the hidden directory was silently skipped before.
+
+### Changed
+
+- `@playwright/test` moves from the 1.64.1 pin to 1.66.0 and the `playwright-core` override is gone. The Firefox 1572 crash that motivated the pin is fixed in the build 1.66 ships, so the three-browser suite runs on one Playwright version again.
 
 ## v0.1.0 — 2026-11-26
 

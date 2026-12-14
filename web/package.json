@@ -24,12 +24,9 @@
     "format:check": "prettier --check .",
     "format:check:measurements": "prettier --check --no-config ../docs/measurements"
   },
-  "overrides": {
-    "playwright-core": "1.64.1"
-  },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "1.64.1",
+    "@playwright/test": "^1.66.0",
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.4.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
