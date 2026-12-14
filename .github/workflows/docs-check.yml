@@ -32,15 +32,16 @@ jobs:
           # with the same pull request, so the URL cannot resolve until the merge
           # and the Pages deploy that follow it. The deployed pages themselves are
           # exercised by the Playwright suite and by the post-deploy `routes` run.
+          #
+          # docs/wiki/ mirrors the GitHub wiki, so a link such as `Home` is a wiki
+          # route and not a file here. Only those relative targets are skipped; the
+          # absolute links on the same pages are still resolved.
           args: >-
             --no-progress --verbose --max-retries 2 --timeout 20
             --user-agent 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
             --exclude-path source
             --exclude '^https://doi\.org/10\.(1063|1103|1119)/'
             --exclude '^https://joeyhammoth\.github\.io/semiconductor-bandgap-belvedere/'
-            # docs/wiki/ mirrors the GitHub wiki, so a link such as `Home` is a wiki
-            # route, not a repository file. Only those relative targets are skipped;
-            # the absolute links on the same pages are still resolved.
             --exclude '^file://.*/docs/wiki/'
             './**/*.md'
           fail: true
