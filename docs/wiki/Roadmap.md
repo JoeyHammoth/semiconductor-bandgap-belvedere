@@ -1,6 +1,6 @@
 # Roadmap
 
-Eight phases. The MVP is **v0.1.0** at the end of Phase 3. Every phase is a GitHub epic with acceptance criteria; the [project board](https://github.com/users/JoeyHammoth/projects/4) tracks status.
+Eight phases. The MVP is **v0.1.0** at the end of Phase 3. Every phase is a GitHub epic with acceptance criteria; the [epic list](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues?q=label%3A%22type%3Aepic%22) tracks status.
 
 | Phase | State | Ships | Epic |
 |---|---|---|---|

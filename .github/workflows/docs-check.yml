@@ -27,11 +27,17 @@ jobs:
           # AIP (10.1063, 10.1119) and APS (10.1103) return 403 to datacentre IPs
           # from any user agent, so their DOI prefixes are excluded. Every other
           # DOI is still resolved, including the Elsevier one.
+          #
+          # The deployed origin is excluded: a README names the route that ships
+          # with the same pull request, so the URL cannot resolve until the merge
+          # and the Pages deploy that follow it. The deployed pages themselves are
+          # exercised by the Playwright suite and by the post-deploy `routes` run.
           args: >-
             --no-progress --verbose --max-retries 2 --timeout 20
             --user-agent 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
             --exclude-path source
             --exclude '^https://doi\.org/10\.(1063|1103|1119)/'
+            --exclude '^https://joeyhammoth\.github\.io/semiconductor-bandgap-belvedere/'
             './**/*.md'
           fail: true
           token: ${{ github.token }}
