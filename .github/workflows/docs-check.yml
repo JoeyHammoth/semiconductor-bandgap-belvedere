@@ -38,6 +38,10 @@ jobs:
             --exclude-path source
             --exclude '^https://doi\.org/10\.(1063|1103|1119)/'
             --exclude '^https://joeyhammoth\.github\.io/semiconductor-bandgap-belvedere/'
+            # docs/wiki/ mirrors the GitHub wiki, so a link such as `Home` is a wiki
+            # route, not a repository file. Only those relative targets are skipped;
+            # the absolute links on the same pages are still resolved.
+            --exclude '^file://.*/docs/wiki/'
             './**/*.md'
           fail: true
           token: ${{ github.token }}
