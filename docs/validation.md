@@ -76,6 +76,11 @@ The earlier fixed limits were below the noise they were measuring: at 4 chains b
 | Claim | Test | Tolerance | Status |
 |---|---|---|---|
 | Sinkhorn matches exact 1D transport | `cargo test -p bgo-ot sinkhorn`; analytic five-point fixture whose reference is the sorted pairing | ≤ 1e-6 after convergence | verified (unit; 6.9e-18 gap at `epsilon = 1e-3`, marginals ≤ 1e-9, gap falls monotonically from 1.3e-1 at `epsilon = 0.5`, a hard `epsilon` returns `converged = false`) |
+| The Sinkhorn sweep is cache-friendly and does not re-measure the residual every sweep | paired A/B of the original and rewritten kernels in one release binary, seven alternating runs at 64 and 200 particles | no slower than the original, with the same sweep count | verified (local release; 1.31× at 64 particles, 1.33× at 200 and 1.24× at `epsilon = 5e-3`, medians, on a machine at load average 79 on 16 cores — the recording machine, not a dedicated runner) |
+| S5 paths hit both endpoint sets exactly and move at constant speed | `cargo test -p bgo-ot interpolate`; the Sinkhorn five-point fixture and a pure-shift identity plan | endpoints bit-identical; distance to the target falls linearly in `t` to ≤ 1e-15 | verified (unit; the last frame is the matched target set, an exact tie breaks to the lowest target index, and the same plan reproduces the same paths) |
+| A 1,000-particle path fits the scene's frame budget | same test; 1,000 particles, 61 frames, measured in the test that ships | per-frame cost reported and under 16 ms | verified (release 0.025 ms per frame, debug 0.291 ms per frame on the recording machine) |
+| S5 transports the engine's M0 particles onto M1 and reports the coupling's cost | `cargo test -p bgo-wasm the_morph_paths_are_the_engine_interpolation`; 500 particles, 41 frames | marginals ≤ 1e-6; frame 0 is the source cloud bit for bit; every particle lands on a target particle bit for bit | verified (unit; 36 sweeps, marginal error 9.8e-7, W2 1.88 pooled sd, E_g sd 0.41 → 10.85 meV, ln B sd 0.014 → 2.63) |
+| S5 draws the engine path and states which models it uses | Playwright Chromium `/explore/`; `morph`, `morph-w2`, `morph-frame`, `morph-table`, `morph-progress` | the last frame is the engine's 41st; W2 labelled as the coupling's cost; both clouds named; axe clean | verified (Chromium e2e + a11y, local run 2026-12-14; CI reruns it) |
 | Sliced-W2 noise floor is quantified | `cargo test -p bgo-ot`; Playwright S3 | bootstrap over random projections; reported with the point estimate | verified (unit + Chromium e2e) |
 | SVGD converges on a Gaussian | `cargo test -p bgo-infer svgd` | mean within 0.05 σ; variance bias reported separately | verified (unit) |
 | NPE matches the JAX reference and Rust golden vectors | `cargo test -p bgo-nn`; `python -m bgo_train.npe --check` | ≤ 1e-5 relative on log-prob | verified (unit + committed artifact) |
@@ -83,6 +88,10 @@ The earlier fixed limits were below the noise they were measuring: at 4 chains b
 | TARP coverage is nominal for the local M0 flow | α grid 0.1–0.9 | max deviation ≤ 0.03 (observed 0.021) | verified (committed artifact) |
 | OOD detector flags a shifted design | 300 shifted simulations; committed calibration report | TPR ≥ 0.9, FPR ≤ 0.02 (observed 1.00, 0.01) | verified (committed artifact) |
 | Conformal coverage is nominal | held-out simulated runs | within 2% of nominal | pending |
+
+The S5 target model is **M1** (the `T^η` prefactor), not the M4 named in the scene's issue. `observation_jacobian_reported` supports M0 and M1 only: M2–M4 parameterise their latent vectors through a transform, so a reported-coordinate Jacobian for them would mix latent and reported derivatives and make the two clouds incomparable. Both S5 clouds come from the same seven-point design and the same nominal 1.05 eV and ln B = 5.5, so the transport shows the effect of freeing η and nothing else. The page says so where the reader meets the numbers, and the deviation is recorded in the issue rather than hidden behind an M4 label.
+
+The S5 paths are the coupling's **hard assignment**: each source particle follows the target it sends most of its mass to. That is what makes both endpoints exact, and it is why the page reports the coupling's `sqrt(<plan, cost>)` and the assignment's own distance separately instead of calling them the same number.
 
 ## 6. State space and band structure
 
@@ -163,6 +172,8 @@ The earlier fixed limits were below the noise they were measuring: at 4 chains b
 | S8 game reports a designer match with a table equivalent | Playwright `/design/`; `design-pick-0` then `design-verdict`, `design-race`, `design-race-table` | "You matched the designer", a start row plus one row per pick with both sd values, and a replay control | verified (Chromium e2e + a11y, local run 2026-12-09) |
 | S8 holds the size budgets and has a committed route measurement | `scripts/size-budget.mjs` on the production build; [`design-local-slow-4g-2026-12-09.json`](measurements/design-local-slow-4g-2026-12-09.json) | JS 150 KB, CSS 30 KB and total 60 MB gzip | verified (local build: JS 118.9 KB, CSS 13.9 KB, total 817.4 KB; local Slow-4G measurement 2 of 5 runs completed, FCP 1398 ms — the deployed five-run set is recorded by the `routes` workflow, now including `/design/`) |
 
+| S5 holds the size budgets | `scripts/size-budget.mjs` on the production build | JS 150 KB, CSS 30 KB, WASM 700 KB, total 60 MB gzip | verified (local build: JS 125.8 KB, CSS 15.2 KB, WASM 183.6 KB, total 840.4 KB) |
+
 ## 8. How to run
 
 ```bash
@@ -188,7 +199,7 @@ cd train && uv run python -m bgo_train.thermal --write
 cd train && uv run python -m bgo_train.thermal --fresh-check
 ```
 
-`web/package.json` pins `@playwright/test` to 1.64.1. Playwright 1.65.0 through 1.65.2 ship Firefox build 1572, which segfaults in its content process when `ariaLabelledByElements` is read from both the page world and Playwright's isolated world — exactly what an `@axe-core/playwright` scan followed by a locator lookup does ([playwright#43967](https://github.com/microsoft/playwright/issues/43967)). The fix is in Firefox build 1575+, which reaches stable with Playwright 1.66; the pin can be lifted then, together with the `playwright-core` override that keeps axe and the runner on one Playwright type tree.
+`web/package.json` requires `@playwright/test` 1.66.0. Playwright 1.65.0 through 1.65.2 shipped Firefox build 1572, which segfaults in its content process when `ariaLabelledByElements` is read from both the page world and Playwright's isolated world — exactly what an `@axe-core/playwright` scan followed by a locator lookup does ([playwright#43967](https://github.com/microsoft/playwright/issues/43967)). The fix reached stable with Playwright 1.66, so the 1.64.1 pin and the `playwright-core` override are gone and `npm ls playwright-core` reports a single version. The e2e `timeout` is 60 s: the heaviest scenes plus an axe scan finish in 8–11 s alone, and the margin exists so three parallel browsers on a contended machine do not fail on wall-clock time.
 
 Reference artifacts are regenerated by `.github/workflows/refs.yml` on a schedule or manually; a regression opens an issue with the diff attached. The evidence ledger is checked against a fresh regeneration by `.github/workflows/ledger.yml` on every pull request and main push, and monthly on the default branch.
 

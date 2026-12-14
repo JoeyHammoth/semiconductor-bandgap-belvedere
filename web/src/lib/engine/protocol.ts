@@ -268,6 +268,45 @@ export interface DesignGameResult {
   maxRounds: number;
 }
 
+export interface MorphReportRequest {
+  /** Particles per cloud; 0 uses the scene default of 500, otherwise 2..2000. */
+  particles: number;
+  seed: number;
+}
+
+export interface MorphReportResult {
+  particleCount: number;
+  frameCount: number;
+  dimension: number;
+  /** M0 particles, particle-major `(E_g[eV], ln B)`. */
+  source: Float64Array;
+  /** M1 particles, same layout. */
+  target: Float64Array;
+  /** Frame-major, particle-major, parameter-major path from the Rust interpolation. */
+  trajectory: Float64Array;
+  displacement: Float64Array;
+  /** Share of each displacement along the stiffest M0 Fisher direction. */
+  stiffShare: Float64Array;
+  sourceMean: Float64Array;
+  sourceSd: Float64Array;
+  targetMean: Float64Array;
+  targetSd: Float64Array;
+  /** `sqrt(<plan, cost>)` in pooled posterior standard deviations. */
+  w2Plan: number;
+  w2Matched: number;
+  maxDisplacement: number;
+  sinkhornEpsilon: number;
+  sinkhornIterations: number;
+  sinkhornConverged: boolean;
+  sinkhornMarginalError: number;
+  referenceTemperatureK: number;
+  nominalEgEv: number;
+  nominalLnB: number;
+  stiffDirection: Float64Array;
+  conditionNumber: number;
+  seed: number;
+}
+
 export interface NpeRequest {
   /** JSON architecture manifest for the frozen synthetic M0 flow. */
   manifestJson: string;
@@ -368,6 +407,7 @@ export type Request =
   | ({ id: number; kind: 'thermal' } & ThermalTwinRequest)
   | ({ id: number; kind: 'design' } & DesignReportRequest)
   | ({ id: number; kind: 'designGame' } & DesignGameRequest)
+  | ({ id: number; kind: 'morph' } & MorphReportRequest)
   | ({ id: number; kind: 'npe' } & NpeRequest)
   | ({ id: number; kind: 'svgd' } & SvgdComparisonRequest);
 
@@ -383,6 +423,7 @@ export type Response =
   | { id: number; ok: true; kind: 'thermal'; value: ThermalTwinResult }
   | { id: number; ok: true; kind: 'design'; value: DesignReportResult }
   | { id: number; ok: true; kind: 'designGame'; value: DesignGameResult }
+  | { id: number; ok: true; kind: 'morph'; value: MorphReportResult }
   | { id: number; ok: true; kind: 'npe'; value: NpeResult }
   | { id: number; ok: true; kind: 'svgd'; value: SvgdComparisonResult }
   | { id: number; ok: false; error: string };
@@ -582,6 +623,35 @@ export interface WasmDesignGameOutput {
   free: () => void;
 }
 
+export interface WasmMorphOutput {
+  readonly particle_count: number;
+  readonly frame_count: number;
+  readonly dimension: number;
+  readonly source: Float64Array;
+  readonly target: Float64Array;
+  readonly trajectory: Float64Array;
+  readonly displacement: Float64Array;
+  readonly stiff_share: Float64Array;
+  readonly source_mean: Float64Array;
+  readonly source_sd: Float64Array;
+  readonly target_mean: Float64Array;
+  readonly target_sd: Float64Array;
+  readonly w2_plan: number;
+  readonly w2_matched: number;
+  readonly max_displacement: number;
+  readonly sinkhorn_epsilon: number;
+  readonly sinkhorn_iterations: number;
+  readonly sinkhorn_converged: boolean;
+  readonly sinkhorn_marginal_error: number;
+  readonly reference_temperature_k: number;
+  readonly nominal_eg_ev: number;
+  readonly nominal_ln_b: number;
+  readonly stiff_direction: Float64Array;
+  readonly condition_number: number;
+  readonly seed: number;
+  free: () => void;
+}
+
 export interface WasmNpeOutput {
   readonly parameter_names: string;
   readonly parameter_count: number;
@@ -679,6 +749,7 @@ export interface CoreModule {
   run_thermal_twin: (seed: number) => WasmThermalTwinOutput;
   run_design_report: (seed: number) => WasmDesignReportOutput;
   run_design_game: (picks: Uint32Array) => WasmDesignGameOutput;
+  run_morph_report: (particles: number, seed: number) => WasmMorphOutput;
   run_npe: (
     manifestJson: string,
     weights: Uint8Array,

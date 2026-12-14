@@ -6,6 +6,7 @@ import type {
   DesignReportResult,
   DiagnosticsResult,
   FisherResult,
+  MorphReportResult,
   NestedTraceResult,
   NpeResult,
   PredictiveResult,
@@ -366,6 +367,53 @@ ctx.onmessage = async (event: MessageEvent<Request>) => {
             value.readerSdEgEv.buffer as ArrayBuffer,
             value.designerSdEgEv.buffer as ArrayBuffer,
             value.matched.buffer as ArrayBuffer,
+          ]);
+        } finally {
+          output.free();
+        }
+        break;
+      }
+      case 'morph': {
+        const output = module.run_morph_report(request.particles, request.seed);
+        try {
+          const value: MorphReportResult = {
+            particleCount: output.particle_count,
+            frameCount: output.frame_count,
+            dimension: output.dimension,
+            source: output.source,
+            target: output.target,
+            trajectory: output.trajectory,
+            displacement: output.displacement,
+            stiffShare: output.stiff_share,
+            sourceMean: output.source_mean,
+            sourceSd: output.source_sd,
+            targetMean: output.target_mean,
+            targetSd: output.target_sd,
+            w2Plan: output.w2_plan,
+            w2Matched: output.w2_matched,
+            maxDisplacement: output.max_displacement,
+            sinkhornEpsilon: output.sinkhorn_epsilon,
+            sinkhornIterations: output.sinkhorn_iterations,
+            sinkhornConverged: output.sinkhorn_converged,
+            sinkhornMarginalError: output.sinkhorn_marginal_error,
+            referenceTemperatureK: output.reference_temperature_k,
+            nominalEgEv: output.nominal_eg_ev,
+            nominalLnB: output.nominal_ln_b,
+            stiffDirection: output.stiff_direction,
+            conditionNumber: output.condition_number,
+            seed: output.seed,
+          };
+          reply({ id: request.id, ok: true, kind: 'morph', value }, [
+            value.source.buffer as ArrayBuffer,
+            value.target.buffer as ArrayBuffer,
+            value.trajectory.buffer as ArrayBuffer,
+            value.displacement.buffer as ArrayBuffer,
+            value.stiffShare.buffer as ArrayBuffer,
+            value.sourceMean.buffer as ArrayBuffer,
+            value.sourceSd.buffer as ArrayBuffer,
+            value.targetMean.buffer as ArrayBuffer,
+            value.targetSd.buffer as ArrayBuffer,
+            value.stiffDirection.buffer as ArrayBuffer,
           ]);
         } finally {
           output.free();

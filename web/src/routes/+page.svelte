@@ -22,6 +22,115 @@
 
   const commit = typeof __COMMIT_HASH__ === 'string' ? __COMMIT_HASH__ : 'dev';
 
+  // The scene index is static copy, not engine output. A scene that has not
+  // shipped says so instead of linking to a route that does not exist.
+  const scenes = [
+    {
+      id: 'S1',
+      name: 'The Noisy Line',
+      href: 'infer/',
+      text: 'The lab straight line, then 500 posterior lines, then the predictive band.',
+      shipped: true,
+    },
+    {
+      id: 'S2',
+      name: 'Shrinking Light',
+      href: 'evidence/',
+      text: 'Nested-sampling live points contracting while the evidence accumulates.',
+      shipped: true,
+    },
+    {
+      id: 'S3',
+      name: 'The Swarm',
+      href: 'evidence/',
+      text: 'Stein particles flowing into the posterior, measured against MCMC.',
+      shipped: true,
+    },
+    {
+      id: 'S4',
+      name: 'Sloppiness',
+      href: 'evidence/',
+      text: 'A Fisher ellipsoid thin as a needle, and the slider that thickens it.',
+      shipped: true,
+    },
+    {
+      id: 'S5',
+      name: 'Morph',
+      href: 'explore/',
+      text: 'Particles transported into the same fit with a free prefactor exponent.',
+      shipped: true,
+    },
+    {
+      id: 'S6',
+      name: 'Thermal Twin',
+      href: 'thermal/',
+      text: 'Latent junction temperature, sensor lag and data-driven time constants.',
+      shipped: true,
+    },
+    {
+      id: 'S7',
+      name: 'Crystal to Colour',
+      href: null,
+      text: 'Band structure and DOS, an LED in its emitted colour, the CIE diagram.',
+      shipped: false,
+    },
+    {
+      id: 'S8',
+      name: 'Next Measurement',
+      href: 'design/',
+      text: 'An information-gain terrain, and a race against the D-optimal designer.',
+      shipped: true,
+    },
+    {
+      id: 'S10',
+      name: 'Evidence Ledger',
+      href: 'ledger/',
+      text: 'Evidence, Bayes factors, LOO diagnostics and a plain-language verdict.',
+      shipped: true,
+    },
+  ];
+
+  // Recorded facts, not live claims: each one is a row in docs/validation.md.
+  const proof = [
+    { value: '120 / 120', label: 'design wins over an even sweep' },
+    { value: '0.936 · 0.998', label: 'SBC p-values, local M0 flow' },
+    { value: '127.6 KB', label: 'JS, gzip, budget 150 KB' },
+    { value: '0', label: 'serious axe violations, CI' },
+  ];
+
+  const docs = [
+    {
+      name: 'Validation',
+      href: 'https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/blob/main/docs/validation.md',
+      text: 'Every claim, its test, tolerance and artifact.',
+    },
+    {
+      name: 'Model',
+      href: 'https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/blob/main/docs/model.md',
+      text: 'The normative physics and statistical model.',
+    },
+    {
+      name: 'Architecture',
+      href: 'https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/blob/main/docs/architecture.md',
+      text: 'Boundaries, worker protocol, budgets, deployment.',
+    },
+    {
+      name: 'Physics audit',
+      href: 'https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/blob/main/docs/physics-audit.md',
+      text: 'What the lab numbers actually mean.',
+    },
+    {
+      name: 'Wiki',
+      href: 'https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/wiki',
+      text: 'The short way in: what it is, how to run it.',
+    },
+    {
+      name: 'Roadmap',
+      href: 'https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/blob/main/docs/roadmap.md',
+      text: 'Phases, tasks and the definition of done.',
+    },
+  ];
+
   function applyTheme() {
     document.documentElement.dataset.theme = daylight ? 'daylight' : 'darkroom';
     localStorage.setItem('bgo-theme', daylight ? 'daylight' : 'darkroom');
@@ -95,7 +204,11 @@
 </script>
 
 <svelte:head>
-  <title>Band-Gap Observatory</title>
+  <title>Band-Gap Observatory — how wide is the gap, and how sure are we?</title>
+  <meta
+    name="description"
+    content="A browser-native, zero-backend instrument for diode thermometry: a gap readout, posterior inference, evidence, a thermal twin and an experiment designer, all running in Rust/WASM."
+  />
 </svelte:head>
 
 <div class="shell">
@@ -106,13 +219,15 @@
     </a>
     <nav aria-label="Sections">
       <a href="#question">Question</a>
-      <a href="#method">Method</a>
+      <a href="#scenes">Scenes</a>
+      <a href="#start">Start</a>
       <a href="infer/">Infer</a>
       <a href="evidence/">Evidence</a>
       <a href="ledger/">Ledger</a>
       <a href="npe/">Instant</a>
       <a href="thermal/">Thermal</a>
       <a href="design/">Design</a>
+      <a href="explore/">Morph</a>
       <a href="story/">Story</a>
       <a href="#honesty">Honesty</a>
       <a href="https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere#readme">Docs</a>
@@ -192,6 +307,23 @@
       {/if}
     </section>
 
+    <section class="proof" aria-label="What is verified">
+      {#each proof as item (item.label)}
+        <p>
+          <strong class="tabular">{item.value}</strong>
+          <span>{item.label}</span>
+        </p>
+      {/each}
+      <p class="proof-note">
+        Recorded in
+        <a
+          href="https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/blob/main/docs/validation.md"
+        >
+          the validation table
+        </a>, not asserted here.
+      </p>
+    </section>
+
     <section id="question" aria-labelledby="q-title">
       <p class="eyebrow">01 — The question</p>
       <h2 id="q-title">The intercept is not the band gap</h2>
@@ -259,8 +391,37 @@
       </p>
     </section>
 
+    <section id="scenes" aria-labelledby="s-title">
+      <p class="eyebrow">02 — The instrument</p>
+      <h2 id="s-title">Nine ways into the same measurement</h2>
+      <p class="prose">
+        Each scene asks a different question of the same protocol. Every one runs its physics in
+        Rust/WASM, ships a table equal to its drawing, and states when its particles are synthetic.
+      </p>
+      <ul class="scenes">
+        {#each scenes as scene (scene.id)}
+          <li class="panel scene-card">
+            {#if scene.shipped && scene.href}
+              <a href={scene.href}>
+                <span class="scene-id">{scene.id}</span>
+                <h3>{scene.name}</h3>
+                <p>{scene.text}</p>
+              </a>
+            {:else}
+              <div class="scene-pending">
+                <span class="scene-id">{scene.id}</span>
+                <h3>{scene.name}</h3>
+                <p>{scene.text}</p>
+                <span class="pending">Planned</span>
+              </div>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+    </section>
+
     <section id="method" aria-labelledby="m-title">
-      <p class="eyebrow">02 — Method</p>
+      <p class="eyebrow">03 — Method</p>
       <h2 id="m-title">Everything runs in your browser</h2>
       <div class="cards">
         <article class="panel card">
@@ -287,8 +448,31 @@
       </div>
     </section>
 
+    <section id="start" aria-labelledby="st-title">
+      <p class="eyebrow">04 — Quick start</p>
+      <h2 id="st-title">Run it locally</h2>
+      <p class="prose">
+        Node 24 and a Rust toolchain; <code>wasm-pack</code> 0.15.1 builds the core every scene loads.
+        The dev container pins all three if you would rather not install them.
+      </p>
+      <pre class="quickstart" aria-label="Local setup commands"><code
+          >node scripts/setup.mjs
+RUSTFLAGS="-C target-feature=+simd128" \
+  wasm-pack build crates/bgo-wasm --release --target web --out-dir ../../web/static/wasm
+cd web &amp;&amp; npm run dev</code
+        ></pre>
+      <p class="caveat">
+        Full check list and single-test commands are in
+        <a
+          href="https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/blob/main/CONTRIBUTING.md"
+        >
+          CONTRIBUTING.md
+        </a>.
+      </p>
+    </section>
+
     <section id="honesty" aria-labelledby="h-title">
-      <p class="eyebrow">03 — Honesty</p>
+      <p class="eyebrow">05 — Honesty</p>
       <h2 id="h-title">What this is not</h2>
       <div class="prose">
         <p>
@@ -305,14 +489,29 @@
       </div>
     </section>
 
+    <section class="docs" aria-labelledby="d-title">
+      <p class="eyebrow">06 — Documents</p>
+      <h2 id="d-title">Read the evidence</h2>
+      <ul class="docs-grid">
+        {#each docs as doc (doc.name)}
+          <li class="panel doc-card">
+            <a href={doc.href}>
+              <h3>{doc.name}</h3>
+              <p>{doc.text}</p>
+            </a>
+          </li>
+        {/each}
+      </ul>
+    </section>
+
     <section class="next" aria-labelledby="n-title">
       <h2 id="n-title">Status</h2>
       <p>
-        Phase 4 — the first thermal-twin slice is in place: a deterministic plate, junction and
-        sensor chain with a recovered lag, alongside the Phase 3 instant posterior and PWA shell.
-        The synthetic M0–M4 references, fail-closed diagnostics and MCLMC remain the foundation. The
-        original recordings no longer exist, so every scene uses labelled simulated and
-        report-anchored data. Full plan in
+        Phase 5 — the design pair and the transport scene are in place: an expected-information-gain
+        terrain, the D-optimal designer, and posterior particles transported between two models with
+        a measured Wasserstein readout. The thermal readouts, synthetic M0–M4 references,
+        fail-closed diagnostics and MCLMC remain the foundation. The original recordings no longer
+        exist, so every scene uses labelled simulated and report-anchored data. Full plan in
         <a
           href="https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/blob/main/docs/roadmap.md"
         >
@@ -322,7 +521,7 @@
     </section>
   </main>
 
-  <StatusBar {backend} {core} phase="Phase 4" {commit} />
+  <StatusBar {backend} {core} phase="Phase 5" {commit} />
 </div>
 
 <style>
@@ -440,7 +639,7 @@
   .error {
     font-size: 0.78rem;
     color: var(--ink-dim);
-    max-width: 40ch;
+    max-width: 46ch;
   }
 
   .error {
@@ -472,6 +671,47 @@
     display: flex;
     justify-content: space-between;
     font-size: 0.7rem;
+    color: var(--ink-dim);
+  }
+
+  .proof {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    border-top: var(--hairline);
+    border-bottom: var(--hairline);
+    margin: -1rem 0 clamp(3rem, 7vw, 5rem);
+  }
+
+  .proof p {
+    margin: 0;
+    padding: 1.1rem 1rem;
+    border-right: var(--hairline);
+  }
+
+  .proof p:last-of-type {
+    border-right: 0;
+  }
+
+  .proof strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .proof span {
+    font-size: 0.76rem;
+    color: var(--ink-dim);
+  }
+
+  .proof .proof-note {
+    grid-column: 1 / -1;
+    border-right: 0;
+    border-top: var(--hairline);
+    padding: 0.6rem 1rem;
+    font-size: 0.74rem;
     color: var(--ink-dim);
   }
 
@@ -513,6 +753,73 @@
     font-size: 0.92em;
   }
 
+  .scenes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.4rem 0 0;
+  }
+
+  .scene-card a,
+  .scene-pending {
+    display: block;
+    padding: 1.15rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .scene-card a:hover h3,
+  .scene-card a:focus-visible h3 {
+    color: var(--accent);
+  }
+
+  .scene-card {
+    transition: border-color var(--ease-out) 160ms;
+  }
+
+  .scene-card:hover {
+    border-color: color-mix(in oklch, var(--accent), transparent 55%);
+  }
+
+  .scene-id {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-dim);
+  }
+
+  .scene-card h3,
+  .doc-card h3 {
+    font-size: 1.35rem;
+    margin: 0.35rem 0 0.45rem;
+  }
+
+  .scene-card p,
+  .doc-card p {
+    margin: 0;
+    color: var(--ink-dim);
+    font-size: 0.88rem;
+  }
+
+  .scene-pending {
+    opacity: 0.72;
+  }
+
+  .pending {
+    display: inline-block;
+    margin-top: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    border: var(--hairline);
+    border-radius: 999px;
+    padding: 0.15rem 0.5rem;
+  }
+
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -532,6 +839,39 @@
     color: var(--ink-dim);
     font-size: 0.92rem;
     margin: 0;
+  }
+
+  .quickstart {
+    margin: 1.2rem 0 0.6rem;
+    padding: 1.1rem 1.2rem;
+    overflow-x: auto;
+    background: var(--surface-2);
+    border: var(--hairline);
+    border-radius: var(--radius);
+    font-size: 0.82rem;
+    line-height: 1.75;
+    color: var(--ink);
+  }
+
+  .docs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.4rem 0 0;
+  }
+
+  .doc-card a {
+    display: block;
+    padding: 1rem 1.15rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .doc-card a:hover h3,
+  .doc-card a:focus-visible h3 {
+    color: var(--accent);
   }
 
   .next {
@@ -560,5 +900,47 @@
   .theme:hover {
     color: var(--ink);
     border-color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card,
+    .scene-card,
+    .doc-card {
+      transition:
+        transform 220ms var(--ease-out),
+        border-color 160ms var(--ease-out);
+    }
+
+    .card:hover,
+    .scene-card:hover,
+    .doc-card:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  @media (max-width: 840px) {
+    .proof {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .proof p:nth-of-type(2) {
+      border-right: 0;
+    }
+
+    .proof p:nth-of-type(3),
+    .proof p:nth-of-type(4) {
+      border-top: var(--hairline);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .proof {
+      grid-template-columns: 1fr;
+    }
+
+    .proof p {
+      border-right: 0;
+      border-top: var(--hairline);
+    }
   }
 </style>

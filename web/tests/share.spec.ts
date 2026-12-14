@@ -8,8 +8,20 @@ test('the share card downloads a 1200x630 PNG named for the current reading', as
 
   await page.goto('./');
   await expect(page.locator('.value')).toContainText(/\d\.\d{3}/, { timeout: 20_000 });
-  await page.evaluate(() => document.fonts.ready);
-  // Everything the page itself needs is loaded; the export must add nothing.
+  // Wait for the service worker to become active before the clear: on WebKit its
+  // registration request lands after the load event, and it is page setup, not
+  // part of the export. Everything else the page needs is already loaded.
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.resolve(document.fonts.ready),
+      new Promise((resolve) => setTimeout(resolve, 10_000)),
+    ]).then(() =>
+      Promise.race([
+        navigator.serviceWorker?.ready.then(() => undefined) ?? Promise.resolve(),
+        new Promise((resolve) => setTimeout(resolve, 10_000)),
+      ]),
+    ),
+  );
   requests.length = 0;
 
   const [download] = await Promise.all([

@@ -182,6 +182,7 @@
       <a href="../">Observatory</a>
       <a href="../evidence/">Evidence</a>
       <a href="../ledger/">Ledger</a>
+      <a href="../explore/">Morph</a>
       {#if caseData}<a href="#run">Run</a>{/if}
       {#if result}<a href="#diagnostics">Diagnostics</a>{/if}
       {#if predictive}<a href="#s1">S1</a>{/if}

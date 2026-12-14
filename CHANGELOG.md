@@ -4,6 +4,11 @@
 
 ### Added
 
+- `bgo-ot::interpolate` turns a coupling into one straight-line path per particle, with the plan's hard assignment (ties to the lowest target) so both endpoints are exact; it reports the coupling's cost and the assignment's distance separately, and exposes the per-particle share along a supplied Fisher direction for the scene's colouring.
+- `run_morph_report` in `bgo-wasm` draws synthetic M0 and M1 particles from the same seven-point linearised posterior, couples them with log-domain Sinkhorn in pooled posterior standard deviations and returns the 41-frame trajectory, the W2 readout and the before/after summaries.
+- S5 **Morph** at `/explore/`: the engine's path is animated with trails coloured by the stiff and sloppy Fisher directions, a W2 badge, a static before/after table, a frame scrubber, and a reduced-motion last frame. The target model is M1, not the issue's M4, because the reported-coordinate Jacobian supports M0 and M1 only; the page and `docs/validation.md` say so.
+- The Sinkhorn sweep reads a transposed cost copy for its column pass and measures the marginal residual every fourth sweep instead of after every one; a paired A/B measured 1.24–1.33× at 64–200 particles with the sweep count unchanged.
+- The `routes` workflow now records `/explore/` beside the other seven non-landing routes.
 - Broad-prior M0 NPE experiments (affine and rational-quadratic spline) recorded as failed calibrations; the verified local v0.1.0 artifact is retained.
 - First Phase 4 thermal-twin slice: deterministic plate/junction/sensor chain, WASM export and `/thermal/` S6 scene.
 - S6 UKF/RTS state estimate with uncertainty band and fixed-hyperparameter GP residual diagnostic.
@@ -79,10 +84,15 @@
 
 ### Fixed
 
-- Pin `@playwright/test` to 1.64.1 so the e2e suite stops hitting the Firefox 1572 content-process crash that follows an axe scan.
+- The share-card spec waits for the service worker to activate before it clears its request log: WebKit registers the worker after the load event, so the export looked like it made a network request. The assertion is unchanged — no request may follow the click.
+- The e2e timeout is 60 s instead of the 30 s default: the heavy scenes plus an axe scan finish in 8–11 s in isolation, and three parallel browsers on a contended machine overran the default.
 - Guided-story keyboard test no longer races hydration before pressing an arrow key.
 - The guided tour no longer collides with the footer on phones.
 - A failing Lighthouse run now uploads its `.lighthouseci` report: the hidden directory was silently skipped before.
+
+### Changed
+
+- `@playwright/test` moves from the 1.64.1 pin to 1.66.0 and the `playwright-core` override is gone. The Firefox 1572 crash that motivated the pin is fixed in the build 1.66 ships, so the three-browser suite runs on one Playwright version again.
 
 ## v0.1.0 — 2026-11-26
 

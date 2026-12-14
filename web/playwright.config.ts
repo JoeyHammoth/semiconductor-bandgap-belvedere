@@ -7,6 +7,10 @@ const baseURL = `http://localhost:${port}${basePath}/`;
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
+  // Three browsers in parallel, each running a WASM scene and then an axe scan,
+  // overrun the 30 s default on a busy machine. The work itself finishes in
+  // 8-11 s alone; the margin is for contention, not for slower code.
+  timeout: 60_000,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
