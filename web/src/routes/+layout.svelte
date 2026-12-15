@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import '../lib/ui/fonts.css';
   import '../lib/ui/tokens.css';
+  import CommandPalette from '../lib/ui/CommandPalette.svelte';
   import Tour from '../lib/ui/Tour.svelte';
   // Preload the one webfont the first screen paints with. Discovered only
   // through fonts.css, it arrived after first paint and the swap moved the
@@ -27,3 +28,4 @@
 
 {@render children()}
 <Tour />
+<CommandPalette />

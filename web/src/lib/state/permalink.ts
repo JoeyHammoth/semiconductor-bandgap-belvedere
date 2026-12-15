@@ -41,6 +41,11 @@ export function encodeState(state: ViewState): string {
   return toBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
 }
 
+/** Copy the current view address, including any hash state, to the clipboard. */
+export async function copyPermalink(): Promise<void> {
+  await navigator.clipboard.writeText(window.location.href);
+}
+
 export function decodeState(encoded: string): ViewState {
   try {
     const payload = JSON.parse(

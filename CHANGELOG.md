@@ -4,6 +4,7 @@
 
 ### Added
 
+- Keyboard command palette (`Ctrl-K` / `⌘K`) in the layout: fuzzy jump to every route (discovered from `src/routes/**/+page.svelte`), plus the guided tour, share-card export and copy-permalink actions; combobox/listbox semantics with `aria-activedescendant`, focus restoration and no entrance animation under reduced motion.
 - `bgo-infer::conformal` adds split conformal prediction and conformalised quantile regression wrappers with a seeded calibration/evaluation split, plus the conformal quantile convention (`ceil((n + 1)(1 - alpha))`-th smallest score).
 - Committed `web/static/data/conformal-coverage.json` from 5,000 calibration and 15,000 held-out synthetic local M0 runs; max deviation is 1.15 percentage points across eight nominal levels.
 - `/npe/` adds a keyboard-operable coverage dial with an accessible table, the exchangeability statement and the local-M0-only caveat.
