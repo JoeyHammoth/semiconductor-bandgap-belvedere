@@ -14,12 +14,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-MODELS = ("M0", "M1", "M2", "M3", "M4")
+MODELS = ("M0", "M1", "M2", "M2b", "M3", "M4")
 
 TRUTH_FIELDS: dict[str, tuple[str, ...]] = {
     "M0": ("eg_ev", "ln_b"),
     "M1": ("eg_ev", "ln_b", "eta"),
     "M2": ("eg0_ev", "ln_b", "eta", "alpha_ev_per_k", "beta_k"),
+    "M2b": ("eg0_ev", "ln_b", "eta", "a_b_ev", "theta_b_k"),
     # M3/M4 anchor eta at its illustrative central value: one constant-current
     # sweep cannot separate eta from the terminal ideality factor.
     "M3": ("eg0_ev", "ln_b", "alpha_ev_per_k", "beta_k", "ideality"),
@@ -203,6 +204,8 @@ def load_config(path: Path) -> CaseConfig:
     if not _CASE_ID.fullmatch(case_id):
         raise ValueError(f"{path}: case_id must match {_CASE_ID.pattern}")
     model = _text(raw, "model", str(path)).upper()
+    if model == "M2B":
+        model = "M2b"
     if model not in MODELS:
         raise ValueError(f"{path}: model must be one of {MODELS}")
     if raw.get("synthetic") is not True:
@@ -281,6 +284,10 @@ def _validate_truth(path: Path, model: str, truth: dict[str, float]) -> None:
         raise ValueError(f"{path}: alpha_ev_per_k must be positive")
     if "beta_k" in truth and truth["beta_k"] <= 0.0:
         raise ValueError(f"{path}: beta_k must be positive")
+    if "a_b_ev" in truth and truth["a_b_ev"] <= 0.0:
+        raise ValueError(f"{path}: a_b_ev must be positive")
+    if "theta_b_k" in truth and truth["theta_b_k"] <= 0.0:
+        raise ValueError(f"{path}: theta_b_k must be positive")
     if "ideality" in truth and truth["ideality"] <= 0.0:
         raise ValueError(f"{path}: ideality must be positive")
     if "series_resistance_ohm" in truth and truth["series_resistance_ohm"] < 0.0:

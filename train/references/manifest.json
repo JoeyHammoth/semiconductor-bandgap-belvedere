@@ -70,6 +70,22 @@
       "anchor": {
         "kind": "physics-audit",
         "label": "synthetic",
+        "note": "The gap parameters are literature values; the 220-383 K observations are simulated, not measured.",
+        "source": "O'Donnell and Chen (1991), Si single-oscillator fit"
+      },
+      "case_id": "m2b",
+      "config": "configs/m2b.toml",
+      "config_sha256": "181f87e7336486139f3d2188b4eb9eb727bd619010a246565dd6d0f418027e53",
+      "model": "M2b",
+      "reference": "m2b.json",
+      "seed": 20261128,
+      "seed_sha256": "60b7bc8b18cdab91a95f3ff41cea0250a93d0f202cb6e1c794a1fb1021a524f5",
+      "synthetic": true
+    },
+    {
+      "anchor": {
+        "kind": "physics-audit",
+        "label": "synthetic",
         "note": "Si Varshni parameters and an illustrative eta in a simulated 220-383 K window; eta is fixed at 3.0 because one constant-current sweep cannot separate it from ideality.",
         "source": "docs/physics-audit.md sections 2 and 9"
       },

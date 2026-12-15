@@ -43,6 +43,14 @@ pub fn varshni_gap(eg0: f64, alpha: f64, beta: f64, temperature: f64) -> f64 {
     bgo_physics::varshni_gap(eg0, alpha, beta, temperature)
 }
 
+/// Bose-Einstein gap at a temperature, in eV.
+///
+/// `a_b_ev` is `S<hbar omega>` and `theta_b_k` is `<hbar omega> / k_B`.
+#[wasm_bindgen]
+pub fn bose_einstein_gap(eg0: f64, a_b_ev: f64, theta_b_k: f64, temperature: f64) -> f64 {
+    bgo_physics::bose_einstein_gap(eg0, a_b_ev, theta_b_k, temperature)
+}
+
 /// A completed sampler run. Arrays are copied out of WASM once, then the
 /// JavaScript side owns them; no live view into WASM memory crosses the
 /// boundary.
@@ -3352,6 +3360,13 @@ mod tests {
             output.sinkhorn_converged(),
             elapsed.as_secs_f64() * 1.0e3
         );
+    }
+
+    #[test]
+    fn bose_einstein_gap_matches_the_oc91_si_reference() {
+        assert_eq!(bose_einstein_gap(1.170, 0.037_995, 295.916_16, 0.0), 1.170);
+        let at_300 = bose_einstein_gap(1.170, 0.037_995, 295.916_16, 300.0);
+        assert!((at_300 - 1.124_773).abs() <= 5e-5, "300 K gap {at_300}");
     }
 
     #[test]

@@ -33,6 +33,12 @@ def gap_ev(model: str, parameters: dict[str, jax.Array], temperature_k: jax.Arra
     if model in ("M0", "M1"):
         return parameters["eg_ev"]
     e_g0 = parameters["eg0_ev"]
+    if model == "M2b":
+        # Single-effective-phonon Bose-Einstein gap; near 0 K the phonon term
+        # vanishes exponentially and the gap tends to E_g(0).
+        a_b = parameters["a_b_ev"]
+        theta_b = parameters["theta_b_k"]
+        return e_g0 - 2.0 * a_b / jnp.expm1(theta_b / temperature_k)
     alpha = parameters["alpha_ev_per_k"]
     beta = parameters["beta_k"]
     return e_g0 - alpha * temperature_k**2 / (temperature_k + beta)
