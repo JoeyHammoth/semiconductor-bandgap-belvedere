@@ -50,8 +50,8 @@ Over a 60–100 K window, `E_g`, `ln B` and `η` are nearly collinear. S4 draws 
 
 ## Colour
 
-`λ[nm] = 1239.84 / E[eV]`. Spectra become sRGB through the analytic CIE 1931 fit (Wyman, Sloan and Shirley 2013). Si and Ge gaps are infrared, so they render in false colour with an explicit badge rather than a fake visible colour.
+`λ[nm] = 1239.84 / E[eV]`. Spectra become sRGB through the analytic CIE 1931 fit (Wyman, Sloan and Shirley 2013). Si and Ge gaps are infrared, so they render in false colour with an explicit badge rather than a fake visible colour. The visible reference point in the CIE diagram is labelled illustrative and uses Si-like temperature coefficients; it is not Si or Ge. The `n_i(T)` link is labelled illustrative, not derived, and the EPM gap is a fixed-lattice model value, not a room-temperature device gap.
 
 ## What is implemented
 
-`bgo-physics` holds the thermal voltage, unit conversions, photon wavelength, the Varshni and Bose–Einstein gaps, the ideal constant-current voltage, the implicit diode equation through Lambert W, and the CIE/sRGB conversion, with host tests. `bgo-infer` holds M0–M6 forward models, MCLMC, nested sampling, SVGD and the diagnostics. `bgo-info`, `bgo-ot` and `bgo-ssm` hold the Fisher, transport and state-space work the scenes use. The band-structure crate is specified and not yet shipped; S7 is planned, not present.
+`bgo-physics` holds the thermal voltage, unit conversions, photon wavelength, the Varshni and Bose–Einstein gaps, the ideal constant-current voltage, the implicit diode equation through Lambert W, and the CIE/sRGB conversion, with host tests. `bgo-infer` holds M0–M6 forward models, MCLMC, nested sampling, SVGD and the diagnostics. `bgo-info`, `bgo-ot` and `bgo-ssm` hold the Fisher, transport and state-space work the scenes use. `bgo-epm` holds the real-symmetric empirical pseudopotential Hamiltonian for Si and Ge on the 113-plane-wave Cohen–Bergstresser basis, tridiagonal QL and block Lanczos eigensolvers, the Γ–X–W–L–Γ–K path, band-edge extraction and a normalised DOS; S7 uses it through the worker and falls back to committed precomputed tables.

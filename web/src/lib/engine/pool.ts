@@ -2,7 +2,10 @@ import { compileCore } from './core';
 import type {
   DesignGameResult,
   DesignReportResult,
+  ColourReportResult,
   DiagnosticsResult,
+  EpmRequest,
+  EpmResult,
   FisherResult,
   MorphReportResult,
   NestedTraceResult,
@@ -34,6 +37,8 @@ export interface EngineSuccess {
     | ThermalTwinResult
     | DesignReportResult
     | DesignGameResult
+    | EpmResult
+    | ColourReportResult
     | MorphReportResult;
 }
 
@@ -187,6 +192,14 @@ export class EnginePool {
 
   varshni(eg0: number, alpha: number, beta: number, temperature: number) {
     return this.#send({ kind: 'varshni', eg0, alpha, beta, temperature });
+  }
+
+  epm(request: EpmRequest, timeoutMs = 60_000) {
+    return this.#send({ kind: 'epm', ...request }, timeoutMs);
+  }
+
+  colourReport(gapEv: number, temperatureK: number) {
+    return this.#send({ kind: 'colour', gapEv, temperatureK });
   }
 
   sampler(request: SamplerRequest, timeoutMs = this.#timeoutMs) {

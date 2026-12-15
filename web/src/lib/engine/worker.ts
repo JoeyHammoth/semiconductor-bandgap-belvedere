@@ -4,7 +4,9 @@ import type {
   CoreModule,
   DesignGameResult,
   DesignReportResult,
+  ColourReportResult,
   DiagnosticsResult,
+  EpmResult,
   FisherResult,
   MorphReportResult,
   NestedTraceResult,
@@ -59,6 +61,77 @@ ctx.onmessage = async (event: MessageEvent<Request>) => {
           value: module.varshni_gap(request.eg0, request.alpha, request.beta, request.temperature),
         });
         break;
+      case 'epm': {
+        const output = module.run_epm_report(
+          request.material,
+          request.pointsPerSegment,
+          request.dosGrid,
+          request.refine,
+        );
+        try {
+          const value: EpmResult = {
+            material: output.material,
+            latticeConstantAngstrom: output.lattice_constant_angstrom,
+            pathDistance: output.path_distance,
+            pathLabelIndices: output.path_label_indices,
+            pathLabelNames: output.path_label_names.split(',').filter(Boolean),
+            bandsEv: output.bands_ev,
+            pointCount: output.point_count,
+            bandCount: output.band_count,
+            planeWaveCount: output.plane_wave_count,
+            indirectGapEv: output.indirect_gap_ev,
+            directGapGammaEv: output.direct_gap_gamma_ev,
+            gammaLGapEv: output.gamma_l_gap_ev,
+            gammaXGapEv: output.gamma_x_gap_ev,
+            cbmLabel: output.cbm_label,
+            cbmKFractional: output.cbm_k_fractional,
+            cbmT: output.cbm_t,
+            lMinusDeltaEv: output.l_minus_delta_ev,
+            wavelengthNm: output.wavelength_nm,
+            infrared: output.infrared,
+            dosEnergiesEv: output.dos_energies_ev,
+            dosDensityPerEv: output.dos_density_per_ev,
+            dosIntegral: output.dos_integral,
+            dosMeanEnergyEv: output.dos_mean_energy_ev,
+            dosGrid: output.dos_grid,
+            dosKPoints: output.dos_k_points,
+            dosPlaneWaveCount: output.dos_plane_wave_count,
+            dosBroadeningEv: output.dos_broadening_ev,
+          };
+          reply({ id: request.id, ok: true, kind: 'epm', value }, [
+            value.pathDistance.buffer as ArrayBuffer,
+            value.pathLabelIndices.buffer as ArrayBuffer,
+            value.bandsEv.buffer as ArrayBuffer,
+            value.cbmKFractional.buffer as ArrayBuffer,
+            value.dosEnergiesEv.buffer as ArrayBuffer,
+            value.dosDensityPerEv.buffer as ArrayBuffer,
+          ]);
+        } finally {
+          output.free();
+        }
+        break;
+      }
+      case 'colour': {
+        const output = module.run_colour_report(request.gapEv, request.temperatureK);
+        try {
+          const value: ColourReportResult = {
+            x: output.x,
+            y: output.y,
+            visible: output.visible,
+            r: output.r,
+            g: output.g,
+            b: output.b,
+            wavelengthNm: output.wavelength_nm,
+            locusXy: output.locus_xy,
+          };
+          reply({ id: request.id, ok: true, kind: 'colour', value }, [
+            value.locusXy.buffer as ArrayBuffer,
+          ]);
+        } finally {
+          output.free();
+        }
+        break;
+      }
       case 'diagnostics': {
         const output = module.diagnose_chains(
           request.chains,

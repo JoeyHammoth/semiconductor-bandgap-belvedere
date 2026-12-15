@@ -40,6 +40,12 @@
       label: 'Open the thermal twin',
     },
     {
+      title: 'Turn the crystal into colour',
+      copy: 'An empirical pseudopotential gives the bands and DOS. Si and Ge gaps are infrared, so the LED carries an invisible badge and the CIE diagram uses a false-colour marker plus an illustrative visible reference.',
+      href: '../colour/',
+      label: 'Open Crystal to Colour',
+    },
+    {
       title: 'Read the ledger, then decide',
       copy: 'Evidence, LOO and prior sensitivity sit together. Disagreement is shown, not averaged away; the lost recordings remain unavailable.',
       href: '../ledger/',

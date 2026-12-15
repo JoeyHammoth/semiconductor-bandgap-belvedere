@@ -3054,6 +3054,123 @@ fn run_morph_report_impl(particles: u32, seed: u32) -> Result<MorphReportOutput,
     })
 }
 
+/// Emission colour for S7: CIE 1931 chromaticity, sRGB and the spectral locus.
+#[wasm_bindgen]
+pub struct ColourReportOutput {
+    x: f64,
+    y: f64,
+    visible: bool,
+    r: f64,
+    g: f64,
+    b: f64,
+    wavelength_nm: f64,
+    locus_xy: Vec<f64>,
+}
+
+#[wasm_bindgen]
+impl ColourReportOutput {
+    #[wasm_bindgen(getter)]
+    pub fn x(&self) -> f64 {
+        self.x
+    }
+    #[wasm_bindgen(getter)]
+    pub fn y(&self) -> f64 {
+        self.y
+    }
+    #[wasm_bindgen(getter)]
+    pub fn visible(&self) -> bool {
+        self.visible
+    }
+    #[wasm_bindgen(getter)]
+    pub fn r(&self) -> f64 {
+        self.r
+    }
+    #[wasm_bindgen(getter)]
+    pub fn g(&self) -> f64 {
+        self.g
+    }
+    #[wasm_bindgen(getter)]
+    pub fn b(&self) -> f64 {
+        self.b
+    }
+    #[wasm_bindgen(getter)]
+    pub fn wavelength_nm(&self) -> f64 {
+        self.wavelength_nm
+    }
+    /// Flattened CIE 1931 spectral locus `x, y` pairs from 380 to 700 nm.
+    #[wasm_bindgen(getter)]
+    pub fn locus_xy(&self) -> Vec<f64> {
+        self.locus_xy.clone()
+    }
+}
+
+fn emission_xyz(gap_ev: f64, temperature_k: f64) -> bgo_physics::Xyz {
+    use bgo_physics::units::{BOLTZMANN, ELEMENTARY_CHARGE};
+    let fwhm_ev = 1.8 * BOLTZMANN * temperature_k.max(1.0) / ELEMENTARY_CHARGE;
+    let sigma_ev = fwhm_ev / 2.354_820_043_16;
+    let mut xyz = bgo_physics::Xyz {
+        x: 0.0,
+        y: 0.0,
+        z: 0.0,
+    };
+    if !gap_ev.is_finite() || !sigma_ev.is_finite() || sigma_ev <= 0.0 {
+        return xyz;
+    }
+    for wavelength in 380..=780 {
+        let energy_ev = 1239.84 / wavelength as f64;
+        let z = (energy_ev - gap_ev) / sigma_ev;
+        let weight = (-0.5 * z * z).exp();
+        let matching = bgo_physics::cie_xyz(wavelength as f64);
+        xyz.x += weight * matching.x;
+        xyz.y += weight * matching.y;
+        xyz.z += weight * matching.z;
+    }
+    xyz
+}
+
+/// Run the S7 colour calculation for a gap and temperature.
+///
+/// The spectrum is a Gaussian in energy with FWHM `1.8 k_B T`; the colour
+/// uses the analytic CIE 1931 fit. An infrared emission (zero visible
+/// tristimulus) is reported with `visible = false` and a fixed false colour,
+/// never as a visible colour.
+#[wasm_bindgen]
+pub fn run_colour_report(gap_ev: f64, temperature_k: f64) -> Result<ColourReportOutput, JsValue> {
+    if !gap_ev.is_finite() || gap_ev <= 0.0 || !temperature_k.is_finite() || temperature_k <= 0.0 {
+        return Err(JsValue::from_str(
+            "gap and temperature must be finite and positive",
+        ));
+    }
+    let xyz = emission_xyz(gap_ev, temperature_k);
+    let chromaticity = bgo_physics::chromaticity(xyz);
+    let (visible, x, y, r, g, b) = match chromaticity {
+        Some(point) if xyz.y > 1e-12 => {
+            let srgb = bgo_physics::encode_srgb(bgo_physics::linear_srgb_from_xyz(xyz));
+            (true, point.x, point.y, srgb.r, srgb.g, srgb.b)
+        }
+        _ => (false, f64::NAN, f64::NAN, 0.93, 0.24, 0.46),
+    };
+    let mut locus_xy = Vec::new();
+    for wavelength in (380..=700).step_by(2) {
+        let point = bgo_physics::cie_xyz(wavelength as f64);
+        if let Some(value) = bgo_physics::chromaticity(point) {
+            locus_xy.push(value.x);
+            locus_xy.push(value.y);
+        }
+    }
+    let wavelength_nm = bgo_physics::energy_to_wavelength_nm(gap_ev);
+    Ok(ColourReportOutput {
+        x,
+        y,
+        visible,
+        r,
+        g,
+        b,
+        wavelength_nm,
+        locus_xy,
+    })
+}
+
 /// Empirical pseudopotential report for S7: bands along the k-path, band
 /// edges, emission wavelength and the normalised density of states.
 #[wasm_bindgen]
@@ -3360,6 +3477,22 @@ mod tests {
             output.sinkhorn_converged(),
             elapsed.as_secs_f64() * 1.0e3
         );
+    }
+
+    #[test]
+    fn colour_report_marks_silicon_infrared_and_a_visible_led_visible() {
+        let si = run_colour_report(1.11, 300.0).expect("si colour");
+        assert!(!si.visible());
+        assert!(si.r() > 0.0 && si.g() > 0.0 && si.b() > 0.0);
+        assert!(si.locus_xy().len() >= 200);
+
+        let visible = run_colour_report(2.0, 300.0).expect("visible colour");
+        assert!(visible.visible());
+        assert!(visible.x() > 0.4 && visible.x() < 0.75);
+        assert!(visible.y() > 0.2 && visible.y() < 0.5);
+        let shifted = run_colour_report(1.85, 400.0).expect("redder colour");
+        assert!(shifted.visible());
+        assert!(shifted.x() > visible.x());
     }
 
     #[test]

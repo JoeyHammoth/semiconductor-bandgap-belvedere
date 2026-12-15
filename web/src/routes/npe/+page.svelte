@@ -238,6 +238,7 @@
       <a href="../ledger/">Ledger</a>
       <a href="../npe/" aria-current="page">Instant</a>
       <a href="../thermal/">Thermal</a>
+      <a href="../colour/">Colour</a>
       <a href="../explore/">Morph</a>
       <button
         class="theme"
