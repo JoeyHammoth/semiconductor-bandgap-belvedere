@@ -25,6 +25,7 @@ wasm-opt = [
 
 [dependencies]
 bgo-infer = { workspace = true }
+bgo-epm = { path = "../bgo-epm" }
 bgo-info = { workspace = true }
 bgo-nn = { path = "../bgo-nn" }
 bgo-ot = { workspace = true }

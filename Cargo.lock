@@ -56,6 +56,7 @@ dependencies = [
 name = "bgo-wasm"
 version = "0.1.0"
 dependencies = [
+ "bgo-epm",
  "bgo-infer",
  "bgo-info",
  "bgo-nn",
