@@ -17,9 +17,28 @@ test('NPE page runs the frozen flow and shows calibrated summaries', async ({
   await expect(page.getByText(/SBC minimum p-value/i)).toBeVisible();
 });
 
+test('NPE page shows the conformal coverage dial and its accessible table', async ({ page }) => {
+  await page.goto('npe/');
+  await expect(page.getByTestId('coverage-dial')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('coverage-nominal')).toContainText('80%');
+  await expect(page.getByTestId('coverage-reading')).toContainText('Split conformal V');
+  await expect(page.getByTestId('coverage-reading')).toContainText('CQR');
+  const table = page.getByRole('table', {
+    name: /Conformal coverage accessible equivalent/i,
+  });
+  await expect(table).toBeVisible();
+  await expect(table.locator('tbody tr')).toHaveCount(8);
+  await expect(page.getByTestId('coverage-reading')).toContainText('79.1%');
+  await page.getByTestId('coverage-level').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('coverage-nominal')).toContainText('85%');
+  await expect(page.getByTestId('coverage-reading')).toContainText('84.1%');
+});
+
 test('NPE page has no serious accessibility violations', async ({ page }) => {
   await page.goto('npe/');
   await expect(page.getByTestId('npe-run')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('coverage-dial')).toBeVisible({ timeout: 30_000 });
   const results = await new AxeBuilder({ page }).analyze();
   expect(
     results.violations.filter(

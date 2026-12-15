@@ -5,12 +5,16 @@
 
 #![forbid(unsafe_code)]
 
+pub mod conformal;
 pub mod diagnostics;
 pub mod mclmc;
 pub mod model;
 pub mod nested;
 pub mod svgd;
 
+pub use conformal::{
+    conformal_quantile, split_indices, ConformalError, ConformalisedQuantile, SplitConformal,
+};
 pub use diagnostics::{bulk_ess, split_rhat, Diagnostics};
 pub use mclmc::{run_mclmc, MclmcConfig, MclmcError, MclmcOutput};
 pub use model::{Case, Model, ModelError};

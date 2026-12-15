@@ -87,7 +87,9 @@ The earlier fixed limits were below the noise they were measuring: at 4 chains b
 | SBC is uniform for the local M0 flow | 1000 synthetic simulations, 100 draws each; `web/static/data/npe-calibration.json` | chi-square p > 0.01 (observed 0.936 and 0.998) | verified (committed artifact) |
 | TARP coverage is nominal for the local M0 flow | α grid 0.1–0.9 | max deviation ≤ 0.03 (observed 0.021) | verified (committed artifact) |
 | OOD detector flags a shifted design | 300 shifted simulations; committed calibration report | TPR ≥ 0.9, FPR ≤ 0.02 (observed 1.00, 0.01) | verified (committed artifact) |
-| Conformal coverage is nominal | held-out simulated runs | within 2% of nominal | pending |
+| Conformal coverage is nominal | `cargo test -p bgo-infer --test conformal_coverage`; `cd train && uv run python -m bgo_train.conformal --check`; committed [`conformal-coverage.json`](../web/static/data/conformal-coverage.json) | within 2 percentage points of nominal across 8 levels for both wrappers | verified (committed artifact; observed max deviation 1.15 pp on 5,000 calibration and 15,000 held-out synthetic runs) |
+
+The conformal wrappers are split conformal on a linear-predictor voltage at the last sweep point and conformalised quantile regression on the local flow's central 90% `E_g` interval. Coverage is marginal and assumes calibration and evaluation runs are exchangeable; the artifact and the `/npe/` coverage dial state that assumption, and no guarantee is claimed for a shifted design, prior or model. The calibration/evaluation split is one seeded permutation of 20,000 runs and is never reused. `/npe/` shows the dial with an accessible table.
 
 The S5 target model is **M1** (the `T^η` prefactor), not the M4 named in the scene's issue. `observation_jacobian_reported` supports M0 and M1 only: M2–M4 parameterise their latent vectors through a transform, so a reported-coordinate Jacobian for them would mix latent and reported derivatives and make the two clouds incomparable. Both S5 clouds come from the same seven-point design and the same nominal 1.05 eV and ln B = 5.5, so the transport shows the effect of freeing η and nothing else. The page says so where the reader meets the numbers, and the deviation is recorded in the issue rather than hidden behind an M4 label.
 
@@ -190,6 +192,11 @@ cd train && uv run python -m bgo_train.reference --check
 # Evidence ledger (synthetic M1; dynesty evidence + NUTS/PSIS-LOO)
 cd train && uv run --with dynesty==3.2.0 python -m bgo_train.evidence
 cd train && uv run --with dynesty==3.2.0 python -m bgo_train.evidence --check
+
+# Conformal coverage artifact (offline; the artifact is committed)
+cd train && uv run python -m bgo_train.conformal --check
+# regenerate (about two minutes on CPU):
+cd train && uv run python -m bgo_train.conformal --write
 
 # Kalman-vs-HMC marginal likelihood (offline; the artifact is committed)
 cd train && uv run python -m bgo_train.thermal --check
