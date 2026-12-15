@@ -55,6 +55,8 @@ jobs:
         run: uv run python -m bgo_train.reference --check
       - name: Conformal coverage check
         run: uv run python -m bgo_train.conformal --check
+      - name: Gap-model comparison check
+        run: uv run python -m bgo_train.gap_models --check
 
   web:
     name: web

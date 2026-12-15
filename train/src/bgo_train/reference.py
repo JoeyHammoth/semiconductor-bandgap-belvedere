@@ -97,7 +97,7 @@ def _model(config: CaseConfig, dataset: Any):
         # Parameterising at 300 K removes the ln B-eta translation that makes
         # the raw (ln B, eta) posterior a narrow curved ridge.
         ln_b_ref = numpyro.sample("ln_b_ref", dist.Normal(8.0, 8.0))
-        if config.model in ("M1", "M2"):
+        if config.model in ("M1", "M2", "M2b"):
             eta = _truncated_normal("eta", 3.0, 1.0, 1.5, 5.0)
             parameters["eta"] = eta
         else:
@@ -117,6 +117,11 @@ def _model(config: CaseConfig, dataset: Any):
             "alpha_ev_per_k", 7.021e-4, 1.0e-4, 0.0, 2.0e-3
         )
         parameters["beta_k"] = _truncated_normal("beta_k", 1108.0, 150.0, 100.0, 3000.0)
+    if config.model == "M2b":
+        # O'Donnell and Chen (1991), Si single-oscillator fit: a_B = 37.995 meV,
+        # Theta_B = 25.5 meV / k_B = 295.916 K. The prior is broad around it.
+        parameters["a_b_ev"] = _truncated_normal("a_b_ev", 0.037995, 0.01, 0.001, 0.2)
+        parameters["theta_b_k"] = _truncated_normal("theta_b_k", 295.916, 60.0, 50.0, 1000.0)
     if config.model in ("M3", "M4"):
         parameters["ideality"] = _truncated_normal("ideality", 1.0, 0.15, 0.7, 1.6)
     if config.model == "M4":
@@ -230,6 +235,8 @@ def _initial_values(config: CaseConfig, dataset: Any) -> dict[str, float]:
         names = ["eg_ev", "ln_b_ref", "eta"]
     elif config.model == "M2":
         names = ["eg0_ev", "ln_b_ref", "eta", "alpha_ev_per_k", "beta_k"]
+    elif config.model == "M2b":
+        names = ["eg0_ev", "ln_b_ref", "eta", "a_b_ev", "theta_b_k"]
     else:
         names = ["eg0_ev", "ln_b_ref", "alpha_ev_per_k", "beta_k", "ideality"]
         if config.model == "M4":
@@ -243,6 +250,8 @@ def _initial_values(config: CaseConfig, dataset: Any) -> dict[str, float]:
         "eta": 3.0,
         "alpha_ev_per_k": 7.0e-4,
         "beta_k": 1108.0,
+        "a_b_ev": 0.037995,
+        "theta_b_k": 295.916,
         "ideality": 1.0,
         "series_resistance_ohm": 1.0,
     }
@@ -254,6 +263,8 @@ def _initial_values(config: CaseConfig, dataset: Any) -> dict[str, float]:
         "eta": 1.5,
         "alpha_ev_per_k": 1.0e-8,
         "beta_k": 100.0,
+        "a_b_ev": 1.0e-4,
+        "theta_b_k": 50.0,
         "ideality": 0.7,
         "series_resistance_ohm": 0.0,
     }
@@ -265,6 +276,8 @@ def _initial_values(config: CaseConfig, dataset: Any) -> dict[str, float]:
         "eta": 5.0,
         "alpha_ev_per_k": 2.0e-3,
         "beta_k": 3000.0,
+        "a_b_ev": 0.2,
+        "theta_b_k": 1000.0,
         "ideality": 1.6,
         "series_resistance_ohm": 50.0,
     }
@@ -316,10 +329,12 @@ def generate_reference(config: CaseConfig) -> dict[str, Any]:
 
     dataset = generate_dataset(config)
     initial_values = _initial_values(config, dataset)
+    target_accept = 0.999 if config.model == "M2b" else TARGET_ACCEPT
+    max_tree_depth = 14 if config.model == "M2b" else MAX_TREE_DEPTH
     kernel = NUTS(
         lambda: _model(config, dataset),
-        target_accept_prob=TARGET_ACCEPT,
-        max_tree_depth=MAX_TREE_DEPTH,
+        target_accept_prob=target_accept,
+        max_tree_depth=max_tree_depth,
         dense_mass=True,
         init_strategy=init_to_value(values=initial_values),
     )
@@ -348,8 +363,8 @@ def generate_reference(config: CaseConfig) -> dict[str, Any]:
                 "warmup": WARMUP,
                 "samples": SAMPLES,
                 "chains": CHAINS,
-                "target_accept_prob": TARGET_ACCEPT,
-                "max_tree_depth": MAX_TREE_DEPTH,
+                "target_accept_prob": target_accept,
+                "max_tree_depth": max_tree_depth,
             },
             **summary,
         },

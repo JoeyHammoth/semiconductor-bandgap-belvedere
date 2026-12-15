@@ -14,7 +14,7 @@ def test_manifest_is_synthetic_and_has_no_data_hash() -> None:
     manifest = json.loads((ROOT / "references" / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["synthetic"] is True
     assert "data_sha256" not in json.dumps(manifest)
-    assert len(manifest["cases"]) == 6
+    assert len(manifest["cases"]) == 7
     assert all(case["synthetic"] is True for case in manifest["cases"])
 
 
