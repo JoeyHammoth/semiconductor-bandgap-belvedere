@@ -21,7 +21,7 @@ Every scene runs its physics in Rust → WebAssembly in your browser, ships a ta
 | S4 | Sloppiness | [`/evidence/`](https://joeyhammoth.github.io/semiconductor-bandgap-belvedere/evidence/) | Fisher eigenvalues, the Cramér–Rao ellipse, a temperature-range slider |
 | S5 | Morph | [`/explore/`](https://joeyhammoth.github.io/semiconductor-bandgap-belvedere/explore/) | Sinkhorn coupling and displacement paths between two synthetic posteriors |
 | S6 | Thermal Twin | [`/thermal/`](https://joeyhammoth.github.io/semiconductor-bandgap-belvedere/thermal/) | UKF/RTS junction estimate, Matérn discrepancy, DMDc and grey-box constants, PID-versus-MPC race |
-| S7 | Crystal to Colour | planned | Band structure and DOS, an LED in its emitted colour, the CIE diagram |
+| S7 | Crystal to Colour | [`/colour/`](https://joeyhammoth.github.io/semiconductor-bandgap-belvedere/colour/) | EPM bands and DOS, infrared badged false-colour lamp, CIE 1931 diagram with an illustrative visible reference, Varshni vs Bose–Einstein comparison |
 | S8 | Next Measurement | [`/design/`](https://joeyhammoth.github.io/semiconductor-bandgap-belvedere/design/) | Expected information gain, the D-optimal pick, a reader-versus-designer game |
 | S10 | Evidence Ledger | [`/ledger/`](https://joeyhammoth.github.io/semiconductor-bandgap-belvedere/ledger/) | Evidence, Bayes factors, PSIS-LOO, Pareto-k and prior sensitivity |
 
@@ -33,7 +33,7 @@ Nothing is presented as measured when it is simulated. The original recordings w
 
 ## Status
 
-Phase 5: the design pair and the transport scene are in place. The thermal readouts, synthetic M0–M4 references, fail-closed diagnostics and MCLMC remain the foundation. The plan is in [Roadmap](Roadmap).
+Phase 6: EPM bands and DOS, the M2b Bose–Einstein reference, the gap-model comparison artifact and S7 Crystal to Colour are in place. The thermal readouts, synthetic M0–M4 references, fail-closed diagnostics and MCLMC remain the foundation. The plan is in [Roadmap](Roadmap).
 
 ## Where to go next
 

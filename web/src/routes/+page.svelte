@@ -79,9 +79,9 @@
     {
       id: 'S7',
       name: 'Crystal to Colour',
-      href: null,
+      href: 'colour/',
       text: 'Band structure and DOS, an LED in its emitted colour, the CIE diagram.',
-      shipped: false,
+      shipped: true,
     },
     {
       id: 'S8',
@@ -243,6 +243,7 @@
       <a href="ledger/">Ledger</a>
       <a href="npe/">Instant</a>
       <a href="thermal/">Thermal</a>
+      <a href="colour/">Colour</a>
       <a href="design/">Design</a>
       <a href="explore/">Morph</a>
       <a href="story/">Story</a>

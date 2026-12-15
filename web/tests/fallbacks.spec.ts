@@ -92,7 +92,7 @@ test('core story and published numbers stay reachable without WebGPU, WebGL2 or 
   await expect(page.getByRole('heading', { level: 1 })).toContainText('The line hides');
   // A non-dash receipt means the story component has hydrated its Next handler.
   await expect(page.getByTestId('receipt-data')).not.toHaveText('—', { timeout: 20_000 });
-  for (let step = 0; step < 6; step += 1) {
+  for (let step = 0; step < 7; step += 1) {
     await page.getByRole('button', { name: 'Next' }).click();
   }
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Read the ledger');

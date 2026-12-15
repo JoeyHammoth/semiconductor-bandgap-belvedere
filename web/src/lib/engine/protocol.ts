@@ -335,6 +335,60 @@ export interface NpeResult {
   weightsSha256: string;
 }
 
+export interface EpmRequest {
+  material: string;
+  pointsPerSegment: number;
+  dosGrid: number;
+  refine: number;
+}
+
+export interface EpmResult {
+  material: string;
+  latticeConstantAngstrom: number;
+  pathDistance: Float64Array;
+  pathLabelIndices: Uint32Array;
+  pathLabelNames: string[];
+  bandsEv: Float64Array;
+  pointCount: number;
+  bandCount: number;
+  planeWaveCount: number;
+  indirectGapEv: number;
+  directGapGammaEv: number;
+  gammaLGapEv: number;
+  gammaXGapEv: number;
+  cbmLabel: string;
+  cbmKFractional: Float64Array;
+  cbmT: number;
+  lMinusDeltaEv: number;
+  wavelengthNm: number;
+  infrared: boolean;
+  dosEnergiesEv: Float64Array;
+  dosDensityPerEv: Float64Array;
+  dosIntegral: number;
+  dosMeanEnergyEv: number;
+  dosGrid: number;
+  dosKPoints: number;
+  dosPlaneWaveCount: number;
+  dosBroadeningEv: number;
+}
+
+export interface ColourReportRequest {
+  gapEv: number;
+  temperatureK: number;
+}
+
+export interface ColourReportResult {
+  x: number;
+  y: number;
+  visible: boolean;
+  r: number;
+  g: number;
+  b: number;
+  wavelengthNm: number;
+  /** Flattened spectral locus `x, y` pairs. */
+  locusXy: Float64Array;
+}
+
 export interface SvgdComparisonRequest {
   model: string;
   temperatureK: Float64Array;
@@ -409,6 +463,8 @@ export type Request =
   | ({ id: number; kind: 'designGame' } & DesignGameRequest)
   | ({ id: number; kind: 'morph' } & MorphReportRequest)
   | ({ id: number; kind: 'npe' } & NpeRequest)
+  | ({ id: number; kind: 'epm' } & EpmRequest)
+  | ({ id: number; kind: 'colour' } & ColourReportRequest)
   | ({ id: number; kind: 'svgd' } & SvgdComparisonRequest);
 
 export type Response =
@@ -425,6 +481,8 @@ export type Response =
   | { id: number; ok: true; kind: 'designGame'; value: DesignGameResult }
   | { id: number; ok: true; kind: 'morph'; value: MorphReportResult }
   | { id: number; ok: true; kind: 'npe'; value: NpeResult }
+  | { id: number; ok: true; kind: 'epm'; value: EpmResult }
+  | { id: number; ok: true; kind: 'colour'; value: ColourReportResult }
   | { id: number; ok: true; kind: 'svgd'; value: SvgdComparisonResult }
   | { id: number; ok: false; error: string };
 
@@ -669,6 +727,49 @@ export interface WasmNpeOutput {
   free: () => void;
 }
 
+export interface WasmColourReportOutput {
+  readonly x: number;
+  readonly y: number;
+  readonly visible: boolean;
+  readonly r: number;
+  readonly g: number;
+  readonly b: number;
+  readonly wavelength_nm: number;
+  readonly locus_xy: Float64Array;
+  free: () => void;
+}
+
+export interface WasmEpmOutput {
+  readonly material: string;
+  readonly lattice_constant_angstrom: number;
+  readonly path_distance: Float64Array;
+  readonly path_label_indices: Uint32Array;
+  readonly path_label_names: string;
+  readonly bands_ev: Float64Array;
+  readonly point_count: number;
+  readonly band_count: number;
+  readonly plane_wave_count: number;
+  readonly indirect_gap_ev: number;
+  readonly direct_gap_gamma_ev: number;
+  readonly gamma_l_gap_ev: number;
+  readonly gamma_x_gap_ev: number;
+  readonly cbm_label: string;
+  readonly cbm_k_fractional: Float64Array;
+  readonly cbm_t: number;
+  readonly l_minus_delta_ev: number;
+  readonly wavelength_nm: number;
+  readonly infrared: boolean;
+  readonly dos_energies_ev: Float64Array;
+  readonly dos_density_per_ev: Float64Array;
+  readonly dos_integral: number;
+  readonly dos_mean_energy_ev: number;
+  readonly dos_grid: number;
+  readonly dos_k_points: number;
+  readonly dos_plane_wave_count: number;
+  readonly dos_broadening_ev: number;
+  free: () => void;
+}
+
 export interface WasmSvgdOutput {
   readonly parameter_names: string;
   readonly parameter_count: number;
@@ -696,6 +797,13 @@ export interface CoreModule {
   initSync?: (init: { module: WebAssembly.Module }) => unknown;
   core_version: () => string;
   varshni_gap: (eg0: number, alpha: number, beta: number, temperature: number) => number;
+  run_epm_report: (
+    material: string,
+    pointsPerSegment: number,
+    dosGrid: number,
+    refine: number,
+  ) => WasmEpmOutput;
+  run_colour_report: (gapEv: number, temperatureK: number) => WasmColourReportOutput;
   ideal_diode_voltage: (
     current: number,
     temperature: number,

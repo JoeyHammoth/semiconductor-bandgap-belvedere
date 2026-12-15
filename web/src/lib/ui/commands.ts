@@ -38,6 +38,7 @@ const ROUTE_COPY: Record<string, { label: string; hint: string }> = {
   ledger: { label: 'Evidence Ledger', hint: 'Evidence, Bayes factors, LOO and verdict' },
   npe: { label: 'Instant posterior', hint: 'Frozen flow, calibration and coverage dial' },
   thermal: { label: 'Thermal Twin', hint: 'UKF/RTS, Matérn discrepancy, DMDc and control race' },
+  colour: { label: 'Crystal to Colour', hint: 'EPM bands, DOS, infrared badge and CIE diagram' },
   design: { label: 'Next Measurement', hint: 'EIG terrain and the designer game' },
   explore: { label: 'Morph', hint: 'Posterior transport from M0 to M1' },
   story: { label: 'Guided story', hint: 'Caption steps through the instrument' },

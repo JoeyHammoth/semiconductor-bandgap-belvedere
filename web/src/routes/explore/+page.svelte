@@ -279,6 +279,7 @@
       <a href="../npe/">Instant</a>
       <a href="../thermal/">Thermal</a>
       <a href="../design/">Design</a>
+      <a href="../colour/">Colour</a>
       <a href="../explore/" aria-current="page">Morph</a>
       <a href="../story/">Story</a>
       <button class="theme" type="button" onclick={toggleTheme} aria-pressed={daylight}>

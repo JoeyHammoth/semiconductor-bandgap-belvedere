@@ -10,7 +10,7 @@ Eight phases. The MVP is **v0.1.0** at the end of Phase 3. Every phase is a GitH
 | 3 — Amortised inference and MVP | done | NPE engine, calibration, PWA, **v0.1.0** | [#4](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/4) |
 | 4 — Thermal twin | done | UKF/RTS, GP discrepancy, Matérn SDE, DMDc, grey-box, control race, S6 | [#5](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/5) |
 | 5 — Design and transport | done | EIG recommender, D-optimal designer, S8, Sinkhorn, S5, conformal coverage | [#6](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/6) |
-| 6 — Crystal to colour | next | EPM, DOS, S7, Bose–Einstein evidence | [#7](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/7) |
+| 6 — Crystal to colour | landed | EPM, DOS, S7, Bose–Einstein evidence | [#7](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/7) |
 | 7 — Polish and stretch | in progress | tour, share card, OG image, command palette, cross-browser matrix, KPM, constellation | [#8](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/8) |
 
 ## Phase 5 completion
@@ -26,11 +26,11 @@ Eight phases. The MVP is **v0.1.0** at the end of Phase 3. Every phase is a GitH
 
 ## Phase 6 tasks
 
-| Task | Issue |
-|---|---|
-| `bgo-epm`: lattice, Hamiltonian, eigensolvers, DOS | [#151](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/151) |
-| M2b Bose–Einstein gap model and Varshni evidence comparison | [#152](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/152) |
-| S7 Crystal to Colour route, scene, IR badge, degradation paths | [#153](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/153) |
+| Task | Issue | State |
+|---|---|---|
+| `bgo-epm`: lattice, Hamiltonian, eigensolvers, DOS | [#151](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/151) | landed (PR #155) |
+| M2b Bose–Einstein gap model and Varshni evidence comparison | [#152](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/152) | landed |
+| S7 Crystal to Colour route, scene, IR badge, degradation paths | [#153](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/153) | landed |
 
 ## Phase 7 progress
 

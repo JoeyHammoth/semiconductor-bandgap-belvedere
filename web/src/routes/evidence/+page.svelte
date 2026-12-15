@@ -270,6 +270,7 @@
       <a href="#s3">S3</a>
       <a href="#s4">S4</a>
       <a href="../ledger/">Ledger</a>
+      <a href="../colour/">Colour</a>
       <a href="../explore/">Morph</a>
       <button class="theme" type="button" onclick={toggleTheme} aria-pressed={daylight}>
         {daylight ? 'Darkroom' : 'Daylight'}
