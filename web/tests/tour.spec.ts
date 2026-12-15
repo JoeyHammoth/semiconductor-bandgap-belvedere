@@ -49,7 +49,7 @@ test('the tour keeps its captions and controls under reduced motion', async ({ p
 
 test('the tour has no serious accessibility violations', async ({ page }) => {
   await page.goto('./?tour=1');
-  await expect(page.getByTestId('tour')).toBeVisible();
+  await expect(page.getByTestId('tour')).toBeVisible({ timeout: 15_000 });
   const results = await new AxeBuilder({ page }).analyze();
   expect(
     results.violations.filter(

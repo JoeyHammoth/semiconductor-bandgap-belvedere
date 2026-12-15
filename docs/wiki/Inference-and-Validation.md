@@ -44,10 +44,12 @@ Each claim has a test, a tolerance and an evidence location in [`docs/validation
 | EIG vs the analytic mutual information | within two Monte Carlo standard errors | verified (largest gap 0.035 bits) |
 | Sinkhorn vs exact 1D transport | ≤ 1e-6 after convergence | verified (6.9e-18 at `epsilon = 1e-3`) |
 | S5 paths hit both endpoints | bit-identical; linear in `t` | verified (unit) |
-| Thermal twin: UKF/RTS, GP, Matérn, DMDc, grey-box | tolerances in the table | verified (unit + Chromium S6) |
+| Thermal twin: UKF/RTS, GP, Matérn, DMDc, grey-box | tolerances in the table | verified (unit + CI e2e; Chromium, Firefox, WebKit) |
+| Cross-browser matrix | every route asserted on all three engines | verified (CI; Chromium, Firefox, WebKit) |
+| Forced degradation paths (§6.7) | hero chain, S3 WASM fallback, core story without WebGPU/WebGL2/WASM | verified (CI; remaining gaps in [#150](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/150) and [#7](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/7)) |
 | M0 reproduces report Table 1 | within report uncertainty | **unavailable** — recordings lost |
-| Si/Ge band edges vs literature EPM | ≤ 0.1 eV | pending |
-| Conformal coverage | within 2% of nominal | pending |
+| Si/Ge band edges vs literature EPM | ≤ 0.1 eV | pending (Phase 6, [#151](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/151)) |
+| Conformal coverage | within 2% of nominal | verified (max deviation 1.15 pp across 8 levels; split conformal and CQR, 5,000 calibration + 15,000 held-out synthetic runs; committed `conformal-coverage.json` and `/npe/` dial) |
 
 **Verified means a test ran and its evidence is committed.** **Pending** means the test does not exist yet. **Unavailable** means the input needed to make the claim no longer exists. Nothing on the site may claim a result this table has not measured.
 

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Cross-browser e2e: the heavy WASM scenes (`/infer`, `/evidence`, `/explore`, `/design`, `/npe`, `/thermal`, offline PWA) now run on Chromium, Firefox and WebKit instead of being skipped to Chromium. `web/tests/fallbacks.spec.ts` forces the hero WebGPU → WebGL2 → static chain, S3's WebGPU-absent WASM path, and the core story plus published numbers with WebGPU, WebGL2 and WASM absent; the landing page falls back to its recorded 250/300/350 K table when the core cannot load. Remaining §6.7 gaps are tracked in #150 and #7.
 - `web/scripts/og-image.mjs` renders `web/static/og.png` (1200 × 630) from the built landing page at its pinned 300 K state under reduced motion; the layout head emits `og:image`, `og:image:width`, `og:image:height` and `twitter:card` with an absolute URL that follows the base path. CI runs `--check` and a Playwright `og.spec.ts` test. This is the site card, not the repository social preview in #64.
 - Keyboard command palette (`Ctrl-K` / `⌘K`) in the layout: fuzzy jump to every route (discovered from `src/routes/**/+page.svelte`), plus the guided tour, share-card export and copy-permalink actions; combobox/listbox semantics with `aria-activedescendant`, focus restoration and no entrance animation under reduced motion.
 - `bgo-infer::conformal` adds split conformal prediction and conformalised quantile regression wrappers with a seeded calibration/evaluation split, plus the conformal quantile convention (`ceil((n + 1)(1 - alpha))`-th smallest score).

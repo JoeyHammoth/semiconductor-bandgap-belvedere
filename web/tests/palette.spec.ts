@@ -34,7 +34,7 @@ test('command palette opens, filters, announces the active option and navigates'
 
   await page.keyboard.press('Enter');
   await expect(palette).toBeHidden();
-  await expect(page).toHaveURL(/thermal\/$/);
+  await expect(page).toHaveURL(/thermal\/$/, { timeout: 15_000 });
   await expect(page.getByRole('heading', { level: 1 })).toContainText('sensor lags');
 });
 

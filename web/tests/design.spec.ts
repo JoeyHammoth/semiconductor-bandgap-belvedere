@@ -1,11 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test('S8 draws the engine EIG terrain and plays the designer game', async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName !== 'chromium', 'one WASM EIG grid is enough for CI time');
+test('S8 draws the engine EIG terrain and plays the designer game', async ({ page }) => {
   await page.goto('design/');
   await expect(page.getByTestId('design-terrain')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('design-recommended')).toContainText('280 K · 0.1 mA');

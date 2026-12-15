@@ -23,8 +23,7 @@ test('infer route has no serious accessibility violations', async ({ page }) => 
   expect(serious).toEqual([]);
 });
 
-test('a production M0 run renders the fail-closed result', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'one production sampler run is enough for CI time');
+test('a production M0 run renders the fail-closed result', async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto('infer/');
   const run = page.getByRole('button', { name: /run m0 inference/i });

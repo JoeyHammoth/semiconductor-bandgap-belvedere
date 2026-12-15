@@ -1,11 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test('NPE page runs the frozen flow and shows calibrated summaries', async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName !== 'chromium', 'one flow run is enough for CI time');
+test('NPE page runs the frozen flow and shows calibrated summaries', async ({ page }) => {
   await page.goto('npe/');
   const run = page.getByTestId('npe-run');
   await expect(run).toBeEnabled({ timeout: 30_000 });
@@ -73,12 +69,7 @@ test('PWA manifest and service worker are registered', async ({ page }) => {
   await expect.poll(async () => page.evaluate(() => 'serviceWorker' in navigator)).toBe(true);
 });
 
-test('PWA serves a navigation offline after the worker activates', async ({
-  page,
-  context,
-  browserName,
-}) => {
-  test.skip(browserName !== 'chromium', 'service-worker offline navigation is one Chromium run');
+test('PWA serves a navigation offline after the worker activates', async ({ page, context }) => {
   await page.goto('');
   await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.ready;

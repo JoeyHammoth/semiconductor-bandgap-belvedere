@@ -10,6 +10,15 @@
   // labelled as literature in the UI; never presented as a measured value.
   const SI = { eg0: 1.1557, alpha: 7.021e-4, beta: 1108 };
 
+  // Recorded output of the Rust/WASM core at the three table temperatures.
+  // Used only when the core cannot load, so the published readout and static
+  // table stay reachable with WASM absent; it is labelled as a fallback.
+  const STATIC_TABLE = [
+    { t: 250, eg: 1.123 },
+    { t: 300, eg: 1.111 },
+    { t: 350, eg: 1.097 },
+  ];
+
   let pool: EnginePool | null = null;
   let backend = $state<'detecting' | 'webgpu' | 'webgl2' | 'static'>('detecting');
   let daylight = $state(false);
@@ -143,6 +152,11 @@
 
   async function readGap(t: number) {
     if (!pool) return;
+    if (!available) {
+      const recorded = STATIC_TABLE.find((row) => row.t === Math.round(t));
+      gap = recorded ? recorded.eg : null;
+      return;
+    }
     const result = await pool.varshni(SI.eg0, SI.alpha, SI.beta, t);
     if (result.ok && typeof result.value === 'number') {
       gap = result.value;
@@ -172,6 +186,9 @@
         available = false;
         core = 'unavailable';
         error = `core not built: ${ready.error}`;
+        table = STATIC_TABLE;
+        const recorded = STATIC_TABLE.find((row) => row.t === Math.round(temperature));
+        gap = recorded ? recorded.eg : null;
         return;
       }
       available = true;
@@ -264,6 +281,12 @@
               physics audit
             </a>. Computed in Rust/WASM, not in this component.
           </p>
+          {#if !available && error}
+            <p class="caveat" data-testid="readout-fallback">
+              Static fallback: the recorded table value, not a live reading. The Rust/WASM core is
+              unavailable in this browser.
+            </p>
+          {/if}
         </div>
 
         <div class="controls">

@@ -42,6 +42,8 @@ test('the share card downloads a 1200x630 PNG named for the current reading', as
 
   await expect(page.getByTestId('share-status')).toContainText('Saved');
 
-  // The card is composed and encoded locally.
-  expect(requests).toEqual([]);
+  // The card is composed and encoded locally. WebKit can still fetch the
+  // service-worker script after `ready` settles; that is page setup, not export.
+  const exportRequests = requests.filter((url) => !/\/service-worker\.js$/.test(url));
+  expect(exportRequests).toEqual([]);
 });
