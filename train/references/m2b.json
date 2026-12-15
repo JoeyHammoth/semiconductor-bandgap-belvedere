@@ -7,7 +7,7 @@
       "source": "O'Donnell and Chen (1991), Si single-oscillator fit"
     },
     "case_id": "m2b",
-    "config_sha256": "b0ac112d5a014832ab62c5f8425e8a94da945342e0bce551bfa718b1801b2cde",
+    "config_sha256": "181f87e7336486139f3d2188b4eb9eb727bd619010a246565dd6d0f418027e53",
     "data": {
       "current_a": 0.0003,
       "points": 41,
