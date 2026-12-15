@@ -1,11 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test('S5 transports the M0 particles onto M1 using the engine paths', async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName !== 'chromium', 'one 500-particle transport is enough for CI time');
+test('S5 transports the M0 particles onto M1 using the engine paths', async ({ page }) => {
   await page.goto('explore/');
   await expect(page.getByTestId('morph')).toBeVisible({ timeout: 120_000 });
 

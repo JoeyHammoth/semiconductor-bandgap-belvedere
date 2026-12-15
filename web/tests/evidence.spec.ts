@@ -20,11 +20,7 @@ test('evidence route exposes both synthetic scenes and the S4 report', async ({ 
   await expect(page.getByText(/Fisher spectrum, stiffest first/i)).toBeVisible();
 });
 
-test('S2 runs the Rust nested sampler and exposes a scrubbable trace', async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName !== 'chromium', 'one nested-sampling browser run is enough for CI time');
+test('S2 runs the Rust nested sampler and exposes a scrubbable trace', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('evidence/');
   const run = page.getByRole('button', { name: /run nested sampling/i });
@@ -35,8 +31,7 @@ test('S2 runs the Rust nested sampler and exposes a scrubbable trace', async ({
   await expect(page.getByText(/closed-form/i).first()).toBeVisible();
 });
 
-test('S2 scrubber responds to keyboard navigation', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'one nested-sampling browser run is enough for CI time');
+test('S2 scrubber responds to keyboard navigation', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('evidence/');
   const run = page.getByRole('button', { name: /run nested sampling/i });
@@ -55,8 +50,7 @@ test('S2 scrubber responds to keyboard navigation', async ({ page, browserName }
   await expect.poll(async () => Number(await scrub.inputValue())).toBeGreaterThan(0);
 });
 
-test('S3 runs SVGD against MCLMC and reports sliced-W2', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'one SVGD browser run is enough for CI time');
+test('S3 runs SVGD against MCLMC and reports sliced-W2', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('evidence/');
   const run = page.getByRole('button', { name: /run svgd/i });
