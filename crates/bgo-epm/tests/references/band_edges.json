@@ -1,0 +1,23 @@
+{
+  "note": "Reference EPM band edges from the Cohen-Bergstresser form factors at the 113-plane-wave converged basis (|G|^2 <= 20). Si uses a = 5.43 A, V3 = -0.21, V8 = +0.04, V11 = +0.08 Ry; Ge uses a = 5.66 A, V3 = -0.23, V8 = +0.01, V11 = +0.06 Ry. Values were computed with an independent NumPy eigensolver and agree with the published converged-basis Si EPM gap of 0.821 eV (Cohen and Bergstresser, Phys. Rev. 141, 789 (1966), Table II).",
+  "source": "Cohen and Bergstresser (1966), Phys. Rev. 141, 789, Table II; independent NumPy reference",
+  "tolerance_ev": 0.1,
+  "materials": {
+    "Si": {
+      "indirect_gap_ev": 0.824,
+      "cbm_label": "Δ",
+      "cbm_t": 0.86,
+      "direct_gap_gamma_ev": 3.423,
+      "gamma_l_gap_ev": 1.879,
+      "gamma_x_gap_ev": 0.950
+    },
+    "Ge": {
+      "indirect_gap_ev": 0.956,
+      "cbm_label": "L",
+      "cbm_t": 1.0,
+      "direct_gap_gamma_ev": 1.222,
+      "gamma_l_gap_ev": 0.956,
+      "gamma_x_gap_ev": 1.176
+    }
+  }
+}

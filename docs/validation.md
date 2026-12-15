@@ -27,7 +27,7 @@ Table 1 intercept reproduction is not pending: it is **unavailable**. No authent
 | Gap models return `E_g(0)` at 0 K and the audited values at 300 K | `cargo test -p bgo-physics gap::` | ≤ 5e-5 eV | verified (unit) |
 | CIE fit and sRGB conversion follow the cited approximation | `cargo test -p bgo-physics colour::` | 555 nm y ±0.01; equal-energy white ±5e-4; 6500 K ±0.01 of D65 | verified (unit) |
 | Two-current identity holds on noiseless data | `cargo test -p bgo-physics diode::tests::two_current` | ≤ 1e-10 V | verified (unit) |
-| Hamiltonian is real symmetric | Hermiticity residual | ≤ 1e-12 | pending |
+| Hamiltonian is real symmetric | `cargo test -p bgo-epm --test epm_validation hamiltonian_is_real_symmetric` | ≤ 1e-12 | verified (unit; residual is exactly 0 on the 113-plane-wave Si basis at Γ, X and L) |
 
 ## 3. Samplers
 
@@ -105,8 +105,9 @@ The S5 paths are the coupling's **hard assignment**: each source particle follow
 | RTS smoothing improves RMSE | `cargo test -p bgo-ssm ukf::tests::rts_smoothing_beats_the_filter_on_the_synthetic_run`; five seeds | strictly lower RMSE | verified (unit; e.g. 0.0130 → 0.0115 K on the default seed, lower on every seed) |
 | DMDc recovers simulated eigenvalues on a known plant with noiseless output | `cargo test -p bgo-ssm dmd::tests::recovers_the_chain_exactly_without_measurement_noise`; synthetic ARX fixture | ≤ 1% on |λ| | verified (unit; max 1.5e-10 on |λ|, 3.7e-10 on τ) |
 | Kalman marginal likelihood agrees with a full latent-state HMC estimate | `cd train && uv run python -m bgo_train.thermal --check`; committed [`thermal_kalman_hmc.json`](../train/tests/references/thermal_kalman_hmc.json) | ≤ 0.5 nats; posterior mean and sd within 0.05 K | verified (offline artifact; difference +0.108 nats, max mean 0.0012 K, max sd 0.0015 K; monthly fresh HMC re-run within 0.15 nats and 0.05 K) |
-| Si/Ge band edges match literature EPM | committed reference table | ≤ 0.1 eV, ordering exact | pending |
-| DOS is normalised and converged | k-point refinement | integral drift ≤ 1% | pending |
+| Si/Ge band edges match literature EPM | `cargo test -p bgo-epm --test epm_validation band_edges_match_the_committed_epm_reference_within_tolerance` against [`crates/bgo-epm/tests/references/band_edges.json`](../crates/bgo-epm/tests/references/band_edges.json) | ≤ 0.1 eV, ordering exact | verified (unit; 113-plane-wave Cohen–Bergstresser basis; Si Δ valley at 0.86 X with gap 0.824 eV against 0.824 reference, Ge L valley with gap 0.956 eV against 0.956 reference; Si CBM below L and Γ, Ge CBM at L below Δ and Γ) |
+| DOS is normalised and converged | `cargo test -p bgo-epm --test epm_validation dos_is_normalised_and_converged_with_k_point_count`; 51-plane-wave basis, 6³ vs 8³ k-mesh | integral drift ≤ 1% | verified (unit; both integrals equal 1 to round-off and the mean-energy drift is under 1%) |
+| Γ-point degeneracies are reproduced by QL and block Lanczos | `cargo test -p bgo-epm --test epm_validation gamma_point_degeneracies_are_reproduced_by_both_eigensolvers` | valence Γ25′ and conduction Γ15 spreads ≤ 1e-7 Ry; QL and Lanczos agree to ≤ 1e-4 eV | verified (unit; also checked at a general k-point to ≤ 5e-4 eV) |
 
 ## 7. UI, accessibility and budgets
 

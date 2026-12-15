@@ -3046,6 +3046,240 @@ fn run_morph_report_impl(particles: u32, seed: u32) -> Result<MorphReportOutput,
     })
 }
 
+/// Empirical pseudopotential report for S7: bands along the k-path, band
+/// edges, emission wavelength and the normalised density of states.
+#[wasm_bindgen]
+pub struct EpmReportOutput {
+    material: String,
+    lattice_constant_angstrom: f64,
+    path_distance: Vec<f64>,
+    path_label_indices: Vec<u32>,
+    path_label_names: String,
+    bands_ev: Vec<f64>,
+    point_count: u32,
+    band_count: u32,
+    plane_wave_count: u32,
+    indirect_gap_ev: f64,
+    direct_gap_gamma_ev: f64,
+    gamma_l_gap_ev: f64,
+    gamma_x_gap_ev: f64,
+    cbm_label: String,
+    cbm_k_fractional: Vec<f64>,
+    cbm_t: f64,
+    l_minus_delta_ev: f64,
+    wavelength_nm: f64,
+    infrared: bool,
+    dos_energies_ev: Vec<f64>,
+    dos_density_per_ev: Vec<f64>,
+    dos_integral: f64,
+    dos_mean_energy_ev: f64,
+    dos_grid: u32,
+    dos_k_points: u32,
+    dos_plane_wave_count: u32,
+    dos_broadening_ev: f64,
+}
+
+#[wasm_bindgen]
+impl EpmReportOutput {
+    #[wasm_bindgen(getter)]
+    pub fn material(&self) -> String {
+        self.material.clone()
+    }
+    #[wasm_bindgen(getter)]
+    pub fn lattice_constant_angstrom(&self) -> f64 {
+        self.lattice_constant_angstrom
+    }
+    #[wasm_bindgen(getter)]
+    pub fn path_distance(&self) -> Vec<f64> {
+        self.path_distance.clone()
+    }
+    #[wasm_bindgen(getter)]
+    pub fn path_label_indices(&self) -> Vec<u32> {
+        self.path_label_indices.clone()
+    }
+    #[wasm_bindgen(getter)]
+    pub fn path_label_names(&self) -> String {
+        self.path_label_names.clone()
+    }
+    /// Point-major band energies in eV relative to the valence-band maximum.
+    #[wasm_bindgen(getter)]
+    pub fn bands_ev(&self) -> Vec<f64> {
+        self.bands_ev.clone()
+    }
+    #[wasm_bindgen(getter)]
+    pub fn point_count(&self) -> u32 {
+        self.point_count
+    }
+    #[wasm_bindgen(getter)]
+    pub fn band_count(&self) -> u32 {
+        self.band_count
+    }
+    #[wasm_bindgen(getter)]
+    pub fn plane_wave_count(&self) -> u32 {
+        self.plane_wave_count
+    }
+    #[wasm_bindgen(getter)]
+    pub fn indirect_gap_ev(&self) -> f64 {
+        self.indirect_gap_ev
+    }
+    #[wasm_bindgen(getter)]
+    pub fn direct_gap_gamma_ev(&self) -> f64 {
+        self.direct_gap_gamma_ev
+    }
+    #[wasm_bindgen(getter)]
+    pub fn gamma_l_gap_ev(&self) -> f64 {
+        self.gamma_l_gap_ev
+    }
+    #[wasm_bindgen(getter)]
+    pub fn gamma_x_gap_ev(&self) -> f64 {
+        self.gamma_x_gap_ev
+    }
+    #[wasm_bindgen(getter)]
+    pub fn cbm_label(&self) -> String {
+        self.cbm_label.clone()
+    }
+    #[wasm_bindgen(getter)]
+    pub fn cbm_k_fractional(&self) -> Vec<f64> {
+        self.cbm_k_fractional.clone()
+    }
+    #[wasm_bindgen(getter)]
+    pub fn cbm_t(&self) -> f64 {
+        self.cbm_t
+    }
+    #[wasm_bindgen(getter)]
+    pub fn l_minus_delta_ev(&self) -> f64 {
+        self.l_minus_delta_ev
+    }
+    #[wasm_bindgen(getter)]
+    pub fn wavelength_nm(&self) -> f64 {
+        self.wavelength_nm
+    }
+    #[wasm_bindgen(getter)]
+    pub fn infrared(&self) -> bool {
+        self.infrared
+    }
+    #[wasm_bindgen(getter)]
+    pub fn dos_energies_ev(&self) -> Vec<f64> {
+        self.dos_energies_ev.clone()
+    }
+    #[wasm_bindgen(getter)]
+    pub fn dos_density_per_ev(&self) -> Vec<f64> {
+        self.dos_density_per_ev.clone()
+    }
+    #[wasm_bindgen(getter)]
+    pub fn dos_integral(&self) -> f64 {
+        self.dos_integral
+    }
+    #[wasm_bindgen(getter)]
+    pub fn dos_mean_energy_ev(&self) -> f64 {
+        self.dos_mean_energy_ev
+    }
+    #[wasm_bindgen(getter)]
+    pub fn dos_grid(&self) -> u32 {
+        self.dos_grid
+    }
+    #[wasm_bindgen(getter)]
+    pub fn dos_k_points(&self) -> u32 {
+        self.dos_k_points
+    }
+    #[wasm_bindgen(getter)]
+    pub fn dos_plane_wave_count(&self) -> u32 {
+        self.dos_plane_wave_count
+    }
+    #[wasm_bindgen(getter)]
+    pub fn dos_broadening_ev(&self) -> f64 {
+        self.dos_broadening_ev
+    }
+}
+
+/// Run the EPM calculation for one material.
+///
+/// `material` is `Si` or `Ge`. `points_per_segment` sets the k-path sampling,
+/// `dos_grid` the k-mesh per axis, and `refine` the band-edge search samples
+/// along Gamma-X and Gamma-L. Lower values are the reduced fallback path; the
+/// result is deterministic for fixed inputs.
+#[wasm_bindgen]
+pub fn run_epm_report(
+    material: &str,
+    points_per_segment: u32,
+    dos_grid: u32,
+    refine: u32,
+) -> Result<EpmReportOutput, JsValue> {
+    run_epm_report_impl(material, points_per_segment, dos_grid, refine)
+        .map_err(|error| JsValue::from_str(&error))
+}
+
+fn run_epm_report_impl(
+    material_name: &str,
+    points_per_segment: u32,
+    dos_grid: u32,
+    refine: u32,
+) -> Result<EpmReportOutput, String> {
+    use bgo_epm::{
+        band_edges, bands_along_path, compute_dos, sample_k_path, vbm_at_gamma_ev, Material,
+        PlaneWaveBasis, CONVERGED_CUTOFF_SQUARED, DOS_CUTOFF_SQUARED, K_PATH_LABELS,
+    };
+    let material = Material::from_name(material_name)
+        .ok_or_else(|| format!("unknown EPM material {material_name:?}"))?;
+    let basis = PlaneWaveBasis::new(material, CONVERGED_CUTOFF_SQUARED);
+    let points = sample_k_path(points_per_segment.max(1) as usize);
+    let vbm_ev = vbm_at_gamma_ev(material, &basis);
+    let band_count = 8u32;
+    let bands = bands_along_path(material, &basis, &points, band_count as usize, vbm_ev);
+    let path_distance: Vec<f64> = points.iter().map(|point| point.distance).collect();
+    let mut path_label_indices = Vec::new();
+    for (index, point) in points.iter().enumerate() {
+        if point.label_index.is_some() {
+            path_label_indices.push(index as u32);
+        }
+    }
+    let edges = band_edges(material, &basis, refine.max(4) as usize);
+    let wavelength_nm = Material::wavelength_nm(edges.indirect_gap_ev);
+    let dos_basis = PlaneWaveBasis::new(material, DOS_CUTOFF_SQUARED);
+    let dos = compute_dos(
+        material,
+        &dos_basis,
+        dos_grid.clamp(2, 12),
+        band_count as usize,
+        0.35,
+        180,
+    );
+    let dos_energies_ev: Vec<f64> = dos
+        .energies_ev
+        .iter()
+        .map(|energy| energy - vbm_ev)
+        .collect();
+    Ok(EpmReportOutput {
+        material: material.name().to_string(),
+        lattice_constant_angstrom: material.parameters().lattice_constant_angstrom,
+        path_distance,
+        path_label_indices,
+        path_label_names: K_PATH_LABELS.join(","),
+        bands_ev: bands,
+        point_count: points.len() as u32,
+        band_count,
+        plane_wave_count: basis.len() as u32,
+        indirect_gap_ev: edges.indirect_gap_ev,
+        direct_gap_gamma_ev: edges.direct_gap_gamma_ev,
+        gamma_l_gap_ev: edges.gamma_l_gap_ev,
+        gamma_x_gap_ev: edges.gamma_x_gap_ev,
+        cbm_label: edges.cbm_label.to_string(),
+        cbm_k_fractional: edges.cbm_k_fractional.to_vec(),
+        cbm_t: edges.cbm_t,
+        l_minus_delta_ev: edges.l_minus_delta_ev,
+        wavelength_nm,
+        infrared: wavelength_nm > 780.0,
+        dos_energies_ev,
+        dos_density_per_ev: dos.density_per_ev,
+        dos_integral: dos.integral,
+        dos_mean_energy_ev: dos.mean_energy_ev - vbm_ev,
+        dos_grid: dos.grid,
+        dos_k_points: dos.k_points,
+        dos_plane_wave_count: dos_basis.len() as u32,
+        dos_broadening_ev: dos.broadening_ev,
+    })
+}
+
 /// Column mean and standard deviation of a flat, particle-major cloud.
 fn column_sd(flat: &[f64], axis: usize, fallback: f64) -> (f64, f64) {
     let count = flat.len() / 2;
@@ -3118,6 +3352,34 @@ mod tests {
             output.sinkhorn_converged(),
             elapsed.as_secs_f64() * 1.0e3
         );
+    }
+
+    #[test]
+    fn epm_report_returns_si_and_ge_band_edges_and_dos() {
+        let si = run_epm_report_impl("Si", 4, 4, 24).expect("Si report");
+        assert_eq!(si.material(), "Si");
+        assert_eq!(si.plane_wave_count(), 113);
+        assert_eq!(si.point_count(), 21);
+        assert_eq!(si.bands_ev().len(), 21 * 8);
+        assert_eq!(si.cbm_label(), "Δ");
+        assert!((si.indirect_gap_ev() - 0.824).abs() <= 0.1);
+        assert!(si.infrared());
+        assert!(si.wavelength_nm() > 780.0 && si.wavelength_nm().is_finite());
+        assert_eq!(si.dos_k_points(), 64);
+        assert!((si.dos_integral() - 1.0).abs() <= 0.01);
+        assert!(si
+            .dos_density_per_ev()
+            .iter()
+            .all(|value| value.is_finite() && *value >= 0.0));
+        assert!(si.bands_ev().iter().all(|value| value.is_finite()));
+
+        let ge = run_epm_report_impl("Ge", 4, 4, 24).expect("Ge report");
+        assert_eq!(ge.material(), "Ge");
+        assert_eq!(ge.cbm_label(), "L");
+        assert!((ge.indirect_gap_ev() - 0.956).abs() <= 0.1);
+        assert!(ge.infrared());
+        assert!((ge.dos_integral() - 1.0).abs() <= 0.01);
+        assert!(run_epm_report_impl("Sn", 4, 4, 24).is_err());
     }
 
     #[test]
