@@ -835,7 +835,7 @@
                   d="M60 10 A38 38 0 0 0 22 48 C22 70 36 82 40 102 L80 102 C84 82 98 70 98 48 A38 38 0 0 0 60 10 Z"
                   style:fill={lampColour}
                 />
-                <rect x="40" y="102" width="40" height="10" rx="3" style:fill="#8b93a5" />
+                <rect class="lamp-base" x="40" y="102" width="40" height="10" rx="3" />
               </svg>
             </div>
             <div>
@@ -1316,9 +1316,9 @@
   }
   .badge {
     display: inline-block;
-    border-color: #e83e75;
-    color: #ffc2d4;
-    background: color-mix(in oklch, #e83e75 18%, transparent);
+    border-color: var(--ir);
+    color: var(--ink);
+    background: color-mix(in oklch, var(--ir) 18%, transparent);
   }
   .badge.visible {
     border-color: var(--accent);
@@ -1388,19 +1388,19 @@
     width: 100%;
     height: auto;
     display: block;
-    background: #090b10;
+    background: var(--bg);
     border-radius: 10px;
   }
   .axis {
-    stroke: #5a6272;
+    stroke: var(--ink-dim);
     stroke-width: 1;
   }
   .gridline {
-    stroke: #242a36;
+    stroke: color-mix(in oklch, var(--ink-dim) 25%, transparent);
     stroke-width: 1;
   }
   .tick {
-    fill: #9aa3b5;
+    fill: var(--ink-dim);
     font-family: var(--font-mono);
     font-size: 10px;
   }
@@ -1408,10 +1408,10 @@
     stroke: var(--accent);
   }
   .conduction {
-    stroke: #7ea6e8;
+    stroke: var(--ink-dim);
   }
   .gap-line {
-    stroke: #f4f6fb;
+    stroke: var(--ink);
     stroke-width: 1.4;
     stroke-dasharray: 5 4;
   }
@@ -1419,10 +1419,10 @@
     fill: var(--accent);
   }
   .cbm {
-    fill: #7ea6e8;
+    fill: var(--ink-dim);
   }
   .gap-label {
-    fill: #e6e9f1;
+    fill: var(--ink);
     font-family: var(--font-mono);
     font-size: 10px;
   }
@@ -1433,11 +1433,11 @@
     fill: color-mix(in oklch, var(--accent) 10%, transparent);
   }
   .locus {
-    stroke: #d9dde8;
+    stroke: var(--ink-dim);
     stroke-width: 1.5;
   }
   .material-point {
-    fill: #ed3d75;
+    fill: var(--ir);
   }
   .reference-point {
     fill: none;
@@ -1445,7 +1445,7 @@
     stroke-width: 2.2;
   }
   .false-cross {
-    stroke: #ed3d75;
+    stroke: var(--ir);
     stroke-width: 2.6;
   }
   .lamp-row {
@@ -1461,10 +1461,16 @@
   .lamp svg {
     background: transparent;
   }
+  .lamp-base {
+    fill: var(--ink-dim);
+  }
   .lamp-glow {
     filter: drop-shadow(0 0 12px currentColor);
   }
-  .lamp.pulse .lamp-glow {
+  .lamp.pulse .lamp-base {
+    fill: var(--ink-dim);
+  }
+  .lamp-glow {
     animation: pulse 3.2s ease-in-out infinite;
   }
   @keyframes pulse {
@@ -1541,7 +1547,7 @@
     line-height: 1.55;
   }
   .error {
-    color: #ffb3c6;
+    color: var(--ink);
   }
   .loading {
     color: var(--ink-dim);
@@ -1552,7 +1558,10 @@
     line-height: 1.6;
   }
   @media (prefers-reduced-motion: reduce) {
-    .lamp.pulse .lamp-glow {
+    .lamp.pulse .lamp-base {
+      fill: var(--ink-dim);
+    }
+    .lamp-glow {
       animation: none;
     }
   }

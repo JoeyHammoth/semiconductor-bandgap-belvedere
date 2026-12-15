@@ -457,7 +457,7 @@ void main() {
     border: var(--hairline);
     border-radius: 12px;
     overflow: hidden;
-    background: #090b10;
+    background: var(--bg);
   }
   .canvas {
     width: 100%;
@@ -469,19 +469,19 @@ void main() {
     display: block;
   }
   .bond {
-    stroke: #6b788f;
+    stroke: var(--ink-dim);
     stroke-width: 2;
     stroke-linecap: round;
   }
   circle {
-    stroke: #090b10;
+    stroke: var(--bg);
     stroke-width: 1;
   }
   circle.accent {
-    fill: #faa852;
+    fill: var(--accent);
   }
   circle.host {
-    fill: #a1badb;
+    fill: var(--ink-dim);
   }
   .sr-only {
     position: absolute;

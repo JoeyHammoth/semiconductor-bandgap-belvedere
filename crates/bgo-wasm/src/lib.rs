@@ -3070,29 +3070,49 @@ pub struct ColourReportOutput {
 #[wasm_bindgen]
 impl ColourReportOutput {
     #[wasm_bindgen(getter)]
-    pub fn x(&self) -> f64 { self.x }
+    pub fn x(&self) -> f64 {
+        self.x
+    }
     #[wasm_bindgen(getter)]
-    pub fn y(&self) -> f64 { self.y }
+    pub fn y(&self) -> f64 {
+        self.y
+    }
     #[wasm_bindgen(getter)]
-    pub fn visible(&self) -> bool { self.visible }
+    pub fn visible(&self) -> bool {
+        self.visible
+    }
     #[wasm_bindgen(getter)]
-    pub fn r(&self) -> f64 { self.r }
+    pub fn r(&self) -> f64 {
+        self.r
+    }
     #[wasm_bindgen(getter)]
-    pub fn g(&self) -> f64 { self.g }
+    pub fn g(&self) -> f64 {
+        self.g
+    }
     #[wasm_bindgen(getter)]
-    pub fn b(&self) -> f64 { self.b }
+    pub fn b(&self) -> f64 {
+        self.b
+    }
     #[wasm_bindgen(getter)]
-    pub fn wavelength_nm(&self) -> f64 { self.wavelength_nm }
+    pub fn wavelength_nm(&self) -> f64 {
+        self.wavelength_nm
+    }
     /// Flattened CIE 1931 spectral locus `x, y` pairs from 380 to 700 nm.
     #[wasm_bindgen(getter)]
-    pub fn locus_xy(&self) -> Vec<f64> { self.locus_xy.clone() }
+    pub fn locus_xy(&self) -> Vec<f64> {
+        self.locus_xy.clone()
+    }
 }
 
 fn emission_xyz(gap_ev: f64, temperature_k: f64) -> bgo_physics::Xyz {
     use bgo_physics::units::{BOLTZMANN, ELEMENTARY_CHARGE};
     let fwhm_ev = 1.8 * BOLTZMANN * temperature_k.max(1.0) / ELEMENTARY_CHARGE;
     let sigma_ev = fwhm_ev / 2.354_820_043_16;
-    let mut xyz = bgo_physics::Xyz { x: 0.0, y: 0.0, z: 0.0 };
+    let mut xyz = bgo_physics::Xyz {
+        x: 0.0,
+        y: 0.0,
+        z: 0.0,
+    };
     if !gap_ev.is_finite() || !sigma_ev.is_finite() || sigma_ev <= 0.0 {
         return xyz;
     }
@@ -3117,7 +3137,9 @@ fn emission_xyz(gap_ev: f64, temperature_k: f64) -> bgo_physics::Xyz {
 #[wasm_bindgen]
 pub fn run_colour_report(gap_ev: f64, temperature_k: f64) -> Result<ColourReportOutput, JsValue> {
     if !gap_ev.is_finite() || gap_ev <= 0.0 || !temperature_k.is_finite() || temperature_k <= 0.0 {
-        return Err(JsValue::from_str("gap and temperature must be finite and positive"));
+        return Err(JsValue::from_str(
+            "gap and temperature must be finite and positive",
+        ));
     }
     let xyz = emission_xyz(gap_ev, temperature_k);
     let chromaticity = bgo_physics::chromaticity(xyz);
@@ -3137,7 +3159,16 @@ pub fn run_colour_report(gap_ev: f64, temperature_k: f64) -> Result<ColourReport
         }
     }
     let wavelength_nm = bgo_physics::energy_to_wavelength_nm(gap_ev);
-    Ok(ColourReportOutput { x, y, visible, r, g, b, wavelength_nm, locus_xy })
+    Ok(ColourReportOutput {
+        x,
+        y,
+        visible,
+        r,
+        g,
+        b,
+        wavelength_nm,
+        locus_xy,
+    })
 }
 
 /// Empirical pseudopotential report for S7: bands along the k-path, band
