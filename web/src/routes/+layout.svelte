@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { SITE_ORIGIN } from '../lib/site';
   import '../lib/ui/fonts.css';
   import '../lib/ui/tokens.css';
   import CommandPalette from '../lib/ui/CommandPalette.svelte';
@@ -24,6 +25,10 @@
   {#each preloadedFonts as href (href)}
     <link rel="preload" {href} as="font" type="font/woff2" crossorigin="anonymous" />
   {/each}
+  <meta property="og:image" content={`${SITE_ORIGIN}${__BASE_PATH__}/og.png`} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 {@render children()}

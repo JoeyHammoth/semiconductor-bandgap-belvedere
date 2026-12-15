@@ -30,6 +30,7 @@ export default defineConfig({
   },
   define: {
     __COMMIT_HASH__: JSON.stringify(process.env.GITHUB_SHA ?? 'dev'),
+    __BASE_PATH__: JSON.stringify(basePath),
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
   },
 });

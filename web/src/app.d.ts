@@ -10,6 +10,7 @@ declare global {
 
   const __COMMIT_HASH__: string;
   const __BUILD_TIME__: string;
+  const __BASE_PATH__: string;
 }
 
 export {};
