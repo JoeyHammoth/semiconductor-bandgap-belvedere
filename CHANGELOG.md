@@ -4,6 +4,9 @@
 
 ### Added
 
+- `bgo-infer::conformal` adds split conformal prediction and conformalised quantile regression wrappers with a seeded calibration/evaluation split, plus the conformal quantile convention (`ceil((n + 1)(1 - alpha))`-th smallest score).
+- Committed `web/static/data/conformal-coverage.json` from 5,000 calibration and 15,000 held-out synthetic local M0 runs; max deviation is 1.15 percentage points across eight nominal levels.
+- `/npe/` adds a keyboard-operable coverage dial with an accessible table, the exchangeability statement and the local-M0-only caveat.
 - `bgo-ot::interpolate` turns a coupling into one straight-line path per particle, with the plan's hard assignment (ties to the lowest target) so both endpoints are exact; it reports the coupling's cost and the assignment's distance separately, and exposes the per-particle share along a supplied Fisher direction for the scene's colouring.
 - `run_morph_report` in `bgo-wasm` draws synthetic M0 and M1 particles from the same seven-point linearised posterior, couples them with log-domain Sinkhorn in pooled posterior standard deviations and returns the 41-frame trajectory, the W2 readout and the before/after summaries.
 - S5 **Morph** at `/explore/`: the engine's path is animated with trails coloured by the stiff and sloppy Fisher directions, a W2 badge, a static before/after table, a frame scrubber, and a reduced-motion last frame. The target model is M1, not the issue's M4, because the reported-coordinate Jacobian supports M0 and M1 only; the page and `docs/validation.md` say so.

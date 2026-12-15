@@ -15,11 +15,35 @@
     ood: { tpr: number; fpr: number; pass: boolean; threshold: number };
   }
 
+  interface CoverageRow {
+    nominal: number;
+    split_conformal_v: { coverage: number; half_width_v: number; deviation: number };
+    cqr_eg: { coverage: number; radius_ev: number; mean_width_ev: number; deviation: number };
+  }
+
+  interface CoverageReport {
+    synthetic: boolean;
+    pass: boolean;
+    tolerance: number;
+    calibration_runs: number;
+    evaluation_runs: number;
+    posterior_samples: number;
+    base_interval: number;
+    max_deviation: number;
+    split_seed: number;
+    exchangeability: string;
+    note: string;
+    rows: CoverageRow[];
+  }
+
   let pool: EnginePool | null = null;
   let caseData = $state<InferCase | null>(null);
   let manifestJson = $state('');
   let weights = $state<Uint8Array | null>(null);
   let calibration = $state<Calibration | null>(null);
+  let coverage = $state<CoverageReport | null>(null);
+  let coverageError = $state<string | null>(null);
+  let coverageIndex = $state(0);
   let result = $state<NpeResult | null>(null);
   let error = $state<string | null>(null);
   let running = $state(false);
@@ -41,6 +65,15 @@
       : [],
   );
   const sbcP = $derived(calibration ? Math.min(...calibration.sbc.p_values).toFixed(3) : '—');
+  const coverageRow = $derived(
+    coverage && coverage.rows.length > 0
+      ? coverage.rows[Math.max(0, Math.min(coverageIndex, coverage.rows.length - 1))]
+      : null,
+  );
+
+  function percent(value: number): string {
+    return `${(value * 100).toFixed(1)}%`;
+  }
 
   function applyTheme() {
     document.documentElement.dataset.theme = daylight ? 'daylight' : 'darkroom';
@@ -60,6 +93,22 @@
     calibration = (await calibrationResponse.json()) as Calibration;
     if (calibration.synthetic !== true || calibration.pass !== true) {
       throw new Error('committed NPE calibration is not marked as passing');
+    }
+  }
+
+  async function loadCoverage() {
+    try {
+      const response = await fetch(new URL('../data/conformal-coverage.json', document.baseURI));
+      if (!response.ok) throw new Error('conformal coverage artifact could not be fetched');
+      const value = (await response.json()) as CoverageReport;
+      if (value.synthetic !== true || value.pass !== true || !Array.isArray(value.rows)) {
+        throw new Error('committed conformal coverage is not marked as passing');
+      }
+      coverage = value;
+      const preferred = value.rows.findIndex((row) => Math.abs(row.nominal - 0.8) < 1e-9);
+      coverageIndex = Math.max(0, preferred);
+    } catch (cause) {
+      coverageError = cause instanceof Error ? cause.message : String(cause);
     }
   }
 
@@ -150,6 +199,7 @@
     daylight = localStorage.getItem('bgo-theme') === 'daylight';
     applyTheme();
     pool = new EnginePool(defaultPoolSize(), wasmBase());
+    void loadCoverage();
     void (async () => {
       try {
         const [value] = await Promise.all([loadInferCase(), loadArtifacts()]);
@@ -293,6 +343,105 @@
         </p>
       </section>
     {/if}
+
+    {#if coverage && coverageRow}
+      <section class="coverage" data-testid="coverage-dial" aria-labelledby="coverage-title">
+        <div class="section-head">
+          <h2 id="coverage-title">Coverage dial</h2>
+          <span class="badge-ok" data-testid="coverage-pass">
+            max |empirical − nominal| {(coverage.max_deviation * 100).toFixed(2)} pp
+          </span>
+        </div>
+        <p>
+          Two distribution-free wrappers on held-out synthetic M0 runs: split conformal on the
+          predicted last-point voltage, and conformalised quantile regression on the local flow's
+          central {Math.round(coverage.base_interval * 100)}% <em>E</em><sub>g</sub> interval. Drag the
+          dial, or use the arrow keys, to change the nominal level.
+        </p>
+        <div class="dial">
+          <label for="coverage-level">Nominal coverage</label>
+          <input
+            id="coverage-level"
+            type="range"
+            min="0"
+            max={coverage.rows.length - 1}
+            step="1"
+            value={coverageIndex}
+            aria-valuetext={`${Math.round(coverageRow.nominal * 100)} percent`}
+            oninput={(event) => (coverageIndex = Number(event.currentTarget.value))}
+            data-testid="coverage-level"
+          />
+          <output for="coverage-level" class="tabular" data-testid="coverage-nominal">
+            {Math.round(coverageRow.nominal * 100)}%
+          </output>
+        </div>
+        <div class="metrics" data-testid="coverage-reading" aria-live="polite">
+          <p>
+            <span class="label">Split conformal V · empirical</span>
+            <strong class="tabular">{percent(coverageRow.split_conformal_v.coverage)}</strong>
+            <span class="note">
+              half-width {(coverageRow.split_conformal_v.half_width_v * 1e6).toFixed(1)} µV
+            </span>
+          </p>
+          <p>
+            <span class="label">CQR E<sub>g</sub> · empirical</span>
+            <strong class="tabular">{percent(coverageRow.cqr_eg.coverage)}</strong>
+            <span class="note">
+              mean width {(coverageRow.cqr_eg.mean_width_ev * 1e3).toFixed(2)} meV
+            </span>
+          </p>
+        </div>
+        <table class="summary" data-testid="coverage-table">
+          <caption>
+            Conformal coverage accessible equivalent: nominal versus empirical coverage on held-out
+            synthetic runs
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Nominal</th>
+              <th scope="col">Split conformal V</th>
+              <th scope="col">V half-width (µV)</th>
+              <th scope="col">CQR E<sub>g</sub></th>
+              <th scope="col">E<sub>g</sub> mean width (meV)</th>
+              <th scope="col">Within tolerance</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each coverage.rows as row, index (row.nominal)}
+              <tr class:active={index === coverageIndex}>
+                <td>{percent(row.nominal)}</td>
+                <td>{percent(row.split_conformal_v.coverage)}</td>
+                <td>{(row.split_conformal_v.half_width_v * 1e6).toFixed(1)}</td>
+                <td>{percent(row.cqr_eg.coverage)}</td>
+                <td>{(row.cqr_eg.mean_width_ev * 1e3).toFixed(2)}</td>
+                <td>
+                  {row.split_conformal_v.deviation <= coverage.tolerance &&
+                  row.cqr_eg.deviation <= coverage.tolerance
+                    ? 'yes'
+                    : 'no'}
+                </td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+        <p class="receipt">
+          {coverage.calibration_runs.toLocaleString()} calibration runs and
+          {coverage.evaluation_runs.toLocaleString()} held-out runs, split once by seed
+          {coverage.split_seed}; {coverage.posterior_samples} frozen-flow draws per run; tolerance
+          {Math.round(coverage.tolerance * 100)} percentage points.
+        </p>
+        <p class="caveat">
+          {coverage.exchangeability}
+          {coverage.note}
+          <a
+            href="https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/blob/main/docs/validation.md"
+          >
+            Validation record
+          </a>.
+        </p>
+      </section>
+    {/if}
+    {#if coverageError}<p class="error" role="status">{coverageError}</p>{/if}
   </main>
   <StatusBar backend="wasm" core={ready ? 'npe' : 'loading'} phase="Phase 3" {commit} />
 </div>
@@ -412,7 +561,8 @@
     flex-basis: 100%;
   }
   .result,
-  .calibration {
+  .calibration,
+  .coverage {
     margin-top: 3rem;
   }
   .section-head {
@@ -473,5 +623,67 @@
   .calibration p {
     max-width: 70ch;
     color: var(--ink-dim);
+  }
+  .coverage p {
+    max-width: 78ch;
+    color: var(--ink-dim);
+  }
+  .dial {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    align-items: center;
+    margin: 1rem 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  .dial input[type='range'] {
+    flex: 1 1 16rem;
+    min-height: 44px;
+    accent-color: var(--accent);
+  }
+  .dial output {
+    min-width: 4ch;
+    color: var(--ink);
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+    margin: 1rem 0;
+  }
+  .metrics p {
+    margin: 0;
+    padding: 0.7rem;
+    border: var(--hairline);
+    border-radius: 8px;
+  }
+  .metrics strong {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 1.1rem;
+  }
+  .metrics .note {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+  .label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .summary tr.active td {
+    color: var(--accent);
+  }
+  @media (max-width: 700px) {
+    .metrics {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

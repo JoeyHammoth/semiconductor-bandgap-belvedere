@@ -53,6 +53,8 @@ jobs:
         run: uv run ruff check src tests
       - name: Reference manifest check
         run: uv run python -m bgo_train.reference --check
+      - name: Conformal coverage check
+        run: uv run python -m bgo_train.conformal --check
 
   web:
     name: web
