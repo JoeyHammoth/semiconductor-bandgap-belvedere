@@ -87,6 +87,9 @@ jobs:
       - name: Build site
         working-directory: web
         run: npm run build
+      - name: Open Graph image and tags
+        working-directory: web
+        run: node scripts/og-image.mjs --check
       - name: Size budgets
         run: node scripts/size-budget.mjs
       - name: Data validation

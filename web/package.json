@@ -11,6 +11,7 @@
     "dev": "vite dev",
     "build": "node ../scripts/receipts.mjs --collect && vite build && node ../scripts/receipts.mjs --finish",
     "preview": "vite preview",
+    "og:image": "node scripts/og-image.mjs",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "test:trend": "node --test scripts/route-trend.test.mjs scripts/route-chart.test.mjs",

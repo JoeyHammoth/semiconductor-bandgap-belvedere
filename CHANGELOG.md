@@ -4,6 +4,7 @@
 
 ### Added
 
+- `web/scripts/og-image.mjs` renders `web/static/og.png` (1200 × 630) from the built landing page at its pinned 300 K state under reduced motion; the layout head emits `og:image`, `og:image:width`, `og:image:height` and `twitter:card` with an absolute URL that follows the base path. CI runs `--check` and a Playwright `og.spec.ts` test. This is the site card, not the repository social preview in #64.
 - Keyboard command palette (`Ctrl-K` / `⌘K`) in the layout: fuzzy jump to every route (discovered from `src/routes/**/+page.svelte`), plus the guided tour, share-card export and copy-permalink actions; combobox/listbox semantics with `aria-activedescendant`, focus restoration and no entrance animation under reduced motion.
 - `bgo-infer::conformal` adds split conformal prediction and conformalised quantile regression wrappers with a seeded calibration/evaluation split, plus the conformal quantile convention (`ceil((n + 1)(1 - alpha))`-th smallest score).
 - Committed `web/static/data/conformal-coverage.json` from 5,000 calibration and 15,000 held-out synthetic local M0 runs; max deviation is 1.15 percentage points across eight nominal levels.
