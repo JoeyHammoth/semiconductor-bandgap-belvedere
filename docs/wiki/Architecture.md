@@ -64,12 +64,12 @@ Model, dataset, slider values and seeds live in a URL-hash permalink: CBOR → d
 | Capability | Preferred | Fallback 1 | Fallback 2 |
 |---|---|---|---|
 | Hero | WebGPU compute | WebGL2 stateless particles | static diagram |
-| SVGD | WebGPU kernels | WASM pairwise (n ≤ 256) | replay |
+| SVGD | WebGPU kernels | WASM pairwise (n ≤ 256) | committed replay |
 | 3D scenes | WebGPURenderer | WebGL2 | SVG |
 | Band structure | CPU worker | fewer k-points | precomputed |
-| Inference | Rust MCLMC | fewer chains | precomputed posteriors |
+| Inference | Rust MCLMC | fewer chains | committed M0 posterior |
 
-The status bar names the active path. Every scene ships an accessible table and a reduced-motion state.
+The status bar names the active path. Shipped fallbacks: hero WebGPU → WebGL2 → static, S3 WASM pairwise → committed replay, S7 lattice WebGPU → WebGL2 → SVG and EPM full → reduced → precomputed, `/infer/` committed precomputed M0 posterior when WASM cannot load. SVGD WebGPU kernels and inference fewer-chain fallback are not shipped. Every scene ships an accessible table and a reduced-motion state.
 
 ## Budgets (gzip)
 
