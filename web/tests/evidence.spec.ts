@@ -1,6 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+// Block the service worker so page.route can abort WASM in Chromium.
+test.use({ serviceWorkers: 'block' });
+
 async function expectNoSeriousViolations(page: import('@playwright/test').Page) {
   const results = await new AxeBuilder({ page }).analyze();
   const serious = results.violations.filter(
@@ -59,6 +62,18 @@ test('S3 runs SVGD against MCLMC and reports sliced-W2', async ({ page }) => {
   await expect(page.getByTestId('swarm-w2')).toContainText(/sliced-W2/i, { timeout: 90_000 });
   await expect(page.getByRole('table', { name: /S3 accessible equivalent/i })).toBeVisible();
   await expect(page.getByText(/MCLMC reference:/i)).toBeVisible();
+});
+
+test('S3 renders the committed SVGD replay when WASM is unavailable', async ({ page }) => {
+  await page.route('**/wasm/**', (route) => route.abort());
+  await page.goto('evidence/');
+  await expect(page.getByTestId('swarm-replay')).toContainText(/precomputed SVGD replay/i, {
+    timeout: 30_000,
+  });
+  await expect(page.getByTestId('swarm-w2')).toContainText(/sliced-W2/i);
+  await expect(page.getByRole('table', { name: /S3 accessible equivalent/i })).toBeVisible();
+  await expect(page.getByText(/MCLMC reference:/i)).toBeVisible();
+  await expect(page.getByRole('button', { name: /svgd/i })).toBeDisabled();
 });
 
 test('S3 bandwidth and step sliders respond to keyboard navigation', async ({ page }) => {

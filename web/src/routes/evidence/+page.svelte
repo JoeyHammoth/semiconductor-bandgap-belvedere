@@ -8,7 +8,7 @@
     SamplerResult,
     SvgdComparisonResult,
   } from '../../lib/engine/protocol';
-  import { loadInferCase, type InferCase } from '../../lib/infer/case';
+  import { loadInferCase, loadSvgdReplay, type InferCase } from '../../lib/infer/case';
   import Sloppiness from '../../lib/scenes/Sloppiness.svelte';
   import ShrinkingLight from '../../lib/scenes/ShrinkingLight.svelte';
   import Swarm from '../../lib/scenes/Swarm.svelte';
@@ -155,7 +155,7 @@
   }
 
   async function runSwarm(bandwidth: number, step: number) {
-    if (!swarmCase || !pool || swarmRunning) return;
+    if (!swarmCase || !pool || swarmRunning || backend === 'unavailable') return;
     swarmRunning = true;
     swarmError = null;
     swarm = null;
@@ -235,7 +235,13 @@
         if (!mounted) return;
         backend = 'unavailable';
         core = 'unavailable';
-        loadError = cause instanceof Error ? cause.message : String(cause);
+        try {
+          const replay = await loadSvgdReplay();
+          swarm = replay.result;
+          swarmMclmc = replay.mclmc;
+        } catch {
+          loadError = cause instanceof Error ? cause.message : String(cause);
+        }
       }
     })();
 
@@ -330,10 +336,15 @@
         the MCLMC reference. The sliced-W2 number uses prior-standardised coordinates; the bootstrap
         reports projection noise, and the variance ratio shows the SVGD bias rather than hiding it.
       </p>
+      {#if backend === 'unavailable' && swarm}
+        <p class="status-line" data-testid="swarm-replay" role="status">
+          WASM unavailable: committed precomputed SVGD replay from the Rust engine.
+        </p>
+      {/if}
       <Swarm
         result={swarm}
         mclmc={swarmMclmc}
-        ready={Boolean(swarmCase)}
+        ready={Boolean(swarmCase) && backend !== 'unavailable'}
         running={swarmRunning}
         error={swarmError}
         {reducedMotion}

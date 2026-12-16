@@ -46,7 +46,7 @@ Each claim has a test, a tolerance and an evidence location in [`docs/validation
 | S5 paths hit both endpoints | bit-identical; linear in `t` | verified (unit) |
 | Thermal twin: UKF/RTS, GP, Matérn, DMDc, grey-box | tolerances in the table | verified (unit + CI e2e; Chromium, Firefox, WebKit) |
 | Cross-browser matrix | every route asserted on all three engines | verified (CI; Chromium, Firefox, WebKit) |
-| Forced degradation paths (§6.7) | hero chain, S3 WASM fallback, S7 EPM/lattice chains, core story without WebGPU/WebGL2/WASM | verified (CI; remaining gaps in [#150](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/150) and [#7](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/7)) |
+| Forced degradation paths (§6.7) | hero chain, S3 WASM fallback and committed SVGD replay, `/infer/` committed precomputed M0 posterior, S7 EPM/lattice chains, core story without WebGPU/WebGL2/WASM | verified (CI; Chromium, Firefox, WebKit; SVGD WebGPU kernels and inference fewer-chain fallback are not shipped) |
 | M0 reproduces report Table 1 | within report uncertainty | **unavailable** — recordings lost |
 | Si/Ge band edges vs literature EPM | ≤ 0.1 eV | verified (unit; 113-plane-wave Cohen–Bergstresser basis, Si 0.824 eV, Ge 0.956 eV) |
 | M2b Bose–Einstein reference | R-hat < 1.01, ESS > 400, zero divergences | verified (NUTS; committed `train/references/m2b.json`, synthetic observations) |

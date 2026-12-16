@@ -61,7 +61,39 @@ export const PRODUCTION_SAMPLER: ProductionSampler = {
   energyErrorLimit: 0.1,
 };
 
+import type { PredictiveResult, SamplerResult, SvgdComparisonResult } from '../engine/protocol';
+
 export { wasmBase } from '../engine/base';
+
+async function readArtifact(name: string) {
+  const response = await fetch(`../data/${name}`);
+  let raw: Record<string, unknown> | null = null;
+  if (response.ok) {
+    raw = JSON.parse(await response.text(), (_, value) =>
+      Array.isArray(value) && typeof value[0] === 'number' ? Float64Array.from(value) : value,
+    ) as Record<string, unknown>;
+  }
+  if (!raw || raw.schema_version !== 1 || raw.case_id !== 'm0-report-si') {
+    throw new Error('bad artifact');
+  }
+  return raw;
+}
+
+export async function loadPrecomputedM0() {
+  const raw = await readArtifact('m0-precomputed.json');
+  return {
+    result: raw.result as SamplerResult,
+    predictive: raw.predictive as PredictiveResult,
+  };
+}
+
+export async function loadSvgdReplay() {
+  const raw = await readArtifact('svgd-replay.json');
+  return {
+    result: raw.result as SvgdComparisonResult,
+    mclmc: raw.mclmc as SamplerResult,
+  };
+}
 
 export async function loadInferCase(): Promise<InferCase> {
   const url = new URL('../data/m0-report-si.json', window.location.href);

@@ -40,7 +40,7 @@ Eight phases. The MVP is **v0.1.0** at the end of Phase 3. Every phase is a GitH
 | Share card PNG with QR permalink | landed |
 | Open Graph image and absolute og tags (#139, PR #149) | landed |
 | Keyboard command palette (#138, PR #148) | landed |
-| Cross-browser matrix and forced fallbacks (#140) | shipped for implemented paths; remaining §6.7 gaps tracked in [#150](https://github.com/JoeyHammoth/semiconductor-bandgap-belvedere/issues/150) |
+| Cross-browser matrix and forced fallbacks (#140) | shipped for implemented paths, including S3 replay and `/infer/` precomputed M0 posterior; SVGD WebGPU kernels and inference fewer-chain fallback are not shipped |
 | Stretch: KPM alloy DOS, Constellation symbolic regression | pending |
 
 The S5 target model is M1, not M4: the reported-coordinate Jacobian supports M0 and M1, because M2–M4 parameterise their latent vectors through a transform. The page says so.

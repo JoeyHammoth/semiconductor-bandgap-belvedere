@@ -5,6 +5,7 @@
   import {
     PRODUCTION_SAMPLER,
     loadInferCase,
+    loadPrecomputedM0,
     wasmBase,
     type InferCase,
   } from '../../lib/infer/case';
@@ -62,6 +63,7 @@
     ticker = setInterval(() => {
       elapsed = performance.now() - started;
     }, 100);
+    let stage: 'init' | 'sample' = 'init';
 
     try {
       pool ??= new EnginePool(defaultPoolSize(), wasmBase());
@@ -71,6 +73,7 @@
       if (token !== runToken) return;
       if (!ready.ok) throw new Error(ready.error);
       core = String(ready.value);
+      stage = 'sample';
 
       const observations = caseData.observations;
       const sampled = await pool.samplerParallel({
@@ -115,6 +118,20 @@
       phase = 'done';
     } catch (cause) {
       if (token !== runToken) return;
+      if (stage === 'init') {
+        try {
+          const replay = await loadPrecomputedM0();
+          if (token !== runToken) return;
+          result = replay.result;
+          predictive = replay.predictive;
+          backend = 'precomputed';
+          core = 'precomputed';
+          phase = 'done';
+          return;
+        } catch {
+          // Fall through to the honest error panel.
+        }
+      }
       phase = 'error';
       error = cause instanceof Error ? cause.message : String(cause);
     } finally {
@@ -282,6 +299,10 @@
         <p class="status-line" role="status" aria-live="polite">
           {#if phase === 'running'}
             Running four chains in parallel. The first worker compile happens before sampling.
+          {:else if phase === 'done' && backend === 'precomputed'}
+            <span data-testid="infer-precomputed">
+              Precomputed reference run, not a live sample.
+            </span>
           {:else if phase === 'done'}
             Completed in {elapsedLabel} s.
           {:else if phase === 'error'}

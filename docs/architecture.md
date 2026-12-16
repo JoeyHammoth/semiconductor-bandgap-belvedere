@@ -98,7 +98,7 @@ three.js with `WebGPURenderer`/TSL when available, automatic WebGL2 otherwise. A
 | Band structure | CPU worker (EPM) | fewer k-points | precomputed bands |
 | Inference | Rust MCLMC in workers | fewer chains/samples | precomputed posteriors |
 
-The core story and every number remain available on every path. Feature detection happens at load and the status bar names the active path.
+Shipped fallbacks: hero WebGPU → WebGL2 → static, S3 WASM pairwise → committed replay, S7 lattice WebGPU → WebGL2 → SVG and EPM full → reduced → precomputed, and `/infer/` committed precomputed M0 posterior when WASM cannot load. SVGD WebGPU kernel sums and inference fewer-chain/sample fallback are not shipped. The core story and every number remain available on every path. Feature detection happens at load and the status bar names the active path.
 
 ## 7. Deployment
 
